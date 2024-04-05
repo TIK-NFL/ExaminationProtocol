@@ -20,6 +20,7 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
 use ILIAS\UI\Component\Panel\Listing\Standard;
 
 /**
@@ -97,28 +98,28 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
     private function buildListing(): Standard
     {
         $event = $this->db_connector->getAllProtocolEntries($_SESSION['examination_protocol']['entry_id'])[0];
-        $last_edit = ilDatePresentation::formatDate(new \ilDateTime($event['last_edit'], IL_CAL_DATETIME));
+        $last_edit = ilDatePresentation::formatDate(new ilDateTime($event['modified_time'],IL_CAL_DATETIME,'utc'));
         $properties = [
-            $this->plugin->txt("entry_type") => $this->event_options[$event['event']],
-            $this->plugin->txt("description") => $event['comment'],
+            $this->plugin->txt("entry_type") => ilExaminationProtocolEventEnumeration::getLanguageStringForKey(intval($event['event'])),
+            $this->plugin->txt("description") => $event['description'],
             $this->plugin->txt("entry_last_update") => $last_edit,
         ];
-        if ($this->settings['supervision'] != '2') {
+        if ($this->settings['supervision_mode'] != '2') {
             $supervisor = $this->db_connector->getSupervisorBySupervisorID($event['supervisor_id']);
-            $supervisor = $supervisor[0]['name'] ?? '';
+            $supervisor = $supervisor[0]['designation'] ?? '';
             $properties[$this->plugin->txt("entry_supervisor")] = $supervisor;
         }
-        if ($this->settings['location'] == '0') {
+        if ($this->settings['location_mode'] == '0') {
             $db_result = $this->db_connector->getLocationsByLocationID($event['location_id']);
-            if (isset($db_result[0]) ) {
-                $location = $db_result[0]['location'];
+            if (isset($db_result[0])) {
+                $location = $db_result[0]['designation'];
             } else {
                 $location = '';
             }
             $properties[$this->plugin->txt("entry_location")] = $location;
         }
-        $list_item = $this->ui_factory->item()->standard($this->event_options[$event['event']])
-            ->withDescription($event['comment'])
+        $list_item = $this->ui_factory->item()->standard(ilExaminationProtocolEventEnumeration::getLanguageStringForKey(intval($event['event'])))
+            ->withDescription($event['description'])
             ->withProperties($properties);
         return $this->ui_factory->panel()->listing()->standard("Examination Event", [
             $this->ui_factory->item()->group("", [$list_item])]);
@@ -160,7 +161,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
     private function assign(): void
     {
-        if (isset($_POST['participants'])){
+        if (isset($_POST['participants'])) {
             foreach ($_POST['participants'] as $participant_id) {
                 if (!in_array($participant_id, $_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'])) {
                     $_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'][] = $participant_id;

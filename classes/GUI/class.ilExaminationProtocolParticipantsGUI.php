@@ -20,6 +20,7 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExamineeStatusEnumeration;
 
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -73,7 +74,14 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 $this->addUser();
                 $this->buildGUI();
                 break;
-
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+                $this->saveContent();
+                break;
         }
     }
 
@@ -130,6 +138,10 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $result[$item['usr_id']] = $item['participant_id'];
             return $result;
         }, array());
+        $usr_examinestatus_mapping = array_reduce($participants, function ($result, $item) {
+            $result[$item['usr_id']] = $item['examinee_status'];
+            return $result;
+        }, array());
         $usr_ids = array_keys($usr_participant_mapping);
         $usr_login = unserialize($_SESSION['form_texa_participant']['login'] ?? "") ;
         $usr_name = unserialize($_SESSION['form_texa_participant']['name'] ?? "") ;
@@ -140,8 +152,10 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $usr_name,
             $usr_mrt
         );
+
         foreach ($data as $index => $entry) {
             $data[$index]['participant_id'] = $usr_participant_mapping[$entry['usr_id']];
+            $data[$index]['examinee_status'] = ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(intval($usr_examinestatus_mapping[$entry['usr_id']]));
         }
         $this->table->setData($data);
     }
@@ -183,9 +197,9 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         $values = [
             ['integer', $this->protocol_id],
-            ['integer', $user_id]
+            ['integer', $user_id],
+            ['integer', 0]
         ];
-
         $user = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
         if (!is_int(array_search($user_id, array_column($user, "usr_id")))) {
             $this->db_connector->insertParticipant($values);
@@ -194,5 +208,12 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
 
     protected function saveContent()
     {
+        if (!is_null($_POST['participants'])) {
+            $examine_state = $this->ctrl->getCmd();
+            foreach ($_POST['participants'] as $participant_id){
+                $this->db_connector->updateExamineeStatus($examine_state, $participant_id);
+            }
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 }

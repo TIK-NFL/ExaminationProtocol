@@ -176,7 +176,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
         if (($a_part == 'sub_tabs'
             && (in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS)
-           || $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['class'] == 'ilExaminationProtocolParticipantsGUI' )))
+            || $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['class'] == 'ilExaminationProtocolParticipantsGUI' )))
         {
             if (isset($_SESSION['examination_protocol']['tab_target'])) {
                 $this->ilTabs->target = $_SESSION['examination_protocol']['tab_target'];

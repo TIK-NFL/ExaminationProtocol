@@ -43,14 +43,14 @@ class ilExaminationProtocolLocationTableGUI extends ilTable2GUI
         $this->setEnableHeader(true);
         if (!$this->disabled) {
             $this->setShowRowsSelector(true);
-            $this->setSelectAllCheckbox('locations');
+            $this->setSelectAllCheckbox('designations');
             $this->addMultiCommand("delete", $this->lng->txt('delete'));
         }
         $this->setRowTemplate('tpl.location_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->addColumn('', 'location_id', '1px', true);
-        $this->addColumn($this->plugin->txt("location_table_column_location"), 'location');
-        $this->setDefaultOrderField("location");
+        $this->addColumn('', 'designation_id', '1px', true);
+        $this->addColumn($this->plugin->txt("location_table_column_designation"), 'designation');
+        $this->setDefaultOrderField("designation");
         $this->setDefaultOrderDirection("asc");
     }
 
@@ -58,10 +58,10 @@ class ilExaminationProtocolLocationTableGUI extends ilTable2GUI
     {
         $checkbox = "";
         if (!$this->disabled) {
-            $checkbox = ilUtil::formCheckbox(false, 'locations[]', $a_set['location_id']);
+            $checkbox = ilUtil::formCheckbox(false, 'designations[]', $a_set['designation_id']);
         }
         parent::fillRow([
-            'LOCATION' => $a_set['location'],
+            'DESIGNATION' => $a_set['designation'],
             'CHECKBOX' => $checkbox
         ]);
     }

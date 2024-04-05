@@ -50,24 +50,24 @@ class ilExaminationProtocolSupervisorTableGUI extends ilTable2GUI
 
         if (!$this->disabled) {
             $this->setShowRowsSelector(true);
-            $this->setSelectAllCheckbox('supervisors');
+            $this->setSelectAllCheckbox('designations');
             $this->addMultiCommand("delete", $this->lng->txt('delete'));
         }
         $this->setRowTemplate('tpl.supervisor_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->addColumn('', 'supervisor_id', '1px', true);
-        $this->addColumn($this->plugin->txt("supervisor_table_column_name"), 'name');
+        $this->addColumn('', 'designation_id', '1px', true);
+        $this->addColumn($this->plugin->txt("supervisor_table_column_name"), 'designation');
     }
 
     protected function fillRow($a_set): void
     {
         $checkbox = "";
         if (!$this->disabled) {
-            $checkbox = ilUtil::formCheckbox(false, 'supervisors[]', $a_set['supervisor_id']);
+            $checkbox = ilUtil::formCheckbox(false, 'designations[]', $a_set['designation_id']);
         }
         parent::fillRow([
             'CHECKBOX' => $checkbox,
-            'NAME' => $a_set['name'],
+            'DESIGNATION' => $a_set['designation'],
         ]);
     }
 }

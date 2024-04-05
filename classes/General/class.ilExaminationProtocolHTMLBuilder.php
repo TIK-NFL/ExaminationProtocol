@@ -85,10 +85,10 @@ class ilExaminationProtocolHTMLBuilder
         $no_entry = $this->plugin->txt("no_entry");
         $today =  new \ilDate(time(), IL_CAL_UNIX);
 
-        $test_title = $this->properties['protocol_title'] ?: $no_entry;
-        $protocol_description = $this->properties['protocol_desc'] ?: $no_entry;
-        $type_description = $this->properties['type_desc'] ?: $no_entry;
-        $exam_policy_desc = $this->properties['exam_policy_desc'] ?: $no_entry;
+        $test_title = $this->properties['exam_responsable_persons'] ?: $no_entry;
+        $protocol_description = $this->properties['exam_description'] ?: $no_entry;
+        $type_description = $this->properties['tools_description'] ?: $no_entry;
+        $exam_policy_desc = $this->properties['resources_description'] ?: $no_entry;
         $locations_line = '';
         $supervisor_line = '';
 
@@ -102,11 +102,11 @@ class ilExaminationProtocolHTMLBuilder
         } else {
             $tool_text = $this->plugin->txt('settings_examination_type_radiobutton_software_additional_software_line');
         }
-        $html .= " <h1>" . $test_title . " [obj_id: ". $this->properties['test_id'] ."] </h1> 
-                   " . $this->plugin->txt('protocol_creation_date') . ": " . $today . " 
-                   " . $this->plugin->txt('description') . ": " . $protocol_description . " </br>
-                   " . $this->plugin->txt('settings_examination_type_radiobutton_title') . ": " . $type_text . " </br>
-                   " . $this->plugin->txt('settings_examination_type_radiobutton_software_title') . ": " . $tool_text . "</br>";
+        $html .= "<h1>" . $this->plugin->txt('settings_general_text_responsable_persons') . ": " . $test_title ." </h1> 
+                  " . $this->plugin->txt('settings_general_text_examination_description') . ": " . $protocol_description . " </br>
+                  " . $this->plugin->txt('protocol_creation_date') . ": " . $today . " 
+                  " . $this->plugin->txt('settings_examination_type_radiobutton_title') . ": " . $type_text . " </br>
+                  " . $this->plugin->txt('settings_examination_type_radiobutton_software_title') . ": " . $tool_text . "</br>";
         if ($this->properties['type_only_ilias'] == 1) {
             $html .= $this->plugin->txt('settings_examination_type_textarea_additional_software_title') . ": " . $type_description . "</br>";
         }
@@ -129,7 +129,7 @@ class ilExaminationProtocolHTMLBuilder
             $locations_line = $this->plugin->txt('html_location') . ": ";
             $locations_list = '';
             foreach ($this->locations as $location) {
-                $locations_list .= $location['location'];
+                $locations_list .= $location['designation'];
                 if (end($this->locations) != $location){
                     $locations_list .= ", ";
                 }
@@ -144,7 +144,7 @@ class ilExaminationProtocolHTMLBuilder
             $supervisor_line = $this->plugin->txt('html_supervisors') . ": ";
             $supervisor_list = '';
             foreach ($this->supervisors as $sups) {
-                $supervisor_list .= $sups['name'];
+                $supervisor_list .= $sups['designation'];
                 if (end($this->supervisors) != $sups) {
                     $supervisor_list  .= ", ";
                 }
@@ -159,7 +159,6 @@ class ilExaminationProtocolHTMLBuilder
         if (!empty($locations_line)) {
             $html .= $locations_line;
         }
-
         return $html;
     }
 
@@ -167,7 +166,6 @@ class ilExaminationProtocolHTMLBuilder
     {
         $test_title = $this->properties['protocol_title'];
         return "<title>" . $test_title . "</title>";
-
     }
 
     /**
@@ -175,7 +173,9 @@ class ilExaminationProtocolHTMLBuilder
      */
     private function buildBodyTable(): string
     {
-        $event_options = ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage($this->plugin);
+        global $DIC;
+        $ilUser = $DIC['ilUser'];
+        $event_options = ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage();
         $htmlTable = "<table border='1'>
                 <thead>
                     <tr align='left'>
@@ -193,8 +193,9 @@ class ilExaminationProtocolHTMLBuilder
                     </tr>
                 </thead>
                 <tbody>";
+
         usort($this->protocol, function ($a, $b) {
-            return strtotime($a['start']) - strtotime($b['start']);
+            return strtotime($a['start_time']) - strtotime($b['start_time']);
         });
 
         foreach ($this->protocol as $row) {
@@ -213,35 +214,35 @@ class ilExaminationProtocolHTMLBuilder
                 }
             }
             if ($row['supervisor_id'] != 0) {
-                $responsible_supervisor = $this->db_connector->getSupervisorBySupervisorID($row['supervisor_id'])[0]['name'];
+                $responsible_supervisor = $this->db_connector->getSupervisorBySupervisorID($row['supervisor_id'])[0]['designation'];
             } else {
                 $responsible_supervisor = $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
             }
 
-            if ($this->properties['location'] == '0' and $row['location_id'] != 0) {
-                $location = $this->db_connector->getLocationsByLocationID($row['location_id'])[0]['location'];
+            if ($this->properties['location_mode'] == '0' and $row['location_id'] != 0) {
+                $location = $this->db_connector->getLocationsByLocationID($row['location_id'])[0]['designation'];
             } else {
                 $location = $this->plugin->txt('entry_dropdown_location_no_location');
             }
-            $editor = $this->db_connector->getLoginByUserID($row['last_edited_by'])[0]['login'];
-            $creator = $this->db_connector->getLoginByUserID($row['last_edited_by'])[0]['login'];
+            $editor = $this->db_connector->getLoginByUserID($row['modified_by'])[0]['login'];
+            $creator = $this->db_connector->getLoginByUserID($row['modified_by'])[0]['login'];
 
-            $start_datetime = new \ilDateTime($row['start'], IL_CAL_DATETIME);
-            $end_datetime = new \ilDateTime($row['end'], IL_CAL_DATETIME);
-            $last_edit_datetime = new \ilDateTime($row['last_edit'], IL_CAL_DATETIME);
-            $creation_datetime = new \ilDateTime($row['creation'], IL_CAL_DATETIME);
+            $start_datetime = new \ilDateTime($row['start_time'], IL_CAL_DATETIME, 'UTC');
+            $end_datetime = new \ilDateTime($row['end_time'], IL_CAL_DATETIME, 'UTC');
+            $last_edit_datetime = new \ilDateTime($row['modified_time'], IL_CAL_DATETIME, 'UTC');
+            $creation_datetime = new \ilDateTime($row['created_time'], IL_CAL_DATETIME, 'UTC');
 
             $htmlTable .= "<tr>
-                    <td>" . $start_datetime->get(IL_CAL_DATETIME) . "</td>
-                    <td>" . $end_datetime->get(IL_CAL_DATETIME) . "</td>
+                    <td>" . $start_datetime->get(IL_CAL_DATETIME, '', $ilUser->getTimezone()) . "</td>
+                    <td>" . $end_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone()) . "</td>
                     <td>" . $student_ids . "</td>
-                    <td>" . $event_options[$row['event']] . "</td>
-                    <td>" . $row['comment'] . "</td>
+                    <td>" . $event_options[$row['event_category']] . "</td>
+                    <td>" . $row['description'] . "</td>
                     <td>" . $location . "</td>
                     <td>" . $responsible_supervisor. "</td>
-                    <td>" . $last_edit_datetime->get(IL_CAL_DATETIME) . "</td>
+                    <td>" . $last_edit_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone()) . "</td>
                     <td>" . $editor  . "</td>
-                    <td>" . $creation_datetime->get(IL_CAL_DATETIME)  . "</td>
+                    <td>" . $creation_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone())  . "</td>
                     <td>" . $creator . "</td>
                    </tr>";
         }

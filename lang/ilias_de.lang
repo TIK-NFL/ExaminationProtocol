@@ -19,8 +19,9 @@ sub_tab_participants#:#Prüfungsteilnehmer
 sub_tab_export#:#Export
 
 // general settings tab
-settings_general_settings_section_setting_title#:#Allgemeine Einstellungen
-settings_general_settings_text_title#:#Prüfungsereignis-Protokoll Titel
+settings_general_section_title#:#Allgemeine Informationen zur Prüfung
+settings_general_text_responsable_persons#:#Prüfungsverantwortliche Personen
+settings_general_text_examination_description#:#Informationen zur Prüfung für das Prüfungsprotokoll
 settings_examination_type_section_type_title#:#Art der Prüfung
 settings_examination_type_radiobutton_title#:#Prüfungsart
 settings_examination_type_radiobutton_option_online#:#Online-Prüfung
@@ -60,7 +61,7 @@ supervisor_table_column_name#:#Name
 location_page_title#:#Liste der Prüfungsräume
 location_text_title#:#Raum
 location_table_title#:#Räume
-location_table_column_location#:#Raum
+location_table_column_designation#:#Raum
 
 // participant tab
 participant_btn_add_participants_title#:#Teilnehmer suchen
@@ -70,10 +71,18 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Benutzername
 participant_table_column_mrt#:#Matrikelnummer
 participant_table_column_email#:#E-Mail
+participant_tabel_column_status#:#Status
 participant_table_column_assigned#:#Ist zugewiesen
 participant_back#:#Zurück zum Protokoll
 participant_assign#:#Zuweisen
 participant_unassign#:#Zuweisung aufheben
+participant_dropdown_status_registered#:#Angemeldet
+participant_dropdown_status_cancelled#:#Abgemeldet
+participant_dropdown_status_attending#:#Anwesend
+participant_dropdown_status_absent#:#Abwesend
+participant_dropdown_status_sick#:#Krank
+participant_dropdown_status_disqualified#:#Disqualifiziert
+
 
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen

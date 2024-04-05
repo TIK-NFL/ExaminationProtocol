@@ -54,7 +54,7 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
         if (!$this->protocol_has_entries) {
             require_once 'Services/Form/classes/class.ilTextInputGUI.php';
             $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt("supervisor_text_title"), 'name'), true);
+            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt("supervisor_text_title"), 'designation'), true);
             $button = ilSubmitButton::getInstance();
             $button->setCaption($this->lng->txt('add'), false);
             $button->setCommand(self::CMD_SAVE);
@@ -76,9 +76,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     {
         $values = [
             ['integer', $this->protocol_id],
-            ['text',    $_POST['name']],
+            ['text',    $_POST['designation']],
         ];
-        if (!in_array($_POST['name'], $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id))) {
+        if (!in_array($_POST['designation'], $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id))) {
             $this->db_connector->insertSupervisor($values);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);

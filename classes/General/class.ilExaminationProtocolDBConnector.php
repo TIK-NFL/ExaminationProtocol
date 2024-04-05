@@ -36,8 +36,8 @@ class ilExaminationProtocolDBConnector
     /** @var string  */
     const SETTINGS_TABLE_NAME = "tst_uihk_texa_general";
     /** @var array */
-    const SETTINGS_TABLE_FIELDS = ['test_id', 'protocol_title', 'protocol_desc', 'type_exam',
-        'type_only_ilias', 'type_desc', 'supervision', 'exam_policy', 'exam_policy_desc', 'location',
+    const SETTINGS_TABLE_FIELDS = ['test_id', 'exam_responsable_persons', 'exam_description', 'examination_mode',
+        'tools_mode', 'tools_description', 'supervision_mode', 'resources_mode', 'resources_description', 'location_mode',
         'resource_storage_id'];
 
     /** @var string  */
@@ -45,14 +45,14 @@ class ilExaminationProtocolDBConnector
     /** @var string */
     const LOCATION_PRIMARY_KEY = "location_id";
     /** @var array */
-    const LOCATION_TABLE_FIELDS = ['protocol_id', 'location'];
+    const LOCATION_TABLE_FIELDS = ['protocol_id', 'designation'];
 
     /** @var string  */
     const SUPERVISOR_TABLE_NAME = "tst_uihk_texa_supvis";
     /** @var string */
     const SUPERVISOR_PRIMARY_KEY = "supervisor_id";
     /** @var array */
-    const SUPERVISOR_TABLE_FIELDS = ['protocol_id', 'name'];
+    const SUPERVISOR_TABLE_FIELDS = ['protocol_id', 'designation'];
 
     /** @var string  */
     const PROTOCOL_TABLE_NAME = "tst_uihk_texa_protocol";
@@ -60,7 +60,7 @@ class ilExaminationProtocolDBConnector
     const PROTOCOL_PRIMARY_KEY = "entry_id";
     /** @var array */
     const PROTOCOL_TABLE_FIELDS = ['protocol_id', 'supervisor_id', 'location_id',
-        'start', 'end', 'creation', 'event', 'comment', 'last_edit', 'last_edited_by', 'created_by'];
+        'start_time', 'end_time', 'created_time', 'event_category', 'description', 'modified_time', 'modified_by', 'created_by'];
 
     /** @var string  */
     const PROTOCOL_PARTICIPANT_TABLE_NAME = "tst_uihk_texa_propar";
@@ -74,7 +74,7 @@ class ilExaminationProtocolDBConnector
     /** @var string */
     const PARTICIPANTS_PRIMARY_KEY = "participant_id";
     /** @var array */
-    const PARTICIPANTS_TABLE_FIELDS = ['protocol_id', 'usr_id'];
+    const PARTICIPANTS_TABLE_FIELDS = ['protocol_id', 'usr_id', 'examinee_status'];
 
     /** @var ilDBInterface */
     private $ilDB;
@@ -224,7 +224,7 @@ class ilExaminationProtocolDBConnector
     public function getSupervisorBySupervisorID($supervisor_id): array
     {
         $query = $this->ilDB->queryF(
-            "SELECT name FROM " . self::SUPERVISOR_TABLE_NAME . " WHERE " . self::SUPERVISOR_PRIMARY_KEY . " = %s",
+            "SELECT designation FROM " . self::SUPERVISOR_TABLE_NAME . " WHERE " . self::SUPERVISOR_PRIMARY_KEY . " = %s",
             array('integer'),
             array($supervisor_id)
         );
@@ -276,7 +276,7 @@ class ilExaminationProtocolDBConnector
     public function getLocationsByLocationID($location_id): array
     {
         $query = $this->ilDB->queryF(
-            "SELECT location FROM " . self::LOCATION_TABLE_NAME . " WHERE " . self::LOCATION_PRIMARY_KEY . " = %s",
+            "SELECT designation FROM " . self::LOCATION_TABLE_NAME . " WHERE " . self::LOCATION_PRIMARY_KEY . " = %s",
             array('integer'),
             array($location_id)
         );
@@ -380,6 +380,16 @@ class ilExaminationProtocolDBConnector
             array($participant_id)
         );
         return (array) $this->ilDB->fetchAll($query);
+    }
+
+    public function updateExamineeStatus($examinee_state,  $participant_id): void
+    {
+        $query = $this->ilDB->queryF(
+            "UPDATE " . self::PARTICIPANTS_TABLE_NAME . " SET examinee_status = %s WHERE " . self::PARTICIPANTS_PRIMARY_KEY . " = %s",
+            array('integer', 'integer'),
+            array($examinee_state, $participant_id)
+        );
+        $query->execute();
     }
 
     /**

@@ -42,7 +42,14 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->setEnableHeader(true);
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('participant');
-        $this->addMultiCommand("delete", $this->lng->txt('delete'));
+        $this->addMultiCommand('delete', $this->lng->txt('delete'));
+        $this->addMultiCommand('0', $this->plugin->txt('participant_dropdown_status_registered'));
+        $this->addMultiCommand('1', $this->plugin->txt('participant_dropdown_status_cancelled'));
+        $this->addMultiCommand('2', $this->plugin->txt('participant_dropdown_status_attending'));
+        $this->addMultiCommand('3', $this->plugin->txt('participant_dropdown_status_absent'));
+        $this->addMultiCommand('4', $this->plugin->txt('participant_dropdown_status_sick'));
+        $this->addMultiCommand('5', $this->plugin->txt('participant_dropdown_status_disqualified'));
+
         $this->setRowTemplate('tpl.participant_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();
         $this->enable('sort');
@@ -55,6 +62,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->addColumn($this->plugin->txt("participant_table_column_login"), 'login');
         $this->addColumn($this->plugin->txt("participant_table_column_mrt"), 'matriculation');
         $this->addColumn($this->plugin->txt("participant_table_column_email"), 'email');
+        $this->addColumn($this->plugin->txt("participant_tabel_column_status"), 'examinee_status');
         $this->setDefaultOrderField("matriculation");
         $this->setDefaultOrderDirection("asc");
     }
@@ -94,6 +102,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             'LOGIN' => $a_set['login'],
             'MATRICULATION' => $a_set['matriculation'],
             'EMAIL' => $a_set['email'],
+            'EXAMINEE_STATUS' => $a_set['examinee_status']
         ]);
     }
 }

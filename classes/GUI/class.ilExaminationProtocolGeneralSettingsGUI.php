@@ -72,36 +72,35 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
 
     private function buildGeneralSettingsSection(): Section
     {
-        $text_title = $this->field_factory->text($this->plugin->txt("settings_general_settings_text_title"))
-                                          ->withValue($this->settings['protocol_title'] ?? $this->test_object->getTitle())
-                                          ->withRequired(true)
-                                          ->withDisabled($this->protocol_has_entries);
-        $ta_desc = $this->field_factory->textarea($this->lng->txt("desc"))
-                                       ->withValue($this->settings['protocol_desc'] ?? "")
-                                       ->withDisabled($this->protocol_has_entries);
+        $text_title = $this->field_factory->text($this->plugin->txt("settings_general_text_responsable_persons"))
+          ->withValue($this->settings['exam_responsable_persons'] ?? $this->test_object->getTitle())
+          ->withRequired(true)
+          ->withDisabled($this->protocol_has_entries);
+        $ta_desc = $this->field_factory->textarea($this->plugin->txt("settings_general_text_examination_description"))
+           ->withValue($this->settings['exam_description'] ?? "")
+           ->withDisabled($this->protocol_has_entries);
         $sectionInputsGeneral = [
             $text_title,
             $ta_desc
         ];
-        return $this->field_factory->section($sectionInputsGeneral, $this->plugin->txt("sub_tab_settings"));
+        return $this->field_factory->section($sectionInputsGeneral, $this->plugin->txt("settings_general_section_title"));
     }
 
     private function buildExaminationTypeSection(): Section
     {
         $rb_type = $this->field_factory->radio($this->plugin->txt("settings_examination_type_radiobutton_title"))
-                                       ->withOption("0", $this->plugin->txt("settings_examination_type_radiobutton_option_online"))
-                                       ->withOption("1", $this->plugin->txt("settings_examination_type_radiobutton_option_upload"))
-                                       ->withValue($this->settings['type_exam'] ?? "0")
-                                       ->withDisabled($this->protocol_has_entries);
+           ->withOption("0", $this->plugin->txt("settings_examination_type_radiobutton_option_online"))
+           ->withOption("1", $this->plugin->txt("settings_examination_type_radiobutton_option_upload"))
+           ->withValue($this->settings['examination_mode'] ?? "0")
+           ->withDisabled($this->protocol_has_entries);
         $g_software_ilias = $this->field_factory->group(
             [],
             $this->plugin->txt("settings_examination_type_radiobutton_software_only_ilias_line")
         );
         $ta_software = $this->field_factory->textarea(
-            $this->plugin->txt("settings_examination_type_textarea_additional_software_title")
-        )
-                                           ->withValue($this->settings['type_desc'] ?? "")
-                                           ->withByline($this->plugin->txt("settings_examination_type_radiobutton_software_additional_software_byline"));
+            $this->plugin->txt("settings_examination_type_textarea_additional_software_title"))
+               ->withValue($this->settings['tools_description'] ?? "")
+               ->withByline($this->plugin->txt("settings_examination_type_radiobutton_software_additional_software_byline"));
 
         $g_Software_add = $this->field_factory->group(
             [ 0 => $ta_software],
@@ -109,10 +108,9 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         );
         $sg_software = $this->field_factory->switchableGroup(
             [$g_software_ilias, $g_Software_add],
-            $this->plugin->txt("settings_examination_type_radiobutton_software_title")
-        )
-                                           ->withValue($this->settings['type_only_ilias'] ?? "0")
-                                           ->withDisabled($this->protocol_has_entries); // BROKEN in KITCHENSINK....
+            $this->plugin->txt("settings_examination_type_radiobutton_software_title"))
+               ->withValue($this->settings['tools_mode'] ?? "0")
+               ->withDisabled($this->protocol_has_entries); // BROKEN in KITCHENSINK....
 
         $section_inputs_examination = [
             $rb_type,
@@ -124,11 +122,11 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     private function buildSupervisionSection(): Section
     {
         $rb_sup_onsite = $this->field_factory->radio($this->plugin->txt("settings_supervision_radiobutton_supervision_title"))
-                                             ->withOption("0", $this->plugin->txt("settings_supervision_radiobutton_option_onsite"))
-                                             ->withOption("1", $this->plugin->txt("settings_supervision_radiobutton_option_remote"))
-                                             ->withOption("2", $this->plugin->txt("settings_supervision_radiobutton_option_none"))
-                                             ->withValue($this->settings['supervision'] ?? "0")
-                                             ->withDisabled($this->protocol_has_entries);
+            ->withOption("0", $this->plugin->txt("settings_supervision_radiobutton_option_onsite"))
+            ->withOption("1", $this->plugin->txt("settings_supervision_radiobutton_option_remote"))
+            ->withOption("2", $this->plugin->txt("settings_supervision_radiobutton_option_none"))
+            ->withValue($this->settings['supervision_mode'] ?? "0")
+            ->withDisabled($this->protocol_has_entries);
 
         $section_inputs_supervision = [
             $rb_sup_onsite,
@@ -139,27 +137,27 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     private function buildMaterialSection(): Section
     {
         $rb_material_book = $this->field_factory->radio($this->plugin->txt("settings_material_radiobutton_title"))
-                                                ->withOption(
-                                                    "0",
-                                                    $this->plugin->txt("settings_material_radiobutton_option_closed_book"),
-                                                    $this->plugin->txt("settings_material_radiobutton_option_closed_book_byline")
-                                                )
-                                                ->withOption(
-                                                    "1",
-                                                    $this->plugin->txt("settings_material_radiobutton_option_open_book"),
-                                                    $this->plugin->txt("settings_material_radiobutton_option_open_book_byline")
-                                                )
-                                                ->withOption(
-                                                    "2",
-                                                    $this->plugin->txt("settings_material_radiobutton_option_other")
-                                                )
-            // $this->plugin->txt("settings_material_radiobutton_option_other_byline"))
-                                                ->withValue($this->settings['exam_policy'] ?? 0)
-                                                ->withDisabled($this->protocol_has_entries);
+            ->withOption(
+                "0",
+                $this->plugin->txt("settings_material_radiobutton_option_closed_book"),
+                $this->plugin->txt("settings_material_radiobutton_option_closed_book_byline")
+            )
+            ->withOption(
+                "1",
+                $this->plugin->txt("settings_material_radiobutton_option_open_book"),
+                $this->plugin->txt("settings_material_radiobutton_option_open_book_byline")
+            )
+            ->withOption(
+                "2",
+                $this->plugin->txt("settings_material_radiobutton_option_other")
+            )
+// $this->plugin->txt("settings_material_radiobutton_option_other_byline"))
+            ->withValue($this->settings['resources_mode'] ?? 0)
+            ->withDisabled($this->protocol_has_entries);
 
         $ta_desc_material = $this->field_factory->textarea($this->plugin->txt("settings_material_textarea_additional_information_title"))
-                                                ->withValue($this->settings['exam_policy_desc'] ?? "")
-                                                ->withDisabled($this->protocol_has_entries);
+            ->withValue($this->settings['resources_description'] ?? "")
+            ->withDisabled($this->protocol_has_entries);
 
         $section_inputs_materials = [
             $rb_material_book,
@@ -171,18 +169,17 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     private function buildLocationSection(): Section
     {
         $rb_location = $this->field_factory->radio($this->plugin->txt("settings_location_radiobutton_title"))
-                                           ->withOption("0", $this->plugin->txt("settings_location_radiobutton_option_on_premise"))
-                                           ->withOption("1", $this->plugin->txt("settings_location_radiobutton_option_remote"))
-                                           ->withValue($this->settings['location'] ?? "0")
-                                           ->withDisabled($this->protocol_has_entries);
-
+           ->withOption("0", $this->plugin->txt("settings_location_radiobutton_option_on_premise"))
+           ->withOption("1", $this->plugin->txt("settings_location_radiobutton_option_remote"))
+           ->withValue($this->settings['location_mode'] ?? "0")
+           ->withDisabled($this->protocol_has_entries);
         $section_inputs_location = [
             $rb_location,
         ];
         return $this->field_factory->section($section_inputs_location, $this->plugin->txt("settings_location_section_title"));
     }
 
-    public function buildGUI()
+    public function buildGUI(): void
     {
         $this->buildNotification();
         $this->tpl->setContent($this->renderer->render($this->form));

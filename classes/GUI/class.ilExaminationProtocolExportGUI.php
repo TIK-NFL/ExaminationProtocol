@@ -85,7 +85,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
         }
         $data = [];
         $resource = $this->exporter->getResource();
-        foreach ($resource->getAllRevisions() as $revision){
+        foreach ($resource->getAllRevisions() as $revision) {
             $this->ctrl->setParameterByClass(self::class, "resource_id", $revision->getIdentification());
             $download_url = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_DOWNLOAD_EXPORT);
             $download_btn = $this->ui_factory->button()->shy($this->plugin->txt("download"), $download_url);

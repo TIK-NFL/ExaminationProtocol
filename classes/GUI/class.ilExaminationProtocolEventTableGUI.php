@@ -46,10 +46,10 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         $this->setTitle($this->plugin->txt('protocol_tab_name'));
         $this->setRowTemplate('tpl.protocol_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->setLimit(5000);
-        $this->addColumn($this->plugin->txt("event_table_column_start"), "start");
-        $this->addColumn($this->plugin->txt("event_table_column_end"), "end");
+        $this->addColumn($this->plugin->txt("event_table_column_start"), "start_time");
+        $this->addColumn($this->plugin->txt("event_table_column_end"), "end_time");
         $this->addColumn($this->plugin->txt("event_table_column_typ"), "event_type");
-        $this->addColumn($this->plugin->txt("event_table_column_event"), "comment");
+        $this->addColumn($this->plugin->txt("event_table_column_event"), "description");
         $this->addColumn($this->plugin->txt("event_table_column_location"), "location");
         $this->addColumn($this->plugin->txt("event_table_column_student_id"), "student_id");
         $this->addColumn($this->plugin->txt("event_table_column_supervisor_id"), "supervisor");
@@ -57,7 +57,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
             $this->addColumn($this->getSelectableColumns()[$column]['txt'], $column);
         }
         $this->addColumn($this->plugin->txt("event_table_column_actions"), "", 90);
-        $this->setDefaultOrderField("start");
+        $this->setDefaultOrderField("start_time");
         $this->setDefaultOrderDirection("asc");
 
     }
@@ -66,9 +66,9 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     {
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
         return [
-            "last_edit" => ["txt" => $this->plugin->txt("event_table_column_timestamp_edit"), "a_sort_field" => 'last_edit', "default" => false],
-            "last_edited_by" => ["txt" => $this->plugin->txt("event_table_column_supervisor_id_edit"), "a_sort_field" => 'last_edited_by', "default" => false],
-            "creation" => ["txt" => $this->plugin->txt("event_table_column_timestamp"), "a_sort_field" => 'creation', "default" => false],
+            "modified_time" => ["txt" => $this->plugin->txt("event_table_column_timestamp_edit"), "a_sort_field" => 'modified_time', "default" => false],
+            "modified_by" => ["txt" => $this->plugin->txt("event_table_column_supervisor_id_edit"), "a_sort_field" => 'modified_by', "default" => false],
+            "created_time" => ["txt" => $this->plugin->txt("event_table_column_timestamp"), "a_sort_field" => 'created_time', "default" => false],
             "created_by" => ["txt" => $this->plugin->txt("event_table_column_creator_id"), "a_sort_field" => 'created_by', "default" => false],
         ];
     }
@@ -76,24 +76,25 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     public function fillRow($a_set): void
     {
         $columns = [
-            'START' => ilDatePresentation::formatDate(new \ilDateTime(strtotime($a_set['start']), IL_CAL_UNIX)),
-            'END' => ilDatePresentation::formatDate(new \ilDateTime($a_set['end'], IL_CAL_DATETIME)),
+            'START_TIME' => $a_set['start_time'],
+            'END_TIME' => $a_set['end_time'],
             'EVENT_TYPE' => $a_set['event_type'],
-            'COMMENT' => $a_set['comment'],
+            'DESCRIPTION' => $a_set['description'],
             'LOCATION' => $a_set['location'],
             'STUDENT_ID' => $a_set['student_id'],
             'SUPERVISOR' => $a_set['supervisor'],
         ];
+
         foreach ($this->getSelectedColumns() as $column) {
             switch ($column) {
-                case 'last_edit':
-                    $columns['LAST_EDIT'] = ilDatePresentation::formatDate(new \ilDateTime($a_set['last_edit'], IL_CAL_DATETIME));
+                case 'modified_time':
+                    $columns['MODIFIED_TIME'] = $a_set['modified_time'];
                     break;
-                case 'last_edited_by':
-                    $columns['LAST_EDITED_BY'] = $a_set['last_edited_by'];
+                case 'modified_by':
+                    $columns['MODIFIED_BY'] = $a_set['modified_by'];
                     break;
-                case 'creation':
-                    $columns['CREATION'] = ilDatePresentation::formatDate(new \ilDateTime($a_set['creation'], IL_CAL_DATETIME));
+                case 'created_time':
+                    $columns['CREATED_TIME'] = $a_set['created_time'];
                     break;
                 case 'created_by':
                     $columns['CREATED_BY'] = $a_set['created_by'];
