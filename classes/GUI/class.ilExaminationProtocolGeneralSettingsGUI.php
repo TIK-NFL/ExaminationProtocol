@@ -73,7 +73,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     private function buildGeneralSettingsSection(): Section
     {
         $text_title = $this->field_factory->text($this->plugin->txt("settings_general_text_responsable_persons"))
-          ->withValue($this->settings['exam_responsable_persons'] ?? $this->test_object->getTitle())
+          ->withValue($this->settings['exam_responsable_persons'] ?? "")
           ->withRequired(true)
           ->withDisabled($this->protocol_has_entries);
         $ta_desc = $this->field_factory->textarea($this->plugin->txt("settings_general_text_examination_description"))

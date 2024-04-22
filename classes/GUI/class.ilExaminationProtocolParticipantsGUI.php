@@ -51,7 +51,8 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'addUserFromAutoComplete':
             case 'performSearch':
             case 'listUsers':
-            case 'showSearch';
+            case 'showSearch':
+            case 'showSearchResults':
             case self::CMD_ADD_PARTICIPANTS:
                 $rep_search = new ilRepositorySearchGUI();
                 $ref_id = $_REQUEST['ref_id'];

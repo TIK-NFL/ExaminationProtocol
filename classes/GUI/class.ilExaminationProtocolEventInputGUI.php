@@ -65,10 +65,14 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
         $date_now = $date_now->format('d.m.Y H:i');
         //$date_now = new DateTime('now');
         if (!empty($this->entry)) {
-            $start_ildatetime = new \ilDateTime($this->entry['start_time'], IL_CAL_DATETIME, 'utc');
-            $start = $start_ildatetime->get(IL_CAL_DATETIME, 'd.m.Y H:i', $this->ilUser->getTimezone());
-            $end_ildatetime = new \ilDateTime($this->entry['end_time'], IL_CAL_DATETIME, 'utc');
-            $end = $end_ildatetime->get(IL_CAL_DATETIME, 'd.m.Y H:i', $this->ilUser->getTimezone());
+            $start = new DateTime($this->entry['start_time'], new DateTimeZone('utc'));
+            $start->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
+            $start = $start->format('d.m.Y H:i');
+
+            $end = new DateTime($this->entry['end_time'], new DateTimeZone('utc'));
+            $end->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
+            $end = $end->format('d.m.Y H:i');
+
             $this->ctrl->setParameterByClass(self::class, "entry_id", $_REQUEST['entry_id']);
         }
         $dt_start = $this->field_factory->dateTime($this->plugin->txt("entry_datetime_start_title"))
@@ -187,7 +191,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             ['integer', $location],
             ['date', $start],
             ['date', $end],
-            ['date', $this->entry['creation'] ?? $dt_now],
+            ['date', $this->entry['created_time'] ?? $dt_now],
             ['integer',$_POST["form_input_4"]],
             ['text', $_POST["form_input_5"]],
             ['date', $dt_now],

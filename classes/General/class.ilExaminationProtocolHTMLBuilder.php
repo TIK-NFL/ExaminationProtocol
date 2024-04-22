@@ -63,7 +63,7 @@ class ilExaminationProtocolHTMLBuilder
         $page = $this->buildBodyInfo();
         $html_table = $this->buildBodyTable();
 
-        // TODO replace with Template engine as soon as there are less revisions of the content
+        // TODO replace with Template engine as soon as there are less revisions of the content and a target design
         return "<!DOCTYPE html>
                      <html>
                         <head>
@@ -85,46 +85,53 @@ class ilExaminationProtocolHTMLBuilder
         $no_entry = $this->plugin->txt("no_entry");
         $today =  new \ilDate(time(), IL_CAL_UNIX);
 
-        $test_title = $this->properties['exam_responsable_persons'] ?: $no_entry;
+        $test_title = $this->db_connector->getTestTitleById($this->properties['test_id'])['title'];
+        $responsible_person = $this->properties['exam_responsable_persons'] ?: $no_entry;
         $protocol_description = $this->properties['exam_description'] ?: $no_entry;
         $type_description = $this->properties['tools_description'] ?: $no_entry;
         $exam_policy_desc = $this->properties['resources_description'] ?: $no_entry;
         $locations_line = '';
         $supervisor_line = '';
 
-        if ($this->properties['type_exam'] == 0) {
+        if ($this->properties['examination_mode'] == 0) {
             $type_text = $this->plugin->txt('settings_examination_type_radiobutton_option_online');
         } else {
             $type_text = $this->plugin->txt('settings_examination_type_radiobutton_option_upload');
         }
-        if ($this->properties['type_only_ilias'] == 0) {
+        if ($this->properties['tools_mode'] == 0) {
             $tool_text = $this->plugin->txt('settings_examination_type_radiobutton_software_only_ilias_line');
         } else {
             $tool_text = $this->plugin->txt('settings_examination_type_radiobutton_software_additional_software_line');
         }
-        $html .= "<h1>" . $this->plugin->txt('settings_general_text_responsable_persons') . ": " . $test_title ." </h1> 
+
+        $html .= "<h1>". $test_title . " [obj_id: ". $this->properties['test_id'] ."] </h1> 
+                  <h3>" . $this->plugin->txt('settings_general_text_responsable_persons') . ": " . $responsible_person ." </h3>
                   " . $this->plugin->txt('settings_general_text_examination_description') . ": " . $protocol_description . " </br>
-                  " . $this->plugin->txt('protocol_creation_date') . ": " . $today . " 
+                  " . $this->plugin->txt('protocol_creation_date') . ": " . $today . "
                   " . $this->plugin->txt('settings_examination_type_radiobutton_title') . ": " . $type_text . " </br>
                   " . $this->plugin->txt('settings_examination_type_radiobutton_software_title') . ": " . $tool_text . "</br>";
-        if ($this->properties['type_only_ilias'] == 1) {
+
+        if ($this->properties['tools_mode'] == 1) {
             $html .= $this->plugin->txt('settings_examination_type_textarea_additional_software_title') . ": " . $type_description . "</br>";
         }
-        if ($this->properties['supervision'] == 0) {
+
+        if ($this->properties['supervision_mode'] == 0) {
             $supervision_text = $this->plugin->txt('settings_supervision_radiobutton_option_onsite');
-        } elseif ($this->properties['supervision'] == 1) {
+        } elseif ($this->properties['supervision_mode'] == 1) {
             $supervision_text = $this->plugin->txt('settings_supervision_radiobutton_option_remote');
         } else {
             $supervision_text = $this->plugin->txt('settings_supervision_radiobutton_option_none');
         }
-        if ($this->properties['exam_policy'] == 0) {
+
+        if ($this->properties['resources_mode'] == 0) {
             $exam_policy_text = $this->plugin->txt('settings_material_radiobutton_option_closed_book');
-        } elseif ($this->properties['exam_policy'] == 1) {
+        } elseif ($this->properties['resources_mode'] == 1) {
             $exam_policy_text = $this->plugin->txt('settings_material_radiobutton_option_open_book');
         } else {
             $exam_policy_text = $this->plugin->txt('settings_material_radiobutton_option_other');
         }
-        if ($this->properties['location'] == 0) {
+
+        if ($this->properties['location_mode'] == 0) {
             $location_text = $this->plugin->txt('settings_location_radiobutton_option_on_premise');
             $locations_line = $this->plugin->txt('html_location') . ": ";
             $locations_list = '';
@@ -139,6 +146,7 @@ class ilExaminationProtocolHTMLBuilder
         } else {
             $location_text = $this->plugin->txt('settings_location_radiobutton_option_remote');
         }
+
         $html .= $this->plugin->txt('settings_supervision_section_title') . ": " . $supervision_text . " </br>";
         if ($this->properties['supervision'] != 2) {
             $supervisor_line = $this->plugin->txt('html_supervisors') . ": ";
@@ -233,16 +241,16 @@ class ilExaminationProtocolHTMLBuilder
             $creation_datetime = new \ilDateTime($row['created_time'], IL_CAL_DATETIME, 'UTC');
 
             $htmlTable .= "<tr>
-                    <td>" . $start_datetime->get(IL_CAL_DATETIME, '', $ilUser->getTimezone()) . "</td>
-                    <td>" . $end_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone()) . "</td>
+                    <td>" . $start_datetime->get(IL_CAL_FKT_DATE, 'Y.m.d H:i', $ilUser->getTimezone()) . "</td>
+                    <td>" . $end_datetime->get(IL_CAL_FKT_DATE,'Y.m.d H:i', $ilUser->getTimezone()) . "</td>
                     <td>" . $student_ids . "</td>
                     <td>" . $event_options[$row['event_category']] . "</td>
                     <td>" . $row['description'] . "</td>
                     <td>" . $location . "</td>
                     <td>" . $responsible_supervisor. "</td>
-                    <td>" . $last_edit_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone()) . "</td>
+                    <td>" . $last_edit_datetime->get(IL_CAL_FKT_DATE,'Y.m.d H:i', $ilUser->getTimezone()) . "</td>
                     <td>" . $editor  . "</td>
-                    <td>" . $creation_datetime->get(IL_CAL_DATETIME,'', $ilUser->getTimezone())  . "</td>
+                    <td>" . $creation_datetime->get(IL_CAL_FKT_DATE,'Y.m.d H:i', $ilUser->getTimezone())  . "</td>
                     <td>" . $creator . "</td>
                    </tr>";
         }
