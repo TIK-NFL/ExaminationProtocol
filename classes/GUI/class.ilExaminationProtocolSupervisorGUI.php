@@ -37,7 +37,7 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::SUPERVISOR_TAB_ID);
-        $this->table = new ilExaminationProtocolSupervisorTableGUI($this, "show", "", $this->protocol_has_entries);
+        $this->table = new ilExaminationProtocolSupervisorTableGUI($this, 'show', '', $this->protocol_has_entries);
     }
 
     protected function buildGUI() {
@@ -51,16 +51,15 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
 
     protected function buildToolbar(): void
     {
-        if (!$this->protocol_has_entries) {
-            require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-            $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt("supervisor_text_title"), 'designation'), true);
-            $button = ilSubmitButton::getInstance();
-            $button->setCaption($this->lng->txt('add'), false);
-            $button->setCommand(self::CMD_SAVE);
-            $this->toolbar->addButtonInstance($button);
-        } else {
-            $this->tpl->setOnScreenMessage('info', $this->plugin->txt("lock"));
+        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
+        $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('supervisor_text_title'), 'designation'), true);
+        $button = ilSubmitButton::getInstance();
+        $button->setCaption($this->lng->txt('add'), false);
+        $button->setCommand(self::CMD_SAVE);
+        $this->toolbar->addButtonInstance($button);
+        if ($this->protocol_has_entries) {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }
 

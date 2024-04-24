@@ -207,7 +207,7 @@ class ilExaminationProtocolHTMLBuilder
         });
 
         foreach ($this->protocol as $row) {
-            $student_ids = "";
+            $student_ids = '';
             $participants = $this->db_connector->getAllProtocolParticipants($row['entry_id']);
             foreach ($participants as $participant) {
                 $usr_id = $this->db_connector->getUserIDbyParticipantID($participant['participant_id']);

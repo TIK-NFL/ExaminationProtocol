@@ -138,18 +138,18 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
 
     private function buildNotification(): void
     {
-        $info_message = "";
+        $info_message = '';
         $supervisors = $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id);
         if ($this->settings['supervision_mode'] != '2' && empty($supervisors)) {
-            $info_message .= $this->plugin->txt("event_table_info_supervisors");
+            $info_message .= $this->plugin->txt('event_table_info_supervisors');
         }
         $location = $this->db_connector->getAllLocationsByProtocolID($this->protocol_id);
         if ($this->settings['location_mode'] != '1' && empty($location)) {
-            $info_message .= $this->plugin->txt("event_table_info_locations");
+            $info_message .= $this->plugin->txt('event_table_info_locations');
         }
         $participants = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
         if (empty($participants)) {
-            $info_message .= $this->plugin->txt("event_table_info_participants");
+            $info_message .= $this->plugin->txt('event_table_info_participants');
         }
         if (!empty($info_message)) {
             $this->configured = false;

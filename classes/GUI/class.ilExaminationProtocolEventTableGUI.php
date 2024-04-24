@@ -27,11 +27,11 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     /** @var ilExaminationProtocolPlugin */
     protected $plugin;
 
-    public function __construct($a_parent_obj, $a_parent_cmd = "", $a_template_context = "")
+    public function __construct($a_parent_obj, $a_parent_cmd = '', $a_template_context = '')
     {
         global $DIC;
         $ctrl = $DIC['ilCtrl'];
-        $this->setId("texa_event_protocol");
+        $this->setId('texa_event_protocol');
         $this->setFormName('form_texa_event_protocol');
         $this->setFormAction($ctrl->getFormAction($a_parent_obj));
         parent::__construct($a_parent_obj, $a_parent_cmd, $a_template_context);
@@ -46,19 +46,19 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         $this->setTitle($this->plugin->txt('protocol_tab_name'));
         $this->setRowTemplate('tpl.protocol_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->setLimit(5000);
-        $this->addColumn($this->plugin->txt("event_table_column_start"), "start_time");
-        $this->addColumn($this->plugin->txt("event_table_column_end"), "end_time");
-        $this->addColumn($this->plugin->txt("event_table_column_typ"), "event_type");
-        $this->addColumn($this->plugin->txt("event_table_column_event"), "description");
-        $this->addColumn($this->plugin->txt("event_table_column_location"), "location");
-        $this->addColumn($this->plugin->txt("event_table_column_student_id"), "student_id");
-        $this->addColumn($this->plugin->txt("event_table_column_supervisor_id"), "supervisor");
+        $this->addColumn($this->plugin->txt('event_table_column_start'), 'start_time');
+        $this->addColumn($this->plugin->txt('event_table_column_end'), 'end_time');
+        $this->addColumn($this->plugin->txt('event_table_column_typ'), 'event_type');
+        $this->addColumn($this->plugin->txt('event_table_column_event'), 'description');
+        $this->addColumn($this->plugin->txt('event_table_column_location'), 'location');
+        $this->addColumn($this->plugin->txt('event_table_column_student_id'), 'student_id');
+        $this->addColumn($this->plugin->txt('event_table_column_supervisor_id'), 'supervisor');
         foreach ($this->getSelectedColumns() as $column) {
             $this->addColumn($this->getSelectableColumns()[$column]['txt'], $column);
         }
-        $this->addColumn($this->plugin->txt("event_table_column_actions"), "", 90);
-        $this->setDefaultOrderField("start_time");
-        $this->setDefaultOrderDirection("asc");
+        $this->addColumn($this->plugin->txt('event_table_column_actions'), '', 90);
+        $this->setDefaultOrderField('start_time');
+        $this->setDefaultOrderDirection('asc');
 
     }
 
@@ -66,10 +66,10 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     {
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
         return [
-            "modified_time" => ["txt" => $this->plugin->txt("event_table_column_timestamp_edit"), "a_sort_field" => 'modified_time', "default" => false],
-            "modified_by" => ["txt" => $this->plugin->txt("event_table_column_supervisor_id_edit"), "a_sort_field" => 'modified_by', "default" => false],
-            "created_time" => ["txt" => $this->plugin->txt("event_table_column_timestamp"), "a_sort_field" => 'created_time', "default" => false],
-            "created_by" => ["txt" => $this->plugin->txt("event_table_column_creator_id"), "a_sort_field" => 'created_by', "default" => false],
+            'modified_time' => ['txt' => $this->plugin->txt('event_table_column_timestamp_edit'), 'a_sort_field' => 'modified_time', 'default' => false],
+            'modified_by' => ['txt' => $this->plugin->txt('event_table_column_supervisor_id_edit'), 'a_sort_field' => 'modified_by', 'default' => false],
+            'created_time' => ['txt' => $this->plugin->txt('event_table_column_timestamp'), 'a_sort_field' => 'created_time', 'default' => false],
+            'created_by' => ['txt' => $this->plugin->txt('event_table_column_creator_id'), 'a_sort_field' => 'created_by', 'default' => false],
         ];
     }
 

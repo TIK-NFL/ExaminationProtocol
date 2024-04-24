@@ -65,4 +65,24 @@ class ilExaminationProtocolExamineeStatusEnumeration
         return $plugin->txt(self::OPTIONS[$key]);
     }
 
+    public static function getKeyforLanguageString(string $text): ?int
+    {
+        $plugin = ilExaminationProtocolPlugin::getInstance();
+        switch ($text) {
+            case $plugin->txt(self::OPTIONS[0]):
+                return 0;
+            case $plugin->txt(self::OPTIONS[1]):
+                return 1;
+            case $plugin->txt(self::OPTIONS[2]):
+                return 2;
+            case $plugin->txt(self::OPTIONS[3]):
+                return 3;
+            case $plugin->txt(self::OPTIONS[4]):
+                return 4;
+            case $plugin->txt(self::OPTIONS[5]):
+                return 5;
+            default:
+                return null;
+        }
+    }
 }

@@ -50,6 +50,7 @@ settings_location_radiobutton_title#:#Examination room
 settings_location_radiobutton_option_on_premise#:#On premise
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
+settings_lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
 
 // supervisor Tab
 supervisor_page_title#:#List of supervisor present on day of examination
@@ -112,6 +113,7 @@ entry_button_forward#:#Participants
 entry_datetime_start_title#:#Start time of event
 entry_datetime_end_title#:#End time of event
 entry_dropdown_event_title#:#Events
+entry_dropdown_event_byline#:#Events that can occur during a examination
 entry_dropdown_event_toilet#:#Toilet visit
 entry_dropdown_event_question#:#Question regarding content
 entry_dropdown_event_illness#:#Illness
@@ -121,7 +123,9 @@ entry_dropdown_event_general#:#General test event
 entry_dropdown_event_other#:#Other
 entry_dropdown_supervisor_title#:#Supervisor
 entry_dropdown_supervisor_no_supervisor#:#No Supervisor
+entry_dropdown_supervisor_byline#:#Supervisor who handles the event
 entry_dropdown_location_title#:#Examination room
+entry_dropdown_location_byline#:#The room in which the event took place
 entry_dropdown_location_no_location#:#No examination rooms
 entry_datetime_empty#:#The event times can not be empty.
 entry_datetime_wrong#:#The start of the event can not be after the end of the event.
@@ -151,9 +155,10 @@ date#:#Date
 delete#:#Delete
 next#:#Next
 table_empty#:#No entries found.
-lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
+lock#:#Since a log entry already exists, new objects can now only be added
 not_saved#:#Current changes are not saved
 not_participants#:#No participants selected
 size#:#Size
 file#:#File
 no_entry#:#no entry
+status#:#Participant status

@@ -65,9 +65,9 @@ abstract class ilExaminationProtocolBaseController
     protected const CMD_CANCEL = 'cancel';
 
     /** @var string */
-    protected const PROTOCOL_INPUT_TAB_ID = "examination_protocol_input";
+    protected const PROTOCOL_INPUT_TAB_ID = 'examination_protocol_input';
     /** @var string */
-    protected const GENERAL_SETTINGS_TAB_ID = "examination_protocol_setting";
+    protected const GENERAL_SETTINGS_TAB_ID = 'examination_protocol_setting';
 
     /** @var ilLocatorGUI $ilLocator */
     private $ilLocator;

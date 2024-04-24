@@ -36,7 +36,7 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::LOCATION_TAB_ID);
-        $this->table = new ilExaminationProtocolLocationTableGUI($this, self::CMD_SHOW, "", $this->protocol_has_entries);
+        $this->table = new ilExaminationProtocolLocationTableGUI($this, self::CMD_SHOW, '', $this->protocol_has_entries);
     }
 
     protected function buildGUI(): void
@@ -50,16 +50,15 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
 
     protected function buildToolbar(): void
     {
-        if (!$this->protocol_has_entries) {
-            $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt("location_text_title"), 'location'), true);
-            $button = ilSubmitButton::getInstance();
-            $button->setCaption($this->lng->txt('add'), false);
-            $button->setCommand(self::CMD_SAVE);
-            $this->toolbar->addButtonInstance($button);
-        } else {
-            $this->tpl->setOnScreenMessage('info', $this->plugin->txt("lock"));
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
+        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+        $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location'), true);
+        $button = ilSubmitButton::getInstance();
+        $button->setCaption($this->lng->txt('add'), false);
+        $button->setCommand(self::CMD_SAVE);
+        $this->toolbar->addButtonInstance($button);
+        if ($this->protocol_has_entries) {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }
 

@@ -22,15 +22,17 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\ExaminationProtocol\GUI;
 
 
+use ilTable2GUI;
+
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  */
 abstract class ilExaminationProtocolTableBaseController extends ilExaminationProtocolBaseController
 {
     /** @var string */
-    protected const CMD_APPLY_FILTER = "apply_filter";
+    protected const CMD_APPLY_FILTER = 'apply_filter';
     /** @var string */
-    protected const CMD_RESET_FILTER = "reset_filter";
+    protected const CMD_RESET_FILTER = 'reset_filter';
     /** @var string */
     protected const CMD_DOWNLOAD_EXPORT = 'download_export';
     /** @var string */
@@ -47,17 +49,17 @@ abstract class ilExaminationProtocolTableBaseController extends ilExaminationPro
     protected const CMD_DISQUALIFIED = 'disqualified';
 
     /** @var string */
-    protected const PROTOCOL_TAB_ID = "examination_protocol_protocol";
+    protected const PROTOCOL_TAB_ID = 'examination_protocol_protocol';
     /** @var string */
-    protected const SUPERVISOR_TAB_ID = "examination_protocol_supervisor";
+    protected const SUPERVISOR_TAB_ID = 'examination_protocol_supervisor';
     /** @var string */
-    protected const LOCATION_TAB_ID = "examination_protocol_location";
+    protected const LOCATION_TAB_ID = 'examination_protocol_location';
     /** @var string */
-    protected const PARTICIPANT_TAB_ID = "examination_protocol_participant";
+    protected const PARTICIPANT_TAB_ID = 'examination_protocol_participant';
     /** @var string */
-    protected const EXPORT_TAB_ID = "examination_protocol_export";
+    protected const EXPORT_TAB_ID = 'examination_protocol_export';
     /** @var string */
-    protected const PROTOCOL_PARTICIPANT_TAB_ID = "examination_protocol_participant";
+    protected const PROTOCOL_PARTICIPANT_TAB_ID = 'examination_protocol_participant';
 
     /** @var ilTable2GUI */
     protected $table;

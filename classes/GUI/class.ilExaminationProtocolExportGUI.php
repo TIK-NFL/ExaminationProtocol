@@ -86,9 +86,9 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
         $data = [];
         $resource = $this->exporter->getResource();
         foreach ($resource->getAllRevisions() as $revision) {
-            $this->ctrl->setParameterByClass(self::class, "resource_id", $revision->getIdentification());
+            $this->ctrl->setParameterByClass(self::class, 'resource_id', $revision->getIdentification());
             $download_url = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_DOWNLOAD_EXPORT);
-            $download_btn = $this->ui_factory->button()->shy($this->plugin->txt("download"), $download_url);
+            $download_btn = $this->ui_factory->button()->shy($this->plugin->txt('download'), $download_url);
             $download_btn_render = $this->renderer->render($download_btn);
             $procesed_date = strval($revision->getInformation()->getCreationDate()->getTimestamp());
             $row = [
@@ -107,7 +107,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     protected function buildToolbar(): void
     {
         $btn_create_export = ilLinkButton::getInstance();
-        $btn_create_export->setCaption($this->plugin->txt("protocol_create_export"), false);
+        $btn_create_export->setCaption($this->plugin->txt('protocol_create_export'), false);
         $btn_create_export->setUrl($this->ctrl->getLinkTargetByClass(self::class, self::CMD_CREATE_EXPORT));
         $this->toolbar->addButtonInstance($btn_create_export);
     }
@@ -115,7 +115,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     protected function createExport(): void
     {
         if (!is_null($this->exporter->createResource())) {
-            $this->ctrl->setParameterByClass(self::class, "Success", true );
+            $this->ctrl->setParameterByClass(self::class, 'Success', true );
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
