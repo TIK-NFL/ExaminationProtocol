@@ -144,7 +144,7 @@ class ilExaminationProtocolDBConnector
     public function setResourceIDbyTestID($test_id, $resource_id) : void
     {
         $query = $this->ilDB->queryF(
-            "UPDATE tst_uihk_texa_general SET resource_storage_id = %s WHERE test_id = %s;",
+            "UPDATE tst_uihk_texa_general SET resource_storage_id = %s WHERE test_id = %s",
             array('integer', 'integer'),
             array($resource_id,$test_id )
         );
@@ -202,15 +202,10 @@ class ilExaminationProtocolDBConnector
         $this->ilDB->insert('tst_uihk_texa_supvis', $primary_key + $key_value);
     }
 
-    /**
-     * Deletes one or more rows from the supervisor table database table, based on the given supervisor ID(s).
-     * @param string $supervisor_id An array containing one or more supervisor ID(s) to be used in the SQL query's 'IN' clause.
-     * @return void This function does not return anything.
-     */
-    public function deleteSupervisorRows(string $supervisor_id): void
+    public function deleteSupervisor(string $supervisor_id) : void
     {
         $query = $this->ilDB->queryF(
-            'DELETE FROM tst_uihk_texa_supvis WHERE supervisor_id IN %s;',
+            'DELETE FROM tst_uihk_texa_supvis WHERE supervisor_id = %s',
             array('string'),
             array($supervisor_id)
         );
@@ -259,17 +254,12 @@ class ilExaminationProtocolDBConnector
         $this->ilDB->insert('tst_uihk_texa_location', $primary_key + $key_value);
     }
 
-    /**
-     *
-     * @param string $location_ids
-     * @return void
-     */
-    public function deleteLocationRows(string $location_ids): void
+    public function deleteLocation(string $location_id) : void
     {
         $query = $this->ilDB->queryF(
-            'DELETE FROM tst_uihk_texa_location WHERE location_id IN %s',
+            'DELETE FROM tst_uihk_texa_location WHERE location_id = %s',
             array('string'),
-            array($location_ids)
+            array($location_id)
         );
         $query->execute();
     }
@@ -302,17 +292,12 @@ class ilExaminationProtocolDBConnector
         $this->ilDB->insert('tst_uihk_texa_partic', $primary_key + $key_value);
     }
 
-    /**
-     *
-     * @param string $participant_ids
-     * @return void
-     */
-    public function deleteParticipantRows(string $participant_ids): void
+    public function deleteParticipant(string $participant_id) : void
     {
         $query = $this->ilDB->queryf(
-            'DELETE FROM tst_uihk_texa_partic WHERE participant_id IN %s',
+            'DELETE FROM tst_uihk_texa_partic WHERE participant_id = %s',
             array('string'),
-            array($participant_ids)
+            array($participant_id)
         );
         $query->execute();
     }

@@ -66,7 +66,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     protected function deleteContent(): void
     {
         if (!is_null($_POST['supervisors'])) {
-            $this->db_connector->deleteSupervisorRows("(" . implode(",", $_POST['supervisors']) . ")");
+            foreach ($_POST['supervisors'] as $supervisor) {
+                $this->db_connector->deleteSupervisor($supervisor);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }

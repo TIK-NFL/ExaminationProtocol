@@ -65,7 +65,9 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
     protected function deleteContent(): void
     {
         if (!is_null($_POST['locations'])) {
-            $this->db_connector->deleteLocationRows("(" . implode(",", $_POST['locations']) . ")");
+            foreach ($_POST['locations'] as $location) {
+                $this->db_connector->deleteLocation($location);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }

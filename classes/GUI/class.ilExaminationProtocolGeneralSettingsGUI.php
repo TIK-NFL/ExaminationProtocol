@@ -67,6 +67,8 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     protected function buildNotification(): void {
         if ($this->protocol_has_entries) {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('settings_lock'));
+        } elseif (isset($_REQUEST['Success']) && $_REQUEST['Success'] == 'true') {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved_successfully'));
         }
     }
 

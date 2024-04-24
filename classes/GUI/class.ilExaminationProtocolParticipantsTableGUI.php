@@ -19,6 +19,8 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExamineeStatusEnumeration;
+
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  */
@@ -45,12 +47,12 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         if (!$disabled){
             $this->addMultiCommand('delete', $this->lng->txt('delete'));
         }
-        $this->addMultiCommand('0', $this->plugin->txt('participant_dropdown_status_registered'));
-        $this->addMultiCommand('1', $this->plugin->txt('participant_dropdown_status_cancelled'));
-        $this->addMultiCommand('2', $this->plugin->txt('participant_dropdown_status_attending'));
-        $this->addMultiCommand('3', $this->plugin->txt('participant_dropdown_status_absent'));
-        $this->addMultiCommand('4', $this->plugin->txt('participant_dropdown_status_sick'));
-        $this->addMultiCommand('5', $this->plugin->txt('participant_dropdown_status_disqualified'));
+        $this->addMultiCommand('0', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(0));
+        $this->addMultiCommand('1', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(1));
+        $this->addMultiCommand('2', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(2));
+        $this->addMultiCommand('3', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(3));
+        $this->addMultiCommand('4', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(4));
+        $this->addMultiCommand('5', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(5));
 
         $this->setRowTemplate('tpl.participant_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();

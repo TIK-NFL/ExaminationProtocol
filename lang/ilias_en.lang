@@ -155,7 +155,8 @@ date#:#Date
 delete#:#Delete
 next#:#Next
 table_empty#:#No entries found.
-lock#:#Since a log entry already exists, new objects can now only be added
+lock#:#Since a log entry already exists, entries now can only be added
+saved_successfully#:#All changes have been saved
 not_saved#:#Current changes are not saved
 not_participants#:#No participants selected
 size#:#Size

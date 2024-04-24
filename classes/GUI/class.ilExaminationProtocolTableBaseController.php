@@ -35,18 +35,6 @@ abstract class ilExaminationProtocolTableBaseController extends ilExaminationPro
     protected const CMD_RESET_FILTER = 'reset_filter';
     /** @var string */
     protected const CMD_DOWNLOAD_EXPORT = 'download_export';
-    /** @var string */
-    protected const CMD_REGISTERED = 'registered';
-    /** @var string */
-    protected const CMD_CANCELLED = 'cancelled';
-    /** @var string */
-    protected const CMD_ATTENDING = 'attending';
-    /** @var string */
-    protected const CMD_ABSENT = 'absent';
-    /** @var string */
-    protected const CMD_SICK = 'sick';
-    /** @var string */
-    protected const CMD_DISQUALIFIED = 'disqualified';
 
     /** @var string */
     protected const PROTOCOL_TAB_ID = 'examination_protocol_protocol';

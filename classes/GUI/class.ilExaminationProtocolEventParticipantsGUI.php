@@ -232,7 +232,10 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             $result[$item['usr_id']] = $item['participant_id'];
             return $result;
         }, []);
-        $participant_ids = array_keys($participant_mapping);
+        $participant_ids = implode(", ", array_keys($participant_mapping));
+        if ($participant_ids == '') {
+            return;
+        }
         if (empty($_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'])
             && (empty($_SESSION['examination_protocol'][$this->test_object->test_id]['running_session'])
                 || !$_SESSION['examination_protocol'][$this->test_object->test_id]['running_session']))
@@ -245,7 +248,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
         $participant_name = $participant_name ? $participant_name : '';
         $participant_mrt = unserialize($_SESSION['form_texa_protocol_participant']['matriculation'] ?? '');
         $participant_mrt = $participant_mrt ? $participant_mrt : '';
-        $participant_ids = implode(", ", $participant_ids);
+
         $examination_status = NULL;
         $data = $this->db_connector->getAllParticipantsByUserIDandFilter(
             $participant_ids,
@@ -264,6 +267,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             }
         }
         $this->table->setData($data);
+
     }
 
     protected function deleteContent()

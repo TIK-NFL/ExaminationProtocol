@@ -146,6 +146,10 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $result[$item['usr_id']] = $item['participant_id'];
             return $result;
         }, array());
+        $participant_ids = implode("," , array_keys($participant_mapping));
+        if ($participant_ids == '') {
+            return;
+        }
         $participant_examinestatus_mapping = array_reduce($participants, function ($result, $item) {
             $result[$item['usr_id']] = $item['examinee_status'];
             return $result;
@@ -155,8 +159,12 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $participant_name = unserialize($_SESSION['form_texa_participant']['name'] ?? '');
         $participant_mrt = unserialize($_SESSION['form_texa_participant']['matriculation'] ?? '');
         $participant_examine_status = unserialize($_SESSION['form_texa_participant']['examinee_status'] ?? '');
-        $participant_examine_status = ilExaminationProtocolExamineeStatusEnumeration::getKeyforLanguageString($participant_examine_status);
-        $participant_ids = implode("," , array_keys($participant_mapping));
+        if (!$participant_examine_status) {
+            $participant_examine_status = null;
+        } else {
+            $participant_examine_status = ilExaminationProtocolExamineeStatusEnumeration::getKeyforLanguageString($participant_examine_status);
+        }
+
         $data = $this->db_connector->getAllParticipantsByUserIDandFilter(
             $participant_ids,
             $this->protocol_id,
@@ -170,6 +178,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $data[$index]['examinee_status'] = ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(intval($participant_examinestatus_mapping[$entry['usr_id']]));
         }
         $this->table->setData($data);
+
     }
 
     protected function applyFilter(): void
@@ -201,7 +210,9 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     protected function deleteContent(): void
     {
         if (!is_null($_POST['participants'])) {
-            $this->db_connector->deleteParticipantRows("(" . implode(",", $_POST['participants']) . ")");
+            foreach ($_POST['participants'] as $participants) {
+                $this->db_connector->deleteParticipant($participants);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }

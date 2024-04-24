@@ -84,7 +84,6 @@ participant_dropdown_status_absent#:#Abwesend
 participant_dropdown_status_sick#:#Krank
 participant_dropdown_status_disqualified#:#Disqualifiziert
 
-
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen
 event_table_btn_delete_all_events#:#Alle Eintrage löschen
@@ -157,6 +156,7 @@ delete#:#Löschen
 next#:#Nächste Seite
 table_empty#:#Keine Einträge gefunden.
 lock#:#Da bereits ein Protokolleintrag existiert, können nun nur noch Einträge hinzugefügt werden.
+saved_successfully#:#Alle Änderungen wurden gespeichert
 not_saved#:#Die aktuellen Änderungen sind nicht gespeichert
 not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe

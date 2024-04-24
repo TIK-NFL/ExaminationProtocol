@@ -148,7 +148,7 @@ class ilExaminationProtocolHTMLBuilder
         }
 
         $html .= $this->plugin->txt('settings_supervision_section_title') . ": " . $supervision_text . " </br>";
-        if ($this->properties['supervision'] != 2) {
+        if ($this->properties['supervision_mode'] != 2) {
             $supervisor_line = $this->plugin->txt('html_supervisors') . ": ";
             $supervisor_list = '';
             foreach ($this->supervisors as $sups) {
