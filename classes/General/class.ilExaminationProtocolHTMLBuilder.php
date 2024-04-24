@@ -172,8 +172,8 @@ class ilExaminationProtocolHTMLBuilder
 
     private function buildHeader(): string
     {
-        $test_title = $this->properties['protocol_title'];
-        return "<title>" . $test_title . "</title>";
+        $test_title = $this->db_connector->getTestTitleById(intval($this->properties['test_id']))['title'];
+        return "<title>" . $test_title . " [obj_id: ". $this->properties['test_id'] ."] </title>";
     }
 
     /**

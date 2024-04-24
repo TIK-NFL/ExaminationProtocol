@@ -145,8 +145,8 @@ class ilExaminationProtocolDBConnector
     {
         $query = $this->ilDB->queryF(
             "UPDATE tst_uihk_texa_general SET resource_storage_id = %s WHERE test_id = %s",
-            array('integer', 'integer'),
-            array($resource_id,$test_id )
+            array('string', 'integer'),
+            array($resource_id, $test_id)
         );
         $query->execute();
     }
