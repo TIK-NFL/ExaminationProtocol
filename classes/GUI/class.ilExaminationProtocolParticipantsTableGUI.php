@@ -18,6 +18,8 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExamineeStatusEnumeration;
+
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  */
@@ -26,7 +28,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
     protected ilExaminationProtocolPlugin $plugin;
     public array $current_filter;
 
-    public function __construct(?object $a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '')
+    public function __construct(?object $a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '', bool $disabled = false)
     {
         global $DIC;
         $ilCtrl = $DIC['ilCtrl'];
@@ -36,17 +38,27 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->setFormName('form_texa_participant');
         $this->setEnableHeader(true);
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->buildTable();
+        $this->buildTable($disabled);
     }
 
-    private function buildTable()
+    private function buildTable(bool $disabled)
     {
         $this->setTitle($this->plugin->txt('participant_table_title'));
         $this->setLimit(5000);
         $this->setNoEntriesText($this->plugin->txt('table_empty'));
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('participant');
-        $this->addMultiCommand('delete', $this->lng->txt('delete'));
+        if (!$disabled){
+            $this->addMultiCommand('delete', $this->lng->txt('delete'));
+        }
+
+        $this->addMultiCommand('0', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(0));
+        $this->addMultiCommand('1', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(1));
+        $this->addMultiCommand('2', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(2));
+        $this->addMultiCommand('3', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(3));
+        $this->addMultiCommand('4', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(4));
+        $this->addMultiCommand('5', ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(5));
+
         $this->setRowTemplate('tpl.participant_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();
         $this->addColumn('', 'participant', '1px', true);
@@ -54,6 +66,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->addColumn($this->plugin->txt('participant_table_column_login'), 'login');
         $this->addColumn($this->plugin->txt('participant_table_column_mrt'), 'matriculation');
         $this->addColumn($this->plugin->txt('participant_table_column_email'), 'email');
+        $this->addColumn($this->plugin->txt('participant_tabel_column_status'), 'examinee_status');
         $this->setDefaultOrderField('matriculation');
         $this->setDefaultOrderDirection('asc');
     }
@@ -84,7 +97,14 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             false,
             $this->lng->txt('matriculation')
         );
-        $this->current_filter['MATRICULATION'] = $mrt->getValue();
+        $this->current_filter['matriculation'] = $mrt->getValue();
+        $status = $this->addFilterItemByMetaType(
+            'examinee_status',
+            ilTable2GUI::FILTER_TEXT,
+            false,
+            $this->plugin->txt('status')
+        );
+        $this->current_filter['examinee_status'] = $status->getValue();
     }
 
     protected function fillRow(array $a_set): void
@@ -95,6 +115,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             'LOGIN' => $a_set['login'],
             'MATRICULATION' => $a_set['matriculation'],
             'EMAIL' => $a_set['email'],
+            'EXAMINEE_STATUS' => $a_set['examinee_status']
         ]);
     }
 }

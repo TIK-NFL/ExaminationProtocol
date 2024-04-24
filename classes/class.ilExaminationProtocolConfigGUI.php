@@ -36,7 +36,7 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
 {
     private ilLanguage $lng;
     private Container $dic;
-    private RequestInterface|ServerRequestInterface $request;
+    private $request;
     private Factory $ui_factory;
     private Renderer $renderer;
     protected ilCtrl $ctrl;
@@ -48,6 +48,7 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
         global $DIC;
         $this->dic = $DIC;
         $this->lng = $DIC->language();
+        //TODO TAKE A LOOK INTO TRAC
         $this->lng->loadLanguageModule('trac');
         $this->ctrl = $DIC->ctrl();
         $this->pageTemplate = $DIC->ui()->mainTemplate();
@@ -74,7 +75,6 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
         global $tpl;
         $form = $this->renderer->render($this->initConfigurationForm());
         $tpl->setContent($form);
-
     }
 
     /**

@@ -19,6 +19,7 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
 
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -78,13 +79,19 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
         $event_entries = $this->db_connector->getAllProtocolEntriesByProtocolID($this->protocol_id);
         $data = [];
         foreach ($event_entries as $entry) {
+
+            $entry['start_time'] = ilDatePresentation::formatDate(new ilDateTime($entry['start_time'],IL_CAL_DATETIME,'utc'));
+            $entry['end_time'] = ilDatePresentation::formatDate(new ilDateTime($entry['end_time'],IL_CAL_DATETIME,'utc'));
+            $entry['created_time'] = ilDatePresentation::formatDate(new ilDateTime($entry['created_time'],IL_CAL_DATETIME,'utc'));
+            $entry['modified_time'] = ilDatePresentation::formatDate(new ilDateTime($entry['modified_time'],IL_CAL_DATETIME,'utc'));
+
             $participants = $this->db_connector->getAllProtocolParticipants(intval($entry['entry_id']));
             if (!isset($entry['student_id'])) {
                 $entry['student_id'] = '';
             }
             foreach ($participants as $participant) {
                 $usr_id = $this->db_connector->getUserIDbyParticipantID(intval($participant['participant_id']));
-                if (isset($usr_id[0]['usr_id'])){
+                if (isset($usr_id[0]['usr_id'])) {
                     $il_user_id = $usr_id[0]['usr_id'];
                     $matriculation = $this->db_connector->getMatriculationByUserID(intval($il_user_id))[0]['matriculation'];
                     $res = $this->db_connector->getUsernameByUserID(intval($il_user_id))[0];
@@ -94,20 +101,20 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
                     $entry['student_id'] .= $res['lastname'] . ", " . $res['firstname'] . "(" . $matriculation .", [". $res['login']."]</br>" ;
                 }
             }
-            $entry['event_type'] = $this->event_options[$entry['event']];
+            $entry['event_type'] = ilExaminationProtocolEventEnumeration::getLanguageStringForKey(intval($entry['event_category']));
             $location = $this->db_connector->getLocationsByLocationID(intval($entry['location_id']));
-            if ($this->plugin_settings['location'] == '0' && isset($location[0]['location'])) {
-                $entry['location'] = $location[0]['location'];
+            if ($this->plugin_settings['location_mode'] == '0' && isset($location[0]['designation'])) {
+                $entry['location'] = $location[0]['designation'];
             } else {
                 $entry['location'] = $this->plugin->txt('entry_dropdown_location_no_location');
             }
             $supervisor = $this->db_connector->getSupervisorBySupervisorID(intval($entry['supervisor_id']));
-            if ($this->plugin_settings['supervision'] != '2' && isset($supervisor[0]['name'])) {
-                $entry['supervisor'] = $supervisor[0]['name'];
+            if ($this->plugin_settings['supervision_mode'] != '2' && isset($supervisor[0]['designation'])) {
+                $entry['supervisor'] = $supervisor[0]['designation'];
             } else {
                 $entry['supervisor'] = $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
             }
-            $entry['last_edited_by'] = $this->db_connector->getLoginByUserID(intval($entry['last_edited_by']))[0]['login'];
+            $entry['modified_by'] = $this->db_connector->getLoginByUserID((intval($entry['modified_by'])))[0]['login'];
             $entry['created_by'] = $this->db_connector->getLoginByUserID(intval($entry['created_by']))[0]['login'];
 
             $this->ctrl->setParameterByClass(ilExaminationProtocolEventInputGUI::class, 'entry_id', $entry['entry_id']);
@@ -134,11 +141,11 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     {
         $info_message = '';
         $supervisors = $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id);
-        if ($this->plugin_settings['supervision'] != '2' && empty($supervisors)) {
+        if ($this->plugin_settings['supervision_mode'] != '2' && empty($supervisors)) {
             $info_message .= $this->plugin->txt('event_table_info_supervisors');
         }
         $location = $this->db_connector->getAllLocationsByProtocolID($this->protocol_id);
-        if ($this->plugin_settings['location'] != '1' && empty($location)) {
+        if ($this->plugin_settings['location_mode'] != '1' && empty($location)) {
             $info_message .= $this->plugin->txt('event_table_info_locations');
         }
         $participants = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);

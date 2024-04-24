@@ -89,7 +89,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
      */
     private function loadDataIntoTable($export_table): void
     {
-        if(!$this->exporter->hasRevision()){
+        if(!$this->exporter->hasRevision()) {
             return;
         }
         $data = [];

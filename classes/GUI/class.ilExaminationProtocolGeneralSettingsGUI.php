@@ -72,20 +72,20 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     protected function buildNotification(): void
     {
         if ($this->protocol_has_entries) {
-            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
-        } elseif (isset($_REQUEST['Success']) && $_REQUEST['Success'] == 'true'){
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('settings_lock'));
+        } elseif (isset($_REQUEST['Success']) && $_REQUEST['Success'] == 'true') {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved_successfully'));
         }
     }
 
     private function buildGeneralSettingsSection(): Section
     {
-        $text_title = $this->field_factory->text($this->plugin->txt('settings_general_settings_text_title'))
-                                          ->withValue($this->plugin_settings['protocol_title'] ?? $this->test_object->getTitle())
+        $text_title = $this->field_factory->text($this->plugin->txt('settings_general_text_responsable_persons'))
+                                          ->withValue($this->plugin_settings['exam_responsable_persons'] ?? '')
                                           ->withRequired(true)
                                           ->withDisabled($this->protocol_has_entries);
-        $ta_desc = $this->field_factory->textarea($this->lng->txt('desc'))
-                                       ->withValue($this->plugin_settings['protocol_desc'] ?? '')
+        $ta_desc = $this->field_factory->textarea($this->lng->txt('settings_general_text_examination_description'))
+                                       ->withValue($this->plugin_settings['exam_description'] ?? '')
                                        ->withDisabled($this->protocol_has_entries);
         $sectionInputsGeneral = [
             $text_title,
@@ -99,7 +99,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         $rb_type = $this->field_factory->radio($this->plugin->txt('settings_examination_type_radiobutton_title'))
                                        ->withOption('0', $this->plugin->txt('settings_examination_type_radiobutton_option_online'))
                                        ->withOption('1', $this->plugin->txt('settings_examination_type_radiobutton_option_upload'))
-                                       ->withValue($this->plugin_settings['type_exam'] ?? '0')
+                                       ->withValue($this->plugin_settings['examination_mode'] ?? '0')
                                        ->withDisabled($this->protocol_has_entries);
         $g_software_ilias = $this->field_factory->group(
             [],
@@ -108,7 +108,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         $ta_software = $this->field_factory->textarea(
             $this->plugin->txt('settings_examination_type_textarea_additional_software_title')
         )
-                                           ->withValue($this->plugin_settings['type_desc'] ?? '')
+                                           ->withValue($this->plugin_settings['tools_description'] ?? '')
                                            ->withByline($this->plugin->txt('settings_examination_type_radiobutton_software_additional_software_byline'));
         $g_Software_add = $this->field_factory->group(
             [ 0 => $ta_software],
@@ -118,7 +118,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
             [$g_software_ilias, $g_Software_add],
             $this->plugin->txt('settings_examination_type_radiobutton_software_title')
         )
-                                           ->withValue($this->plugin_settings['type_only_ilias'] ?? '0')
+                                           ->withValue($this->plugin_settings['tools_mode'] ?? '0')
                                            ->withDisabled($this->protocol_has_entries);
         $section_inputs_examination = [
             $rb_type,
@@ -133,7 +133,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
                                              ->withOption('0', $this->plugin->txt('settings_supervision_radiobutton_option_onsite'))
                                              ->withOption('1', $this->plugin->txt('settings_supervision_radiobutton_option_remote'))
                                              ->withOption('2', $this->plugin->txt('settings_supervision_radiobutton_option_none'))
-                                             ->withValue($this->plugin_settings['supervision'] ?? '0')
+                                             ->withValue($this->plugin_settings['supervision_mode'] ?? '0')
                                              ->withDisabled($this->protocol_has_entries);
         $section_inputs_supervision = [$rb_sup_onsite];
         return $this->field_factory->section($section_inputs_supervision, $this->plugin->txt('settings_supervision_section_title'));
@@ -157,10 +157,10 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
                                                     $this->plugin->txt('settings_material_radiobutton_option_other')
                                                 )
             // $this->plugin->txt('settings_material_radiobutton_option_other_byline'))
-                                                ->withValue($this->plugin_settings['exam_policy'] ?? 0)
+                                                ->withValue($this->plugin_settings['resources_mode'] ?? 0)
                                                 ->withDisabled($this->protocol_has_entries);
         $ta_desc_material = $this->field_factory->textarea($this->plugin->txt('settings_material_textarea_additional_information_title'))
-                                                ->withValue($this->plugin_settings['exam_policy_desc'] ?? '')
+                                                ->withValue($this->plugin_settings['resources_description'] ?? '')
                                                 ->withDisabled($this->protocol_has_entries);
         $section_inputs_materials = [
             $rb_material_book,
@@ -174,7 +174,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         $rb_location = $this->field_factory->radio($this->plugin->txt('settings_location_radiobutton_title'))
                                            ->withOption('0', $this->plugin->txt('settings_location_radiobutton_option_on_premise'))
                                            ->withOption('1', $this->plugin->txt('settings_location_radiobutton_option_remote'))
-                                           ->withValue($this->plugin_settings['location'] ?? '0')
+                                           ->withValue($this->plugin_settings['location_mode'] ?? '0')
                                            ->withDisabled($this->protocol_has_entries);
         $section_inputs_location = [$rb_location];
         return $this->field_factory->section($section_inputs_location, $this->plugin->txt('settings_location_section_title'));
@@ -198,7 +198,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         ];
         if ($this->db_connector->settingsExistByTestID($this->test_object->test_id)) {
             $where = [
-                $this->db_connector::TEST_ID_KEY => ['integer', $this->test_object->test_id]
+                'test_id' => ['integer', $this->test_object->test_id]
             ];
             $this->db_connector->updateSetting($values, $where);
         } else {

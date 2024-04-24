@@ -57,13 +57,12 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
      */
     protected function buildToolbar(): void
     {
-        if (!$this->protocol_has_entries) {
-            require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-            $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('supervisor_text_title'), 'name'), true);
-            $btn = $this->ui_factory->button()->standard($this->plugin->txt('add'),'');
-            $this->toolbar->addComponent($btn);
-        } else {
+        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
+        $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('supervisor_text_title'), 'desigantion'), true);
+        $btn = $this->ui_factory->button()->standard($this->plugin->txt('add'),'');
+        $this->toolbar->addComponent($btn);
+        if ($this->protocol_has_entries) {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }
@@ -71,7 +70,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     protected function deleteContent(): void
     {
         if (!is_null($_POST['supervisors'])) {
-            $this->db_connector->deleteSupervisorRows("(" . implode(",", $_POST['supervisors']) . ")");
+            foreach ($_POST['supervisors'] as $supervisor) {
+                $this->db_connector->deleteSupervisor($supervisor);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
@@ -80,9 +81,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     {
         $values = [
             ['integer', $this->protocol_id],
-            ['text',    $_POST['name']],
+            ['text',    $_POST['desigantion']],
         ];
-        if (!in_array($_POST['name'], $this->db_connector->getAllSupervisorsByProtocolID(intval($this->protocol_id)))) {
+        if (!in_array($_POST['desigantion'], $this->db_connector->getAllSupervisorsByProtocolID(intval($this->protocol_id)))) {
             $this->db_connector->insertSupervisor($values);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);

@@ -19,7 +19,9 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
 use ILIAS\UI\Component\Panel\Listing\Standard;
+use function PHPUnit\Framework\isEmpty;
 
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -93,30 +95,29 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
     private function buildListing(): Standard
     {
-
         $event = $this->db_connector->getAllProtocolEntries(intval($_SESSION['examination_protocol']['entry_id']))[0];
-        $last_edit = ilDatePresentation::formatDate(new \ilDateTime($event['last_edit'], IL_CAL_DATETIME));
+        $last_edit = ilDatePresentation::formatDate(new ilDateTime($event['modified_time'],IL_CAL_DATETIME,'utc'));
         $properties = [
-            $this->plugin->txt('entry_type') => $this->event_options[$event['event']],
-            $this->plugin->txt('description') => $event['comment'],
+            $this->plugin->txt('entry_type') => ilExaminationProtocolEventEnumeration::getLanguageStringForKey(intval($event['event_category'])),
+            $this->plugin->txt('description') => $event['description'],
             $this->plugin->txt('entry_last_update') => $last_edit,
         ];
-        if ($this->plugin_settings['supervision'] != '2') {
+        if ($this->plugin_settings['supervision_mode'] != '2') {
             $supervisor = $this->db_connector->getSupervisorBySupervisorID(intval($event['supervisor_id']));
-            $supervisor = $supervisor[0]['name'] ?? '';
+            $supervisor = $supervisor[0]['designation'] ?? '';
             $properties[$this->plugin->txt('entry_supervisor')] = $supervisor;
         }
-        if ($this->plugin_settings['location'] == '0') {
-            $db_result = $this->db_connector->getLocationsByLocationID($event['location_id']);
+        if ($this->plugin_settings['location_mode'] == '0') {
+            $db_result = $this->db_connector->getLocationsByLocationID(intval($event['location_id']));
             if (isset($db_result[0]) ) {
-                $location = $db_result[0]['location'];
+                $location = $db_result[0]['designation'];
             } else {
                 $location = '';
             }
             $properties[$this->plugin->txt('entry_location')] = $location;
         }
-        $list_item = $this->ui_factory->item()->standard($this->event_options[$event['event']])
-            ->withDescription($event['comment'])
+        $list_item = $this->ui_factory->item()->standard(ilExaminationProtocolEventEnumeration::getLanguageStringForKey(intval($event['event_category'])))
+            ->withDescription($event['description'])
             ->withProperties($properties);
         return $this->ui_factory->panel()->listing()->standard('Examination Event', [
             $this->ui_factory->item()->group('', [$list_item])]);
@@ -242,11 +243,14 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
     private function loadDataIntoTable(): void
     {
-        $usr_participant_mapping = array_reduce($this->db_connector->getAllParticipantsByProtocolID($this->protocol_id), function ($result, $item) {
+        $participant_mapping = array_reduce($this->db_connector->getAllParticipantsByProtocolID($this->protocol_id), function ($result, $item) {
             $result[$item['usr_id']] = $item['participant_id'];
             return $result;
         }, []);
-        $usr_ids = array_keys($usr_participant_mapping);
+        $participant_ids = implode(", " , array_keys($participant_mapping));
+        if ($participant_ids == ''){
+            return;
+        }
         if (empty($_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'])
             && (empty($_SESSION['examination_protocol'][$this->test_object->test_id]['running_session'])
                 || !$_SESSION['examination_protocol'][$this->test_object->test_id]['running_session']))
@@ -254,30 +258,37 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             $_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'] = $this->db_connector->getAllProtocolParticipantIDs(intval($_SESSION['examination_protocol']['entry_id']));
         }
 
-        if (isset($_SESSION['form_texa_protocol_participant_login']) && $_SESSION['form_texa_protocol_participant_login'] != ''){
-            $usr_login = unserialize($_SESSION['form_texa_protocol_participant_login']);
+        if (isset($_SESSION['form_texa_protocol_participant_login']) && $_SESSION['form_texa_protocol_participant_login'] != '') {
+            $participant_login = unserialize($_SESSION['form_texa_protocol_participant_login']);
         } else {
-            $usr_login = '';
+            $participant_login = '';
         }
-        if (isset($_SESSION['form_texa_protocol_participant_name']) && $_SESSION['form_texa_protocol_participant_name'] != ''){
-            $usr_name = unserialize($_SESSION['form_texa_protocol_participant_name']);
+        if (isset($_SESSION['form_texa_protocol_participant_name']) && $_SESSION['form_texa_protocol_participant_name'] != '') {
+            $participant_name = unserialize($_SESSION['form_texa_protocol_participant_name']);
         } else {
-            $usr_name = '';
+            $participant_name = '';
         }
-        if (isset($_SESSION['form_texa_protocol_participant_matriculation']) && $_SESSION['form_texa_protocol_participant_matriculation'] != ''){
-            $usr_mrt = unserialize($_SESSION['form_texa_protocol_participant_matriculation']);
+        if (isset($_SESSION['form_texa_protocol_participant_matriculation']) && $_SESSION['form_texa_protocol_participant_matriculation'] != '') {
+            $participant_mrt = unserialize($_SESSION['form_texa_protocol_participant_matriculation']);
         } else {
-            $usr_mrt = '';
+            $participant_mrt = '';
+        }
+
+
+        if (isEmpty($participant_ids)) {
+            $participant_ids = '-1';
         }
         $data = $this->db_connector->getAllParticipantsByUserIDandFilter(
-            "'" . implode("', '", $usr_ids) . "'",
-            $usr_login,
-            $usr_name,
-            $usr_mrt
+            $participant_ids,
+            $this->protocol_id,
+            $participant_login,
+            $participant_name,
+            $participant_mrt,
+            null
         );
 
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_id'] = $usr_participant_mapping[$entry['usr_id']];
+            $data[$index]['participant_id'] = $participant_mapping[$entry['usr_id']];
             if (in_array($data[$index]['participant_id'], $_SESSION['examination_protocol'][$this->test_object->test_id]['assigned'])) {
                 $data[$index]['glyph'] = $this->renderer->render($this->ui_factory->symbol()->glyph()->apply());
             } else {

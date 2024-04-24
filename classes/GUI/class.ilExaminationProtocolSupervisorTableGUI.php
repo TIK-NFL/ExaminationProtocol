@@ -53,7 +53,7 @@ class ilExaminationProtocolSupervisorTableGUI extends ilTable2GUI
             $this->addMultiCommand('delete', $this->lng->txt('delete'));
         }
         $this->addColumn('', 'supervisor_id', '1px', true);
-        $this->addColumn($this->plugin->txt('supervisor_table_column_name'), 'name');
+        $this->addColumn($this->plugin->txt('supervisor_table_column_name'), 'desigantion');
     }
 
     protected function fillRow(array $a_set): void
@@ -67,7 +67,7 @@ class ilExaminationProtocolSupervisorTableGUI extends ilTable2GUI
         parent::fillRow([
             'TYPE' => $type,
             'CHECKBOX' => $checkbox,
-            'NAME' => $a_set['name'],
+            'DESIGNATION' => $a_set['designation'],
         ]);
     }
 }

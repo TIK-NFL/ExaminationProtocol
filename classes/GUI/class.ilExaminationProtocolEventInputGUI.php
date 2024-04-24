@@ -19,6 +19,7 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
 use ILIAS\UI\Component\Input\Field\Select;
 
 /**
@@ -34,8 +35,8 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::PROTOCOL_INPUT_TAB_ID);
-        if (isset($_REQUEST['entry_id'])){
-            $this->entry = $this->db_connector->getAllProtocolEntries($_REQUEST['entry_id'])[0];
+        if (isset($_REQUEST['entry_id'])) {
+            $this->entry = $this->db_connector->getAllProtocolEntries(intval($_REQUEST['entry_id']))[0];
         }
     }
 
@@ -76,11 +77,11 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
     protected function buildFormContent(): void
     {
         $event_inputs = $this->buildEventInput();
-        if ($this->plugin_settings['supervision'] != '2') {
+        if ($this->plugin_settings['supervision_mode'] != '2') {
             $event_inputs[] = $this->buildSupervision();
         }
 
-        if ($this->plugin_settings['location'] == '0') {
+        if ($this->plugin_settings['location_mode'] == '0') {
             $event_inputs[] = $this->buildLocation();
         }
 
@@ -111,34 +112,39 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
     private function buildEventInput(): array
     {
         $data_factory = new ILIAS\Data\Factory();
-        // load existing entry
-        $start = $end = date('d.m.Y H:i');
-        $date_now = new DateTime('now');
+        $start = $end = null;
+        $date_now = new DateTime(gmdate('Y-m-d H:i:s'), new DateTimeZone('utc'));
+        $date_now->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
+        $date_now = $date_now->format('d.m.Y H:i');
+
         if (!empty($this->entry)) {
-            $start_ildatetime = new \ilDateTime($this->entry['start'], IL_CAL_DATETIME);
-            $start_date_time = DateTime::createFromFormat('Y-m-d H:i:s', $start_ildatetime->get(IL_CAL_DATETIME));
-            $start = $start_date_time->format('d.m.Y H:i');
-            $end_ildatetime = new \ilDateTime($this->entry['end'], IL_CAL_DATETIME);
-            $end_date_time = DateTime::createFromFormat('Y-m-d H:i:s', $end_ildatetime->get(IL_CAL_DATETIME));
-            $end = $end_date_time->format('d.m.Y H:i');
+            $start = new DateTime($this->entry['start_time'], new DateTimeZone('utc'));
+            $start->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
+            $start = $start->format('d.m.Y H:i');
+
+            $end = new DateTime($this->entry['end_time'], new DateTimeZone('utc'));
+            $end->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
+            $end = $end->format('d.m.Y H:i');
 
             $this->ctrl->setParameterByClass(self::class, 'entry_id', $_REQUEST['entry_id']);
         }
         $dt_start = $this->field_factory->dateTime($this->plugin->txt('entry_datetime_start_title'))
-                                        ->withUseTime(true)
-                                        ->withFormat($data_factory->dateFormat()->germanShort())
-                                        ->withValue($start)
-                                        ->withRequired(true);
+            ->withUseTime(true)
+            ->withFormat($data_factory->dateFormat()->germanShort())
+            ->withValue($start ?? $date_now)
+            ->withRequired(true);
         $dt_end = $this->field_factory->dateTime($this->plugin->txt('entry_datetime_end_title'))
-                                      ->withUseTime(true)
-                                      ->withFormat($data_factory->dateFormat()->germanShort())
-                                      ->withValue($end ?? $date_now->format("d.m.Y H:i"))
-                                      ->withRequired(true);
-        $se_event_type = $this->field_factory->select($this->plugin->txt('entry_dropdown_event_title'), $this->event_options)
-                                             ->withValue($this->entry['event'] ?? 0)
-                                             ->withRequired(true);
+            ->withUseTime(true)
+            ->withFormat($data_factory->dateFormat()->germanShort())
+            ->withValue($end ?? $date_now)
+            ->withRequired(true);
+        $se_event_type = $this->field_factory->select($this->plugin->txt('entry_dropdown_event_title'),
+            ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage(),
+            $this->plugin->txt('entry_dropdown_event_byline'))
+            ->withValue($this->entry['event'] ?? 0)
+            ->withRequired(true);
         $ta_description = $this->field_factory->textarea($this->plugin->txt('description'))
-                                              ->withValue($this->entry['comment'] ?? '');
+            ->withValue($this->entry['comment'] ?? '');
         return [
             $dt_start,
             $dt_end,
@@ -150,21 +156,24 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
     private function buildSupervision(): Select
     {
         $supervisors = $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id);
-        $supervisor_options = array_column($supervisors, 'name', 'supervisor_id');
+        $supervisor_options = array_column($supervisors, 'designation', 'supervisor_id');
         $supervisor_options[0] = $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
-        return $this->field_factory->select($this->plugin->txt('entry_dropdown_supervisor_title'), $supervisor_options)
-                                   ->withValue($this->entry['supervisor_id'] ?? 0)
-                                   ->withRequired(true);
+        return $this->field_factory->select($this->plugin->txt('entry_dropdown_supervisor_title'),
+            $supervisor_options,
+            $this->plugin->txt('entry_dropdown_supervisor_byline'))
+           ->withValue($this->entry['supervisor_id'] ?? 0)
+           ->withRequired(true);
     }
 
     private function buildLocation(): Select{
         $locations = $this->db_connector->getAllLocationsByProtocolID($this->protocol_id);
-        $location_options = array_column($locations, 'location', 'location_id');
+        $location_options = array_column($locations, 'designation', 'location_id');
         $location_options[0] = $this->plugin->txt('entry_dropdown_location_no_location');
-        $se_location = $this->field_factory->select($this->plugin->txt('entry_dropdown_location_title'), $location_options)
-                                           ->withValue($this->entry['location_id'] ?? 0)
-                                           ->withRequired(true);
-        return $se_location;
+        return $this->field_factory->select($this->plugin->txt('entry_dropdown_location_title'),
+            $location_options,
+            $this->plugin->txt('entry_dropdown_location_byline'))
+            ->withValue($this->entry['location_id'] ?? 0)
+            ->withRequired(true);
     }
 
     /**
@@ -188,11 +197,11 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
         $supervisor = '';
         $location = '';
         // TODO get clear input names
-        if ($this->plugin_settings['supervision'] != '2') {
+        if ($this->plugin_settings['supervision_mode'] != '2') {
             $supervisor = $_POST['form_input_6'];
         }
-        if ($this->plugin_settings['location'] == '0') {
-            if ($this->plugin_settings['supervision'] != '2') {
+        if ($this->plugin_settings['location_mode'] == '0') {
+            if ($this->plugin_settings['supervision_mode'] != '2') {
                 $location = $_POST['form_input_7'];
             } else {
                 $location = $_POST['form_input_6'];
@@ -200,8 +209,8 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
         }
         $date_now = new DateTime('now');
         $dt_now = gmdate('Y-m-d H:i:s', strtotime($date_now->format('Y-m-d H:i:s')));
-        $start = gmdate('Y-m-d H:i:s', strtotime($_POST['form_input_2']));
-        $end = gmdate('Y-m-d H:i:s', strtotime($_POST['form_input_3']));
+        $start = $this->getDBTimestamp($_POST['form_input_2']);
+        $end = $this->getDBTimestamp($_POST['form_input_3']);
         $user = $ilUser->getId();
         $values = [
             ['integer', $this->protocol_id],
@@ -209,7 +218,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             ['integer', $location],
             ['date', $start],
             ['date', $end],
-            ['date', $this->entry['creation'] ?? $dt_now],
+            ['date', $this->entry['created_time'] ?? $dt_now],
             ['integer',$_POST['form_input_4']],
             ['text', $_POST['form_input_5']],
             ['date', $dt_now],
@@ -217,10 +226,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             ['integer', $this->entry['created_by'] ?? $user],
         ];
         if (!empty($_REQUEST['entry_id'])) {
-            $where = [
-                $this->db_connector::PROTOCOL_PRIMARY_KEY => ['integer', $this->entry['entry_id']]
-            ];
-            $this->db_connector->updateProtocolEntry($values, $where);
+            $this->db_connector->updateProtocolEntry($values, $this->entry['entry_id']);
             $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventGUI::class, self::CMD_SHOW));
         } else {
             $entry_id = $this->db_connector->insertProtocolEntry($values);

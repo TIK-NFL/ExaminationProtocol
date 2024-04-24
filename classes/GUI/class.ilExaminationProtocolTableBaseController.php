@@ -33,6 +33,21 @@ abstract class ilExaminationProtocolTableBaseController extends ilExaminationPro
     protected const CMD_APPLY_FILTER = 'apply_filter';
     /** @var string  */
     protected const CMD_RESET_FILTER = 'reset_filter';
+    /** @var string  */
+    protected const CMD_DOWNLOAD_EXPORT = 'download_export';
+
+    /** @var string  */
+    protected const PROTOCOL_TAB_ID = 'examination_protocol_protocol';
+    /** @var string  */
+    protected const SUPERVISOR_TAB_ID = 'examination_protocol_supervisor';
+    /** @var string  */
+    protected const LOCATION_TAB_ID = 'examination_protocol_location';
+    /** @var string  */
+    protected const PARTICIPANT_TAB_ID = 'examination_protocol_participant';
+    /** @var string */
+    protected const EXPORT_TAB_ID = 'examination_protocol_export';
+    /** @var string  */
+    protected const PROTOCOL_PARTICIPANT_TAB_ID = 'examination_protocol_participant';
 
     protected ilTable2GUI $table;
 
