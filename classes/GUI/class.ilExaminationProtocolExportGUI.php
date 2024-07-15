@@ -23,13 +23,13 @@ use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExporter;
 use ILIAS\UI\Component\Legacy\Legacy;
 
 /**
- * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
+ * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  * @ilCtrl_isCalledBy ilExaminationProtocolExportGUI: ilObjectTestGUI, ilObjTestGUI, ilUIPluginRouterGUI, ilRepositoryGUI, ilAdministrationGUI, ilObjPluginDispatchGUI, ilExaminationProtocolEventInput
- * @ilCtrl_Calls ilExaminationProtocolExportGUI:  ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI, ilExaminationProtocolEventInput
-*/
-
+ * @ilCtrl_Calls      ilExaminationProtocolExportGUI:  ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI, ilExaminationProtocolEventInput
+ */
 class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseController
 {
+    private const TEXA_EXPORT_MODE = 'TEXA_EXPORT_MODE';
     protected string $html;
     private ilExaminationProtocolExporter $exporter;
 
@@ -37,7 +37,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::EXPORT_TAB_ID);
-        $this->exporter = new ilExaminationProtocolExporter($this->test_object->test_id);
+        $this->exporter = new ilExaminationProtocolExporter($this->testObject->test_id);
     }
 
     public function executeCommand(): void
@@ -66,9 +66,27 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
         $this->tpl->printToStdout();
     }
 
+    /**
+     * @throws ilCtrlException
+     */
+    protected function buildToolbar(): void
+    {
+        $options = [
+            '0' => $this->plugin->txt('export_toolbar_option_table'),
+            '1' => $this->plugin->txt('export_toolbar_option_list'),
+        ];
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this));
+        $select_input = new ilSelectInputGUI('', self::TEXA_EXPORT_MODE);
+        $select_input->setOptions($options);
+
+        $this->toolbar->addInputItem($select_input, true);
+        $this->toolbar->addFormButton($this->plugin->txt("protocol_create_export"), self::CMD_CREATE_EXPORT);
+    }
+
     protected function buildNotification(): void
     {
-        if (isset($_REQUEST['Success']) && $_REQUEST['Success'] == 'true') {
+        $queryParams = $this->request->getQueryParams();
+        if (isset($queryParams['texa_notification']) && $queryParams['texa_notification'] == 'succes') {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('protocol_export_created'));
         }
     }
@@ -80,7 +98,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     {
         $export_table = new ilExaminationProtocolExportTableGUI($this, self::CMD_SHOW);
         $this->loadDataIntoTable($export_table);
-        return $this->ui_factory->legacy($export_table->getHTML());
+        return $this->uiFactory->legacy($export_table->getHTML());
     }
 
     /**
@@ -89,40 +107,41 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
      */
     private function loadDataIntoTable($export_table): void
     {
-        if(!$this->exporter->hasRevision()) {
+        if (!$this->exporter->hasRevision()) {
             return;
         }
         $data = [];
         $resource = $this->exporter->getResource();
         foreach ($resource->getAllRevisions() as $revision) {
-            $this->ctrl->setParameterByClass(self::class, 'resource_id',
-                $revision->getIdentification());
-            $download_url = $this->ctrl->getLinkTargetByClass(self::class,
-                self::CMD_DOWNLOAD_EXPORT);
-            $download_btn = $this->ui_factory->button()->shy($this->plugin->txt('download'), $download_url);
-            $download_btn_render = $this->renderer->render($download_btn);
-            $procesed_date = strval($revision->getInformation()->getCreationDate()->getTimestamp());
-            $row = [
-                'version_number' => (string) $revision->getVersionNumber(),
-                'file' => $revision->getTitle(),
-                'size' => ($revision->getInformation()->getSize() / 1000) . " kB",
-                'date' =>  $procesed_date,
-                'resource_id' => $revision->getIdentification(),
-                'action' => $download_btn_render
-            ];
+            $row = $this->prepareTableRow($revision);
             $data[] = $row;
         }
         $export_table->setData($data);
     }
 
     /**
+     * Prepares a table row for the export table
+     *
+     * @param $revision
+     * @return array
      * @throws ilCtrlException
      */
-    protected function buildToolbar(): void
+    private function prepareTableRow($revision): array
     {
-        $btn_create_export = $this->ui_factory->button()->standard($this->plugin->txt('protocol_create_export'),
-            $this->ctrl->getLinkTargetByClass(self::class, self::CMD_CREATE_EXPORT));
-        $this->toolbar->addComponent($btn_create_export);
+        $this->ctrl->setParameterByClass(self::class, 'revision', $revision->getVersionNumber());
+        $download_url = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_DOWNLOAD_EXPORT);
+        $download_btn = $this->uiFactory->button()->shy($this->plugin->txt('download'), $download_url);
+        $download_btn_render = $this->renderer->render($download_btn);
+
+        $processed_date = strval($revision->getInformation()->getCreationDate()->getTimestamp());
+        return [
+            'version_number' => (string) $revision->getVersionNumber(),
+            'file' => $revision->getTitle(),
+            'size' => ($revision->getInformation()->getSize() / 1000) . " kB",
+            'date' => $processed_date,
+            'resource_id' => $revision->getIdentification(),
+            'action' => $download_btn_render,
+        ];
     }
 
     /**
@@ -130,8 +149,12 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
      */
     protected function createExport(): void
     {
-        if (!is_null($this->exporter->createResource())) {
-            $this->ctrl->setParameterByClass(self::class, 'Success', true );
+        $table_mode = null;
+        if ($this->http->wrapper()->post()->has(self::TEXA_EXPORT_MODE)) {
+            $table_mode = $this->request->getParsedBody()[self::TEXA_EXPORT_MODE];
+        }
+        if (!is_null($this->exporter->createResource($table_mode))) {
+            $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'succes');
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
@@ -152,9 +175,15 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
      */
     public function downloadExport(): void
     {
-        $resource = $this->exporter->getResource();
-        $download_consumer = $this->irss->consume()->download($resource->getIdentification());
+        $query_parameters = $this->request->getQueryParams();
+        $revision_number = intval($query_parameters['revision']);
+        $revision = $this->exporter->getResource()->getSpecificRevision($revision_number);
+
+        $download_consumer = $this->irss->consume()->download($revision->getIdentification());
+        $download_consumer->setRevisionNumber($revision_number);
+        $download_consumer->overrideFileName($revision->getTitle());
         $download_consumer->run();
+
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 

@@ -29,8 +29,12 @@ class ilExaminationProtocolSupervisorTableGUI extends ilTable2GUI
     /**
      * @throws ilException
      */
-    public function __construct($a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '', bool $disabled = false)
-    {
+    public function __construct(
+        $a_parent_obj,
+        string $a_parent_cmd = '',
+        string $a_template_context = '',
+        bool $disabled = false
+    ) {
         global $DIC;
         $ilCtrl = $DIC['ilCtrl'];
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
@@ -42,11 +46,13 @@ class ilExaminationProtocolSupervisorTableGUI extends ilTable2GUI
         $this->buildTable();
     }
 
-    private function buildTable() {
+    private function buildTable()
+    {
         $this->setTitle($this->plugin->txt('supervisor_table_title'));
         $this->setNoEntriesText($this->plugin->txt('table_empty'));
         $this->setEnableHeader(true);
-        $this->setRowTemplate('tpl.supervisor_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
+        $this->setRowTemplate('tpl.supervisor_table_row.html',
+            ilExaminationProtocolPlugin::getInstance()->getDirectory());
         if (!$this->disabled) {
             $this->setShowRowsSelector(true);
             $this->setSelectAllCheckbox('supervisors');

@@ -47,7 +47,7 @@ class ilExaminationProtocolPlugin extends ilUserInterfaceHookPlugin
         parent::__construct($ilDB, $cr, ilExaminationProtocolPlugin::ID);
     }
 
-    public function getPluginName(): string
+    public function getPluginName() : string
     {
         return self::PNAME;
     }
@@ -58,11 +58,10 @@ class ilExaminationProtocolPlugin extends ilUserInterfaceHookPlugin
      */
     public function getProtocolExportByTestID(string $test_id): ResourceIdentification
     {
+        // TODO Exception handling
         $exporter = new ilExaminationProtocolExporter(intval($test_id));
         return $exporter->getLatestExportID();
     }
-
-
 
     protected function init(): void
     {
@@ -70,7 +69,8 @@ class ilExaminationProtocolPlugin extends ilUserInterfaceHookPlugin
         $this->registerAutoloader();
         if (!self::$initialized) {
             self::$initialized = true;
-            $this->dic['plugin.examinationprotocol.settings'] = function (Container $c) : ilExaminationProtocolSettings {
+            $this->dic['plugin.examinationprotocol.settings'] = function (Container $c
+            ) : ilExaminationProtocolSettings {
                 return new ilExaminationProtocolSettings(
                     new ilSetting($this->getId())
                 );

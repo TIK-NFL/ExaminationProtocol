@@ -27,46 +27,23 @@ use ilSetting;
  */
 class ilExaminationProtocolSettings
 {
-    private ilSetting $settings;
-    private array $examination_protocol_settings = [];
-    /** @var string[]  */
+    /** @var string[] */
     public const OPERATION_MODES = [
         0 => 'off',
         1 => 'manual',
-        2 => 'all'
+        2 => 'all',
     ];
+    public const EXPORT_MODES = [
+        0 => 'table',
+        1 => 'list',
+    ];
+    private ilSetting $settings;
+    private array $examination_protocol_settings = [];
 
     public function __construct(ilSetting $settings)
     {
         $this->settings = $settings;
         $this->read();
-    }
-
-    public function setOperationMode(int $mode): void
-    {
-        $this->examination_protocol_settings['mode'] = self::OPERATION_MODES[$mode];
-        $this->save();
-    }
-
-    public function getOperationModeKey(): ?int
-    {
-        if (is_null($this->examination_protocol_settings['mode'])) {
-            return null;
-        }
-        return array_search($this->examination_protocol_settings['mode'], self::OPERATION_MODES);
-    }
-
-    public function getOperationMode(): ?string
-    {
-        if (is_null($this->examination_protocol_settings['mode'])) {
-            return null;
-        }
-        return $this->examination_protocol_settings['mode'];
-    }
-
-    public function save(): void
-    {
-        $this->settings->set('examination_protocol_settings', json_encode($this->examination_protocol_settings));
     }
 
     private function read(): void
@@ -79,5 +56,54 @@ class ilExaminationProtocolSettings
             $examination_protocol_setting = [];
         }
         $this->examination_protocol_settings = $examination_protocol_setting;
+    }
+
+    public function setOperationMode(int $mode): void
+    {
+        $this->examination_protocol_settings['mode'] = self::OPERATION_MODES[$mode];
+        $this->save();
+    }
+
+    public function save(): void
+    {
+        $this->settings->set('examination_protocol_settings', json_encode($this->examination_protocol_settings));
+    }
+
+    public function getOperationModeKey(): ?int
+    {
+        if (!isset($this->examination_protocol_settings['mode'])) {
+            return null;
+        }
+        return array_search($this->examination_protocol_settings['mode'], self::OPERATION_MODES);
+    }
+
+    public function getOperationMode(): ?string
+    {
+        if (!isset($this->examination_protocol_settings['mode'])) {
+            return null;
+        }
+        return $this->examination_protocol_settings['mode'];
+    }
+
+    public function setExportMode(int $mode): void
+    {
+        $this->examination_protocol_settings['export'] = self::EXPORT_MODES[$mode];
+        $this->save();
+    }
+
+    public function getExportModeKey(): ?int
+    {
+        if (!isset($this->examination_protocol_settings['export'])) {
+            return null;
+        }
+        return array_search($this->examination_protocol_settings['export'], self::EXPORT_MODES);
+    }
+
+    public function getExportMode(): ?string
+    {
+        if (!isset($this->examination_protocol_settings['export'])) {
+            return null;
+        }
+        return $this->examination_protocol_settings['export'];
     }
 }

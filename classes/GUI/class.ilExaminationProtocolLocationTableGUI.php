@@ -26,8 +26,12 @@ class ilExaminationProtocolLocationTableGUI extends ilTable2GUI
     protected ilExaminationProtocolPlugin $plugin;
     private bool $disabled;
 
-    public function __construct($a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '', bool $disabled = false)
-    {
+    public function __construct(
+        $a_parent_obj,
+        string $a_parent_cmd = '',
+        string $a_template_context = '',
+        bool $disabled = false
+    ) {
         global $DIC;
         $ilCtrl = $DIC['ilCtrl'];
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
@@ -49,7 +53,8 @@ class ilExaminationProtocolLocationTableGUI extends ilTable2GUI
             $this->setSelectAllCheckbox('designations');
             $this->addMultiCommand('delete', $this->lng->txt('delete'));
         }
-        $this->setRowTemplate('tpl.location_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
+        $this->setRowTemplate('tpl.location_table_row.html',
+            ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->addColumn('', 'location_id', '1px', true);
         $this->addColumn($this->plugin->txt('location_table_column_location'), 'designation');
         $this->setDefaultOrderField('designation');

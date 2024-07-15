@@ -8,6 +8,9 @@ config_radiobutton_title#:#Display mode
 config_radiobutton_option_off#:#The examination protocol is turned off everywhere.
 config_radiobutton_option_manual#:#The examination protocol can be switched on manually for each test object.
 config_radiobutton_option_all#:#Turns on the examination protocol for all test objects.
+config_radiobutton_default_export_title#:#Standard display for the export of events
+config_radiobutton_default_export_table#:#Export events in table form
+config_radiobutton_default_export_list#:#Export events in list form
 
 // tab names
 protocol_tab_name#:#Exam Event Protocol
@@ -20,7 +23,7 @@ sub_tab_export#:#Export
 
 // general settings tab
 settings_general_section_title#:#General information about the examination
-settings_general_text_responsable_persons#:#Persons responsible for the examination
+settings_general_text_responsible_persons#:#Persons responsible for the examination
 settings_general_text_examination_description#:#Information on the examination for the examination protocol
 settings_examination_type_section_type_title#:#Type of examination
 settings_examination_type_radiobutton_title#:#Type
@@ -51,6 +54,7 @@ settings_location_radiobutton_option_on_premise#:#On premise
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
 settings_lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
+settings_empty_sup#:#The supervisor field can't be empty
 
 // supervisor Tab
 supervisor_page_title#:#List of supervisor present on day of examination
@@ -129,6 +133,7 @@ entry_dropdown_location_byline#:#The room in which the event took place
 entry_dropdown_location_no_location#:#No examination rooms
 entry_datetime_empty#:#The event times can not be empty.
 entry_datetime_wrong#:#The start of the event can not be after the end of the event.
+entry_input_wrong#:#The input is unfortunately incorrect, please consider the limitations.
 
 // event table input participants
 entry_participant_section#:#Test Participants
@@ -139,6 +144,8 @@ entry_last_update#:#Last Update
 entry_supervisor#:#Supervisor
 
 // export
+export_toolbar_option_table#:#Export examination events as tables
+export_toolbar_option_list#:#Export examination events as list
 protocol_date#:#Protocol date
 protocol_creation_date#:#Export generated on
 protocol_show_export#:#Show Export
@@ -147,6 +154,11 @@ protocol_download_export#:#Download Export
 protocol_export_created#:#Export created
 html_location#:#Exam rooms
 html_supervisors#:#Supervisors
+html_event_headline#:#Events that occurred during the examination
+html_info_headline#:#Further information about the examination
+html_participant_headline#:#Status of examination participants
+html_participant_mrt#:#Matriculation number
+html_participant_status#:#Participant status
 
 // utility
 add#:#Add

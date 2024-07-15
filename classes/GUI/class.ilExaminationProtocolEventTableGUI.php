@@ -28,7 +28,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     /**
      * @throws ilException
      */
-    public function __construct(object $a_parent_obj, string $a_parent_cmd = '', string$a_template_context = '')
+    public function __construct(object $a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '')
     {
         global $DIC;
         $ctrl = $DIC['ilCtrl'];
@@ -54,9 +54,11 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         $this->addColumn($this->plugin->txt('event_table_column_location'), 'location');
         $this->addColumn($this->plugin->txt('event_table_column_student_id'), 'student_id');
         $this->addColumn($this->plugin->txt('event_table_column_supervisor_id'), 'supervisor');
+
         foreach ($this->getSelectedColumns() as $column) {
             $this->addColumn($this->getSelectableColumns()[$column]['txt'], $column);
         }
+
         $this->addColumn($this->plugin->txt('event_table_column_actions'), '', '90');
         $this->setDefaultOrderField('start_time');
         $this->setDefaultOrderDirection('asc');
@@ -65,11 +67,28 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     public function getSelectableColumns(): array
     {
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
+
         return [
-            'modified_time' => ['txt' => $this->plugin->txt('event_table_column_timestamp_edit'), 'a_sort_field' => 'modified_time', 'default' => false],
-            'modified_by' => ['txt' => $this->plugin->txt('event_table_column_supervisor_id_edit'), 'a_sort_field' => 'modified_by', 'default' => false],
-            'created_time' => ['txt' => $this->plugin->txt('event_table_column_timestamp'), 'a_sort_field' => 'created_time', 'default' => false],
-            'created_by' => ['txt' => $this->plugin->txt('event_table_column_creator_id'), 'a_sort_field' => 'created_by', 'default' => false],
+            'modified_time' => [
+                'txt' => $this->plugin->txt('event_table_column_timestamp_edit'),
+                'a_sort_field' => 'modified_time',
+                'default' => false,
+            ],
+            'modified_by' => [
+                'txt' => $this->plugin->txt('event_table_column_supervisor_id_edit'),
+                'a_sort_field' => 'modified_by',
+                'default' => false,
+            ],
+            'created_time' => [
+                'txt' => $this->plugin->txt('event_table_column_timestamp'),
+                'a_sort_field' => 'created_time',
+                'default' => false,
+            ],
+            'created_by' => [
+                'txt' => $this->plugin->txt('event_table_column_creator_id'),
+                'a_sort_field' => 'created_by',
+                'default' => false,
+            ],
         ];
     }
 
@@ -78,6 +97,21 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
      * @throws Exception
      */
     public function fillRow(array $a_set): void
+    {
+        $columns = $this->getColumnData($a_set);
+
+        foreach ($columns as $column => $cell) {
+            if (in_array($column, $this->getSelectedColumns())) {
+                $this->tpl->setCurrentBlock($column);
+                $this->tpl->setVariable($column, $cell);
+                $this->tpl->parseCurrentBlock();
+            } else {
+                $this->tpl->setVariable($column, $cell);
+            }
+        }
+    }
+
+    private function getColumnData(array $a_set): array
     {
         $columns = [
             'START_TIME' => $a_set['start_time'],
@@ -88,6 +122,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
             'STUDENT_ID' => $a_set['student_id'],
             'SUPERVISOR' => $a_set['supervisor'],
         ];
+
         foreach ($this->getSelectedColumns() as $column) {
             switch ($column) {
                 case 'modified_time':
@@ -105,14 +140,6 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
             }
         }
         $columns['ACTION'] = $a_set['action'];
-        foreach ($columns as $column => $cell) {
-            if (in_array($column, $this->getSelectedColumns())) {
-                $this->tpl->setCurrentBlock($column);
-                $this->tpl->setVariable($column, $cell);
-                $this->tpl->parseCurrentBlock();
-            } else {
-                $this->tpl->setVariable($column, $cell);
-            }
-        }
+        return $columns;
     }
 }

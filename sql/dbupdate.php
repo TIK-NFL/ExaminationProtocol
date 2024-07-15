@@ -275,26 +275,26 @@ $protocol_table_name = "tst_uihk_texa_protocol";
 $participants_table_name = "tst_uihk_texa_partic";
 $supervisor_table_name = "tst_uihk_texa_supvis";
 
-if($ilDB->tableExists($settings_table_name)) {
-    $ilDB->renameTableColumn($settings_table_name, 'protocol_title', 'exam_responsable_persons');
-    $ilDB->renameTableColumn($settings_table_name, 'protocol_desc', 'exam_description');
-    $ilDB->renameTableColumn($settings_table_name, 'type_exam', 'examination_mode');
-    $ilDB->renameTableColumn($settings_table_name, 'type_only_ilias', 'tools_mode');
-    $ilDB->renameTableColumn($settings_table_name, 'type_desc', 'tools_description');
-    $ilDB->renameTableColumn($settings_table_name, 'exam_policy', 'resources_mode');
-    $ilDB->renameTableColumn($settings_table_name, 'exam_policy_desc', 'resources_description');
-    $ilDB->renameTableColumn($settings_table_name, 'location', 'location_mode');
-    $ilDB->renameTableColumn($settings_table_name, 'supervision', 'supervision_mode');
+if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($settings_table_name, "protocol_title")) {
+        $ilDB->renameTableColumn($settings_table_name, 'protocol_title', 'exam_responsible_persons');
+        $ilDB->renameTableColumn($settings_table_name, 'protocol_desc', 'exam_description');
+        $ilDB->renameTableColumn($settings_table_name, 'type_exam', 'examination_mode');
+        $ilDB->renameTableColumn($settings_table_name, 'type_only_ilias', 'tools_mode');
+        $ilDB->renameTableColumn($settings_table_name, 'type_desc', 'tools_description');
+        $ilDB->renameTableColumn($settings_table_name, 'exam_policy', 'resources_mode');
+        $ilDB->renameTableColumn($settings_table_name, 'exam_policy_desc', 'resources_description');
+        $ilDB->renameTableColumn($settings_table_name, 'location', 'location_mode');
+        $ilDB->renameTableColumn($settings_table_name, 'supervision', 'supervision_mode');
 }
 
-if($ilDB->tableExists($location_table_name)) {
+if($ilDB->tableExists($location_table_name) && $ilDB->tableColumnExists($location_table_name, "location")) {
     $ilDB->renameTableColumn($location_table_name, 'location', 'designation');
 }
-if($ilDB->tableExists($supervisor_table_name)) {
+if($ilDB->tableExists($supervisor_table_name) && $ilDB->tableColumnExists($supervisor_table_name, "name")) {
     $ilDB->renameTableColumn($supervisor_table_name, 'name', 'designation');
 }
 
-if($ilDB->tableExists($protocol_table_name)) {
+if($ilDB->tableExists($protocol_table_name) && $ilDB->tableColumnExists($protocol_table_name, "start")) {
     $ilDB->renameTableColumn($protocol_table_name, 'start', 'start_time');
     $ilDB->renameTableColumn($protocol_table_name, 'end', 'end_time');
     $ilDB->renameTableColumn($protocol_table_name, 'event', 'event_category');
@@ -311,8 +311,21 @@ $new_column = [
     'default' => 0
 ];
 
-if($ilDB->tableExists($participants_table_name)) {
+if($ilDB->tableExists($participants_table_name) && !$ilDB->tableColumnExists($participants_table_name, "examinee_status")) {
     $ilDB->addTableColumn($participants_table_name, 'examinee_status', $new_column);
 }
 
+?>
+
+<#4>
+<?php
+$participants_table_name = "tst_uihk_texa_partic";
+if($ilDB->tableExists($participants_table_name) && $ilDB->tableColumnExists($participants_table_name, "examinee_status")) {
+    $ilDB->renameTableColumn($participants_table_name, 'examinee_status', 'participant_status');
+}
+
+$settings_table_name = "tst_uihk_texa_general";
+if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($settings_table_name, "exam_responsable_persons")) {
+    $ilDB->renameTableColumn($settings_table_name, 'exam_responsable_persons', 'exam_responsible_persons');
+}
 ?>

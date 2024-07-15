@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 /**
@@ -26,9 +25,10 @@ use ilExaminationProtocolPlugin;
 /**
  * I still dont like the solution since there are only indexes stored in the database and the mapping might break by a
  * change of order in the array.
+ *
  * @author Ulf Bischoff ulf.bischoff@tik.uni-stuttgart.de
  */
-class ilExaminationProtocolExamineeStatusEnumeration
+class ilExaminationProtocolParticipantStatusEnumeration
 {
     private const OPTIONS = [
         0 => 'participant_dropdown_status_registered',
@@ -51,7 +51,7 @@ class ilExaminationProtocolExamineeStatusEnumeration
             2 => $plugin->txt(self::OPTIONS[2]),
             3 => $plugin->txt(self::OPTIONS[3]),
             4 => $plugin->txt(self::OPTIONS[4]),
-            5 => $plugin->txt(self::OPTIONS[5])
+            5 => $plugin->txt(self::OPTIONS[5]),
         ];
     }
 
@@ -65,7 +65,7 @@ class ilExaminationProtocolExamineeStatusEnumeration
         return $plugin->txt(self::OPTIONS[$key]);
     }
 
-    public static function getKeyforLanguageString(?string $text): ?int
+    public static function getKeyForLanguageString(?string $text): ?int
     {
         $plugin = ilExaminationProtocolPlugin::getInstance();
         switch ($text) {

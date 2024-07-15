@@ -21,9 +21,9 @@ declare(strict_types=1);
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 
 /**
- * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
+ * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  * @ilCtrl_isCalledBy ilExaminationProtocolLocationGUI: ilObjectTestGUI, ilObjTestGUI, ilUIPluginRouterGUI, ilRepositoryGUI, ilAdministrationGUI, ilObjPluginDispatchGUI
- * @ilCtrl_Calls ilExaminationProtocolLocationGUI: ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI
+ * @ilCtrl_Calls      ilExaminationProtocolLocationGUI: ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI
  */
 class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseController
 {
@@ -34,13 +34,16 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::LOCATION_TAB_ID);
-        $this->table = new ilExaminationProtocolLocationTableGUI($this, self::CMD_SHOW, '', $this->protocol_has_entries);
+        $this->table = new ilExaminationProtocolLocationTableGUI($this, self::CMD_SHOW, '', $this->protocolHasEntries);
     }
 
-    protected function buildGUI()
+    /**
+     * @throws ilCtrlException
+     */
+    protected function buildGUI(): void
     {
         $this->buildToolbar();
-        $locations = $this->db_connector->getAllLocationsByProtocolID($this->protocol_id);
+        $locations = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
         $this->table->setData($locations);
         $this->tpl->setContent($this->table->getHTML());
         $this->tpl->printToStdout();
@@ -51,44 +54,59 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
      */
     protected function buildToolbar(): void
     {
-        if (!$this->protocol_has_entries) {
+        if (!$this->protocolHasEntries) {
             require_once 'Services/Form/classes/class.ilTextInputGUI.php';
             $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location'), true);
-            $btn = $this->ui_factory->button()->standard($this->plugin->txt('add'),'');
+
+            $textInput = new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location');
+            $this->toolbar->addInputItem($textInput, true);
+
+            $btn = $this->uiFactory->button()->standard($this->plugin->txt('add'), '');
             $this->toolbar->addComponent($btn);
         } else {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }
 
+    /**
+     * @throws ilCtrlException
+     */
     protected function deleteContent(): void
     {
         if (!is_null($_POST['locations'])) {
             foreach ($_POST['locations'] as $location) {
-                $this->db_connector->deleteLocation($location);
+                $this->dbConnector->deleteLocation($location);
             }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
+    /**
+     * @throws ilCtrlException
+     */
     protected function saveContent(): void
     {
-        $values = [
-            ['integer', $this->protocol_id],
-            ['text',    $_POST['location']],
-        ];
-        if (!in_array($_POST['location'], $this->db_connector->getAllLocationsByProtocolID($this->protocol_id))) {
-            $this->db_connector->insertLocation($values);
+        $location = $_POST['location'] ?? '';
+        $existingLocations = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
+
+        if ($location && !in_array($location, $existingLocations)) {
+            $values = [
+                ['integer', $this->protocolID],
+                ['text', $location],
+            ];
+            $this->dbConnector->insertLocation($values);
         }
+
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    protected function applyFilter()
+    protected function applyFilter(): void
     {
+
     }
 
-    protected function resetFilter()
+    protected function resetFilter(): void
     {
+
     }
 }

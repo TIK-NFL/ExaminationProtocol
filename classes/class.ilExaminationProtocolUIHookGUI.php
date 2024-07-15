@@ -24,12 +24,12 @@ use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolSettings;
 /**
  * User interface hook class
  *
- * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
+ * @author  Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  * @ingroup ServicesUIComponent
  */
 class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 {
-    /** @var string[]  */
+    /** @var string[] */
     private const SUBTABS = [
         'ilexaminationprotocoleventgui',
         'ilexaminationprotocolgeneralsettingsgui',
@@ -38,16 +38,16 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'ilexaminationprotocolparticipantsgui',
         'ilexaminationprotocolexportgui',
         'ilexaminationprotocoleventinputgui',
-        'ilexaminationprotocoleventparticipantsgui'
+        'ilexaminationprotocoleventparticipantsgui',
     ];
 
-    /** @var string[]  */
+    /** @var string[] */
     private const INPUTTABS = [
         'ilexaminationprotocoleventinputgui',
-        'ilexaminationprotocoleventparticipantsgui'
+        'ilexaminationprotocoleventparticipantsgui',
     ];
 
-    /** @var string[]  */
+    /** @var string[] */
     private const ALLOWED_BASE_CLASSES = [
         'ilobjtestgui',
         'ilrepositorygui',
@@ -55,7 +55,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         '',
     ];
 
-    /** @var string[]  */
+    /** @var string[] */
     private const ALLOWED_CMD_CLASSES = [
         'ilobjtestgui',
         'iltestparticipantsgui',
@@ -72,7 +72,6 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'iltestexportgui',
         'ilpermissiongui',
         'ilobjectpermissionstatusgui',
-        'ilpermissiongui',
         'ilinfoscreengui',
         'ilpropertyformgui',
     ];
@@ -96,118 +95,170 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         $this->ilTabs = $ilTabs;
     }
 
-    public function modifyGUI(string $a_comp, string $a_part, $a_par = array()): void
+    public function modifyGUI(string $a_comp, string $a_part, $a_par = []): void
     {
-        if ($a_part == 'tabs'
-            && $this->ctrl->getContextObjType() == 'tst'
-            && in_array(strtolower($_REQUEST['baseClass'] ?? ''), self::ALLOWED_BASE_CLASSES)
-            && in_array(strtolower($this->ctrl->getCmdClass()), self::ALLOWED_CMD_CLASSES)
-            && !in_array(strtolower($this->ctrl->getCmd()), self::FORBIDDEN_CMDS))
-        {
-            if (!$this->plugin_object->hasAccess()) {
-                return;
-            }
+        if (!$this->plugin_object->hasAccess()) {
+            return;
+        }
+
+        if ($a_part === 'tabs') {
+            $this->modifyTabs();
+            $this->activateTabs();
+        }
+
+        if ($a_part === 'sub_tabs') {
+            $this->modifySubTabs();
+            $this->activateSubTabs();
+        }
+    }
+
+    private function modifyTabs(): void
+    {
+        $baseClass = strtolower($_REQUEST['baseClass'] ?? '');
+        $cmdClass = strtolower($this->ctrl->getCmdClass());
+        $cmd = strtolower($this->ctrl->getCmd());
+
+        if ($this->shouldModifyTabs($baseClass, $cmdClass, $cmd)) {
             $pluginSettings = $this->dic['plugin.examinationprotocol.settings'];
-            if ($pluginSettings->getOperationMode() != ilExaminationProtocolSettings::OPERATION_MODES['2']) {
+            if ($pluginSettings->getOperationMode() !== ilExaminationProtocolSettings::OPERATION_MODES['2']) {
                 return;
             }
+
             $this->ctrl->saveParameterByClass(ilUIPluginRouterGUI::class, 'ref_id');
-            $this->ilTabs->addTab(
-                'examination_protocol',
-                $this->plugin_object->txt('protocol_tab_name'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], 'show')
-            );
-            $examination_entry = [end($this->ilTabs->target)];
-            array_pop($this->ilTabs->target);
-            array_splice($this->ilTabs->target, 3, 0, $examination_entry);
-            $_SESSION['examination_protocol']['tab_target'] = $this->ilTabs->target;
-        } elseif (
-            $a_part == 'sub_tabs'
-            && in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS))
-        {
-            $this->ilTabs->addSubTab(
-                'examination_protocol_protocol',
-                $this->plugin_object->txt('sub_tab_protocol'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], 'show')
-            );
-            $this->ilTabs->addSubTab(
-                'examination_protocol_setting',
-                $this->plugin_object->txt('sub_tab_settings'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[1]], 'show')
-            );
-            $this->ilTabs->addSubTab(
-                'examination_protocol_supervisor',
-                $this->plugin_object->txt('sub_tab_supervisors'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[2]], 'show')
-            );
-            $this->ilTabs->addSubTab(
-                'examination_protocol_location',
-                $this->plugin_object->txt('sub_tab_locations'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[3]], 'show')
-            );
-            $this->ilTabs->addSubTab(
-                'examination_protocol_participant',
-                $this->plugin_object->txt('sub_tab_participants'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[4]], 'show')
-            );
-            $this->ilTabs->addSubTab(
-                'examination_protocol_export',
-                $this->plugin_object->txt('sub_tab_export'),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[5]], 'show')
-            );
+            $this->addExaminationProtocolTab();
+            $this->rearrangeTabs();
+        }
+    }
+
+    private function modifySubTabs(): void
+    {
+        $cmdClass = strtolower($this->ctrl->getCmdClass());
+
+        if (in_array($cmdClass, self::SUBTABS, true)) {
+            $this->addSubTabs();
             $_SESSION['examination_protocol']['tab_sub_target'] = $this->ilTabs->sub_target;
         }
+    }
 
-        if ($a_part == 'tabs'
-            && $this->ctrl->getCmdClass() == 'ilRepositorySearchGUI'
+    private function activateTabs(): void
+    {
+        if ($this->shouldActivateTab()) {
+            $this->activateExaminationProtocolTab();
+        }
+    }
+
+    private function activateSubTabs(): void
+    {
+        $cmdClass = strtolower($this->ctrl->getCmdClass());
+
+        if ($this->shouldActivateSubTab($cmdClass)) {
+            $this->activateExaminationProtocolSubTab($cmdClass);
+        }
+    }
+
+    private function shouldModifyTabs(string $baseClass, string $cmdClass, string $cmd): bool
+    {
+        // TODO check deprecation
+        return $this->ctrl->getContextObjType() === 'tst'
+            && in_array($baseClass, self::ALLOWED_BASE_CLASSES, true)
+            && in_array($cmdClass, self::ALLOWED_CMD_CLASSES, true)
+            && !in_array($cmd, self::FORBIDDEN_CMDS, true);
+    }
+
+    private function shouldActivateTab(): bool
+    {
+        $callHistory = $this->ctrl->getCallHistory();
+        $cmdClass = $this->ctrl->getCmdClass();
+        $lastCall = end($callHistory);
+        $secondLastCall = prev($callHistory);
+
+        return $cmdClass === 'ilRepositorySearchGUI'
             && isset($_SESSION['examination_protocol']['tab_target'])
-            && isset($this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1])
-            && isset($this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-2])
-            && $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['cmdClass'] == 'ilRepositorySearchGUI'
-            && $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-2]['cmdClass'] == 'ilExaminationProtocolParticipantsGUI'
-            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS))
-        {
+            && isset($lastCall, $secondLastCall)
+            && $lastCall['cmdClass'] === 'ilRepositorySearchGUI'
+            && $secondLastCall['cmdClass'] === 'ilExaminationProtocolParticipantsGUI'
+            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS, true);
+    }
+
+    private function shouldActivateSubTab(string $cmdClass): bool
+    {
+        $callHistory = $this->ctrl->getCallHistory();
+        $lastCall = end($callHistory);
+
+        return (in_array($cmdClass, self::SUBTABS, true)
+                || (isset($lastCall) && $lastCall['cmdClass'] === 'ilExaminationProtocolParticipantsGUI'))
+            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS, true);
+    }
+
+    private function addExaminationProtocolTab(): void
+    {
+        $this->ilTabs->addTab(
+            'examination_protocol',
+            $this->plugin_object->txt('protocol_tab_name'),
+            $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], 'show')
+        );
+    }
+
+    private function rearrangeTabs(): void
+    {
+        $examinationEntry = [end($this->ilTabs->target)];
+        array_pop($this->ilTabs->target);
+        array_splice($this->ilTabs->target, 3, 0, $examinationEntry);
+        $_SESSION['examination_protocol']['tab_target'] = $this->ilTabs->target;
+    }
+
+    private function activateExaminationProtocolTab(): void
+    {
+        $this->ilTabs->target = $_SESSION['examination_protocol']['tab_target'];
+        $this->ilTabs->activateTab('examination_protocol');
+    }
+
+    private function addSubTabs(): void
+    {
+        $subTabDetails = [
+            ['examination_protocol_protocol', 'sub_tab_protocol', self::SUBTABS[0]],
+            ['examination_protocol_setting', 'sub_tab_settings', self::SUBTABS[1]],
+            ['examination_protocol_supervisor', 'sub_tab_supervisors', self::SUBTABS[2]],
+            ['examination_protocol_location', 'sub_tab_locations', self::SUBTABS[3]],
+            ['examination_protocol_participant', 'sub_tab_participants', self::SUBTABS[4]],
+            ['examination_protocol_export', 'sub_tab_export', self::SUBTABS[5]],
+        ];
+
+        foreach ($subTabDetails as [$id, $txt, $subTab]) {
+            $this->ilTabs->addSubTab(
+                $id,
+                $this->plugin_object->txt($txt),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, $subTab], 'show')
+            );
+        }
+    }
+
+    private function activateExaminationProtocolSubTab(string $cmdClass): void
+    {
+        if (isset($_SESSION['examination_protocol']['tab_target'])) {
             $this->ilTabs->target = $_SESSION['examination_protocol']['tab_target'];
-            $this->ilTabs->activateTab('examination_protocol');
         }
 
-        if ($a_part == 'sub_tabs'
-            && (in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS)
-                || (
-                    isset($this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1])
-                    && $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['cmdClass'] == 'ilExaminationProtocolParticipantsGUI'
-                ))
-            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS))
-        {
-            if (isset($_SESSION['examination_protocol']['tab_target'])) {
-                $this->ilTabs->target = $_SESSION['examination_protocol']['tab_target'];
-            }
-            if (isset($_SESSION['examination_protocol']['tab_sub_target']) && !in_array($this->ctrl->getCmdClass(), self::INPUTTABS)) {
-                $this->ilTabs->sub_target = $_SESSION['examination_protocol']['tab_sub_target'];
-            } elseif (in_array($this->ctrl->getCmdClass(), self::INPUTTABS)) {
-                $this->ilTabs->sub_target = [];
-            }
-            $this->ilTabs->activateTab('examination_protocol');
-            switch ($this->ctrl->getCmdClass()) {
-                case 'ilexaminationprotocoleventgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_protocol');
-                    break;
-                case 'ilexaminationprotocolgeneralsettingsgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_setting');
-                    break;
-                case 'ilexaminationprotocollocationgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_location');
-                    break;
-                case 'ilexaminationprotocolparticipantsgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_participant');
-                    break;
-                case 'ilexaminationprotocolsupervisorgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_supervisor');
-                    break;
-                case 'ilexaminationprotocolexportgui':
-                    $this->ilTabs->activateSubTab('examination_protocol_export');
-                    break;
-            }
+        if (isset($_SESSION['examination_protocol']['tab_sub_target'])
+            && !in_array($cmdClass, self::INPUTTABS, true)) {
+            $this->ilTabs->sub_target = $_SESSION['examination_protocol']['tab_sub_target'];
+        } elseif (in_array($cmdClass, self::INPUTTABS, true)) {
+            $this->ilTabs->sub_target = [];
+        }
+
+        $this->ilTabs->activateTab('examination_protocol');
+
+        $subTabMap = [
+            'ilexaminationprotocoleventgui' => 'examination_protocol_protocol',
+            'ilexaminationprotocolgeneralsettingsgui' => 'examination_protocol_setting',
+            'ilexaminationprotocollocationgui' => 'examination_protocol_location',
+            'ilexaminationprotocolparticipantsgui' => 'examination_protocol_participant',
+            'ilexaminationprotocolsupervisorgui' => 'examination_protocol_supervisor',
+            'ilexaminationprotocolexportgui' => 'examination_protocol_export',
+        ];
+
+        if (isset($subTabMap[$cmdClass])) {
+            $this->ilTabs->activateSubTab($subTabMap[$cmdClass]);
         }
     }
 }

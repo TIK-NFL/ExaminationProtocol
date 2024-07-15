@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace ILIAS\Plugin\ExaminationProtocol;
 
 use ilDBInterface;
-use function PHPUnit\Framework\isEmpty;
 
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -36,66 +35,84 @@ class ilExaminationProtocolDBConnector
         $this->ilDB = $ilDB;
     }
 
-    public function insertSetting(array $values) : void
+    public function insertSetting(array $values): void
     {
         $primaryKey = ['protocol_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_general')]];
-        $keyValue = array_combine(['test_id', 'exam_responsable_persons', 'exam_description', 'examination_mode',
-                                   'tools_mode', 'tools_description', 'supervision_mode', 'resources_mode',
-                                   'resources_description', 'location_mode', 'resource_storage_id'], $values);
+        $keyValue = array_combine(['test_id',
+                                   'exam_responsible_persons',
+                                   'exam_description',
+                                   'examination_mode',
+                                   'tools_mode',
+                                   'tools_description',
+                                   'supervision_mode',
+                                   'resources_mode',
+                                   'resources_description',
+                                   'location_mode',
+                                   'resource_storage_id',
+        ], $values);
         $this->ilDB->insert('tst_uihk_texa_general', $primaryKey + $keyValue);
     }
 
-    public function createEmptySetting(array $values) : void
+    public function createEmptySetting(array $values): void
     {
         $primaryKey = ['protocol_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_general')]];
         $keyValue = array_combine(['test_id'], $values);
         $this->ilDB->insert('tst_uihk_texa_general', $primaryKey + $keyValue);
     }
 
-    public function updateSetting(array $values, array $where) : void
+    public function updateSetting(array $values, array $where): void
     {
-        $columns = array_combine(['test_id', 'exam_responsable_persons', 'exam_description', 'examination_mode',
-                                  'tools_mode', 'tools_description', 'supervision_mode', 'resources_mode',
-                                  'resources_description', 'location_mode', 'resource_storage_id'], $values);
+        $columns = array_combine(['test_id',
+                                  'exam_responsible_persons',
+                                  'exam_description',
+                                  'examination_mode',
+                                  'tools_mode',
+                                  'tools_description',
+                                  'supervision_mode',
+                                  'resources_mode',
+                                  'resources_description',
+                                  'location_mode',
+                                  'resource_storage_id',
+        ], $values);
         $this->ilDB->update('tst_uihk_texa_general', $columns, $where);
     }
 
-    public function getSettingByTestID(int $test_id) : array
+    public function getSettingsByTestID(int $test_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_general WHERE test_id = %s",
-            array('integer'),
-            array($test_id)
+            ['integer'],
+            [$test_id]
         );
         return (array) $this->ilDB->fetchObject($query);
     }
 
-    public function getResourceIDbyTestID(int $test_id) : array
+    public function getResourceIDbyTestID(int $test_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT resource_storage_id FROM tst_uihk_texa_general WHERE test_id = %s",
-            array('integer'),
-            array($test_id)
+            ['integer'],
+            [$test_id]
         );
         return (array) $this->ilDB->fetchObject($query);
     }
 
-    public function setResourceIDbyTestID(int $test_id, string $resource_id) : void
+    public function setResourceIDbyTestID(int $test_id, string $resource_id): void
     {
         $query = $this->ilDB->queryF(
             "UPDATE tst_uihk_texa_general SET resource_storage_id = %s WHERE test_id = %s",
-            array('string', 'integer'),
-            array($resource_id, $test_id)
+            ['string', 'integer'],
+            [$resource_id, $test_id]
         );
         $query->execute();
     }
 
-    public function settingsExistByTestID(int $test_id) : bool
+    public function settingsExistByTestID(int $test_id): bool
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_general WHERE test_id= %s",
-            array('integer'),
-            array($test_id)
+            ['integer'],
+            [$test_id]
         );
         $obj = $this->ilDB->fetchObject($query);
         if (empty($obj)) {
@@ -104,12 +121,12 @@ class ilExaminationProtocolDBConnector
         return true;
     }
 
-    public function getProtocolIDByTestID(int $test_id) : ?string
+    public function getProtocolIDByTestID(int $test_id): ?string
     {
         $query = $this->ilDB->queryF(
             "SELECT protocol_id FROM tst_uihk_texa_general WHERE test_id = %s",
-            array('integer'),
-            array($test_id)
+            ['integer'],
+            [$test_id]
         );
         $result = (array) $this->ilDB->fetchObject($query);
         if (isset($result['protocol_id'])) {
@@ -118,119 +135,133 @@ class ilExaminationProtocolDBConnector
         return null;
     }
 
-    public function getTestTitleById(int $test_id) : array
+    public function getTestTitleById(int $test_id): string
     {
         $query = $this->ilDB->queryF(
             "SELECT od.title FROM tst_tests AS tt, object_data AS od WHERE tt.test_id = %s AND tt.obj_fi = od.obj_id",
-            array('integer'),
-            array($test_id)
+            ['integer'],
+            [$test_id]
         );
-        return (array) $this->ilDB->fetchObject($query);
+        return ((array) $this->ilDB->fetchObject($query))['title'];
     }
 
-    public function getAllSupervisorsByProtocolID(int $protocol_id) : array
+    public function getAllSupervisorsByProtocolID(int $protocol_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_supvis WHERE protocol_id = %s",
-            array('integer'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getSupervisorBySupervisorID(int $supervisor_id) : array
+    public function getSupervisorBySupervisorID(int $supervisor_id): ?string
     {
         $query = $this->ilDB->queryF(
             "SELECT designation FROM tst_uihk_texa_supvis WHERE supervisor_id = %s",
-            array('integer'),
-            array($supervisor_id)
+            ['integer'],
+            [$supervisor_id]
         );
-        return $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['designation'])) {
+            return $result[0]['designation'];
+        }
+        return null;
     }
 
-    public function insertSupervisor(array $values) : void
+    public function insertSupervisor(array $values): void
     {
         $primary_key = ['supervisor_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_supvis')]];
         $key_value = array_combine(['protocol_id', 'designation'], $values);
         $this->ilDB->insert('tst_uihk_texa_supvis', $primary_key + $key_value);
     }
 
-
-    public function deleteSupervisor(string $supervisor_id) : void
+    public function deleteSupervisor(string $supervisor_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_supvis WHERE supervisor_id = %s',
-            array('string'),
-            array($supervisor_id)
+            ['string'],
+            [$supervisor_id]
         );
         $query->execute();
     }
-    public function getAllLocationsByProtocolID(int $protocol_id) : array
+
+    public function getAllLocationsByProtocolID(int $protocol_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_location WHERE protocol_id = %s",
-            array('integer'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getLocationsByLocationID(int $location_id) : array
+    public function getLocationDesignationByLocationID(int $location_id): ?string
     {
         $query = $this->ilDB->queryF(
             "SELECT designation FROM tst_uihk_texa_location WHERE location_id = %s",
-            array('integer'),
-            array($location_id)
+            ['integer'],
+            [$location_id]
         );
-        return (array) $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['designation'])) {
+            return $result[0]['designation'];
+        }
+        return null;
     }
 
-    public function insertLocation(array $values) : void
+    public function insertLocation(array $values): void
     {
         $primary_key = ['location_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_location')]];
         $key_value = array_combine(['protocol_id', 'designation'], $values);
         $this->ilDB->insert('tst_uihk_texa_location', $primary_key + $key_value);
     }
 
-    public function deleteLocation(string $location_id) : void
+    public function deleteLocation(string $location_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_location WHERE location_id = %s',
-            array('string'),
-            array($location_id)
+            ['string'],
+            [$location_id]
         );
         $query->execute();
     }
 
-    public function getAllParticipantsByProtocolID(int $protocol_id) : array
+    public function getAllParticipantsByProtocolID(int $protocol_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_partic WHERE protocol_id = %s",
-            array('integer'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
-        return (array) $this->ilDB->fetchAll($query);
+        return $this->ilDB->fetchAll($query);
     }
 
-    public function insertParticipant(array $values) : void
+    public function insertParticipant(array $values): void
     {
         $primary_key = ['participant_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_partic')]];
-        $key_value = array_combine(['protocol_id', 'usr_id', 'examinee_status'], $values);
+        $key_value = array_combine(['protocol_id', 'usr_id', 'participant_status'], $values);
         $this->ilDB->insert('tst_uihk_texa_partic', $primary_key + $key_value);
     }
 
-    public function deleteParticipant(string $participant_id) : void
+    public function deleteParticipant(string $participant_id): void
     {
         $query = $this->ilDB->queryf(
             'DELETE FROM tst_uihk_texa_partic WHERE participant_id = %s',
-            array('string'),
-            array($participant_id)
+            ['string'],
+            [$participant_id]
         );
         $query->execute();
     }
 
-    public function getAllParticipantsByUserIDandFilter(?string $participant_ids, int $protocol_id, string $login, string $name, string $mrt, ?int $examinee_status) : array
-    {
+    public function getAllParticipantsByUserIDandFilter(
+        ?string $participant_ids,
+        int $protocol_id,
+        string $login,
+        string $name,
+        string $mrt,
+        ?int $participant_status
+    ) : array {
         $query = $this->ilDB->queryF(
             "
             SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id
@@ -241,192 +272,235 @@ class ilExaminationProtocolDBConnector
               AND (COALESCE(%s, '') = '' OR u.login LIKE CONCAT('%%', %s, '%%'))
               AND (COALESCE(%s, '') = '' OR u.matriculation LIKE CONCAT('%%', %s, '%%'))
               AND (COALESCE(%s, '') = '' OR CONCAT(u.lastname, ', ', u.firstname) LIKE CONCAT('%%', %s, '%%'))
-              AND (%s IS NULL OR t.examinee_status = %s)
+              AND (%s IS NULL OR t.participant_status = %s)
             ",
-            array('int', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int'),
-            array($protocol_id, $login, $login, $mrt, $mrt, $name, $name, $examinee_status, $examinee_status)
+            ['string', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int'],
+            [$protocol_id, $login, $login, $mrt, $mrt, $name, $name, $participant_status, $participant_status]
         );
 
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getUserIDbyParticipantID(int $participant_id) : array
+    public function getUserIDbyParticipantID(int $participant_id): ?int
     {
         $query = $this->ilDB->queryF(
             "SELECT usr_id FROM tst_uihk_texa_partic WHERE participant_id = %s",
-            array('integer'),
-            array($participant_id)
+            ['integer'],
+            [$participant_id]
         );
-        return $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['usr_id'])) {
+            return intval($result[0]['usr_id']);
+        }
+        return null;
     }
 
-    public function getMatriculationByUserID(int $user_id) : array
+    public function getMatriculationByUserID(int $user_id): string
     {
         $query = $this->ilDB->queryF(
             "SELECT matriculation FROM usr_data WHERE usr_id = %s",
-            array('integer'),
-            array($user_id)
+            ['integer'],
+            [$user_id]
         );
-        return $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['matriculation'])) {
+            return $result[0]['matriculation'];
+        }
+        return '---';
     }
 
-    public function updateExamineeStatus($examinee_state,  $participant_id): void
+    public function updateParticipantStatus($participant_status, $participant_id): void
     {
         $query = $this->ilDB->queryF(
-            "UPDATE tst_uihk_texa_partic SET examinee_status = %s WHERE participant_id = %s",
-            array('integer', 'integer'),
-            array($examinee_state, $participant_id)
+            "UPDATE tst_uihk_texa_partic SET participant_status = %s WHERE participant_id = %s",
+            ['integer', 'integer'],
+            [$participant_status, $participant_id]
         );
         $query->execute();
     }
 
-    public function getLoginByUserID(int $user_id) : array
+    public function getLoginByUserID(int $user_id): string
     {
         $query = $this->ilDB->queryF(
             "SELECT login FROM usr_data WHERE usr_id = %s",
-            array('integer'),
-            array($user_id)
+            ['integer'],
+            [$user_id]
         );
-        return $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['login'])) {
+            return $result[0]['login'];
+        }
+        return '';
     }
 
-    public function getUsernameByUserID(int $user_id) : array
+    public function getUsernameByUserID(int $user_id): ?array
     {
         $query = $this->ilDB->queryF(
             "SELECT firstname, lastname, login FROM usr_data WHERE usr_id = %s",
-            array('integer'),
-            array($user_id)
+            ['integer'],
+            [$user_id]
         );
-        return $this->ilDB->fetchAll($query);
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0])) {
+            return $result[0];
+        }
+        return null;
     }
 
-    public function insertProtocolEntry(array $values) : int
+    public function insertProtocolEntry(array $values): int
     {
         $primary_key = ['entry_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_protocol')]];
-        $key_value = array_combine(['protocol_id', 'supervisor_id', 'location_id', 'start_time', 'end_time',
-                                    'created_time', 'event_category', 'description', 'modified_time', 'modified_by',
-                                    'created_by'], $values);
+        $key_value = array_combine(['protocol_id',
+                                    'supervisor_id',
+                                    'location_id',
+                                    'start_time',
+                                    'end_time',
+                                    'created_time',
+                                    'event_category',
+                                    'description',
+                                    'modified_time',
+                                    'modified_by',
+                                    'created_by',
+        ], $values);
         $this->ilDB->insert('tst_uihk_texa_protocol', $primary_key + $key_value);
         return $primary_key['entry_id'][1];
     }
 
-    public function getAllProtocolEntries(int $entry_id) : array
+    public function getAllProtocolEntries(int $entry_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_protocol WHERE entry_id = %s",
-            array('integer'),
-            array($entry_id)
+            ['integer'],
+            [$entry_id]
+        );
+        return $this->ilDB->fetchAll($query)[0];
+    }
+
+    public function getAllProtocolEntriesByProtocolID(int $protocol_id): array
+    {
+        $query = $this->ilDB->queryF(
+            "SELECT * FROM tst_uihk_texa_protocol WHERE protocol_id = %s",
+            ['integer'],
+            [$protocol_id]
         );
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getAllProtocolEntriesByProtocolID(int $protocol_id) : array
-    {
-        $query = $this->ilDB->queryF(
-            "SELECT * FROM tst_uihk_texa_protocol WHERE protocol_id = %s",
-            array('integer'),
-            array($protocol_id)
-        );
-        return (array) $this->ilDB->fetchAll($query);
-    }
-
-    public function updateProtocolEntry(array $values, string $entry_id) : void
+    public function updateProtocolEntryModifiedTime(string $time, int $entry_id): void
     {
         $where = [
-            'entry_id' => ['integer', $entry_id]
+            'entry_id' => ['integer', $entry_id],
         ];
-        $columns = array_combine(['protocol_id', 'supervisor_id', 'location_id', 'start_time', 'end_time',
-                                  'created_time', 'event_category', 'description', 'modified_time', 'modified_by',
-                                  'created_by'], $values);
+        $columns = array_combine(['modified_time'], [['date', $time]]);
         $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
     }
 
-    public function deleteProtocolEntry(string $entry_id) : void
+    public function updateProtocolEntry(array $values, int $entry_id): void
+    {
+        $where = [
+            'entry_id' => ['integer', $entry_id],
+        ];
+        $columns = array_combine(['protocol_id',
+                                  'supervisor_id',
+                                  'location_id',
+                                  'start_time',
+                                  'end_time',
+                                  'created_time',
+                                  'event_category',
+                                  'description',
+                                  'modified_time',
+                                  'modified_by',
+                                  'created_by',
+        ], $values);
+        $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
+    }
+
+    public function deleteProtocolEntry(int $entry_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_protocol WHERE entry_id = %s',
-            array('string'),
-            array($entry_id)
+            ['integer'],
+            [$entry_id]
         );
         $query->execute();
     }
 
-    public function deleteAllProtocolEntries(string $protocol_id) : void
+    public function deleteAllProtocolEntries(int $protocol_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_protocol WHERE protocol_id = %s',
-            array('int'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
         $query->execute();
     }
 
-    public function insertProtocolParticipant(array $values) : void
+    public function insertProtocolParticipant(array $values): void
     {
         $primary_key = ['propar_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_propar')]];
         $key_value = array_combine(['protocol_id', 'entry_id', 'participant_id'], $values);
         $this->ilDB->insert('tst_uihk_texa_propar', $primary_key + $key_value);
     }
 
-    public function deleteProtocolParticipant(string $propar_id) : void
+    public function deleteProtocolParticipant(int $propar_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_propar WHERE propar_id = %s',
-            array('string'),
-            array($propar_id)
+            ['integer'],
+            [$propar_id]
         );
         $query->execute();
     }
 
-    public function deleteAllProtocolParticipantByEntryId(string $entry_id) : void
+    public function deleteAllProtocolParticipantByEntryId(int $entry_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_propar WHERE entry_id = %s',
-            array('string'),
-            array($entry_id)
+            ['integer'],
+            [$entry_id]
         );
         $query->execute();
     }
 
-    public function deleteAllProtocolParticipantByProtocolId(string $protocol_id) : void
+    public function deleteAllProtocolParticipantByProtocolId(int $protocol_id): void
     {
         $query = $this->ilDB->queryF(
             'DELETE FROM tst_uihk_texa_propar WHERE protocol_id = %s',
-            array('string'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
         $query->execute();
     }
 
-    public function getAllProtocolParticipants(int $entry_id) : array
+    public function getAllProtocolParticipants(int $entry_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_propar WHERE entry_id = %s",
-            array('integer'),
-            array($entry_id)
+            ['integer'],
+            [$entry_id]
         );
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getAllProtocolParticipantIDs(int $entry_id) : array
+    public function getAllProtocolParticipantIDs(int $entry_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT participant_id FROM tst_uihk_texa_propar WHERE entry_id = %s",
-            array('integer'),
-            array($entry_id)
+            ['integer'],
+            [$entry_id]
         );
-        return array_reduce((array) $this->ilDB->fetchAll($query), function ($carry, $item) {
+        return array_reduce($this->ilDB->fetchAll($query), function ($carry, $item) {
             $carry[] = $item['participant_id'];
             return $carry;
         }, []);
     }
 
-    public function getAllProtocolParticipantsByProtocolID(int $protocol_id) : array
+    public function getAllProtocolParticipantsByProtocolID(int $protocol_id): array
     {
         $query = $this->ilDB->queryF(
             "SELECT * FROM tst_uihk_texa_propar WHERE protocol_id = %s",
-            array('integer'),
-            array($protocol_id)
+            ['integer'],
+            [$protocol_id]
         );
         return $this->ilDB->fetchAll($query);
     }

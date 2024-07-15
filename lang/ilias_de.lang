@@ -8,6 +8,9 @@ config_radiobutton_title#:#Erscheinungsmodus
 config_radiobutton_option_off#:#Das Prüfungsprotokoll wird überall ausgeschalten.
 config_radiobutton_option_manual#:#Das Prüfungsprotokoll kann manuel für jedes Test Objekte eingeschalten werden.
 config_radiobutton_option_all#:#Schaltet das Prüfungsprotokoll für alle Test Objekte ein.
+config_radiobutton_default_export_title#:#Standart Darstellung für den Export für Events
+config_radiobutton_default_export_table#:#Events in tabellarischer Form
+config_radiobutton_default_export_list#:#Events in Listenform
 
 // tab names
 protocol_tab_name#:#Prüfungsereignis-Protokoll
@@ -20,7 +23,7 @@ sub_tab_export#:#Export
 
 // general settings tab
 settings_general_settings_section_setting_title#:#Allgemeine Einstellungen
-settings_general_text_responsable_persons#:#Prüfungsverantwortliche Personen
+settings_general_text_responsible_persons#:#Prüfungsverantwortliche Personen
 settings_general_text_examination_description#:#Informationen zur Prüfung für das Prüfungsprotokoll
 settings_examination_type_section_type_title#:#Art der Prüfung
 settings_examination_type_radiobutton_title#:#Prüfungsart
@@ -51,6 +54,7 @@ settings_location_radiobutton_option_on_premise#:#Vor Ort
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
 settings_lock#:#Die Bearbeitung der Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
+settings_empty_sup#:#Das Feld Prüfungsverantwortliche  darf nicht leer sein
 
 // supervisor tab
 supervisor_page_title#:#Liste der am Tag der Prüfung anwesenden Aufsichtspersonen
@@ -129,6 +133,7 @@ entry_dropdown_location_byline#:#Der Raum, in dem das Ereignis stattgefunden hat
 entry_dropdown_location_no_location#:#Kein Prüfungsraum
 entry_datetime_empty#:#Die Ereigniszeiten dürfen nicht leer sein.
 entry_datetime_wrong#:#Der Beginn des Ereignisses darf nicht nach dem Ende des Ereignisses liegen.
+entry_input_wrong#:#Die eingabe ist leider Fehlerhaft bitte beachten Sie die limitationen.
 
 // event table input participants
 entry_participant_section#:#Test Teilnehmer
@@ -139,6 +144,8 @@ entry_last_update#:#Letzte Änderung
 entry_supervisor#:#Aufsichtsperson
 
 // export
+export_toolbar_option_table#:#Prüfungsereignisse als Tabelle exportieren
+export_toolbar_option_list#:#Prüfungsereignisse als Liste exportieren
 protocol_date#:#Protokoll Datum
 protocol_creation_date#:#Export erzeugt am
 protocol_show_export#:#Export anzeigen
@@ -147,6 +154,11 @@ protocol_download_export#:#Export downloaden
 protocol_export_created#:#Export erstellt
 html_location#:#Prüfungsräume
 html_supervisors#:#Aufsichtspersonen
+html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
+html_info_headline#:#Weitere Informationen zur Prüfung
+html_participant_headline#:#Status der Prüfungsteilnehmer
+html_participant_mrt#:#Matrikelnummer
+html_participant_status#:#Prüfungsteilnehmer Status
 
 // utility
 add#:#Hinzufügen
@@ -163,4 +175,4 @@ not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe
 file#:#Datei
 no_entry#:#keinen Eintrag
-status#:#Teilnehmer Status
+status#:#Prüfungsteilnehmer Status
