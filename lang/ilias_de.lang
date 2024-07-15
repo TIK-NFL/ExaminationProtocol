@@ -19,8 +19,9 @@ sub_tab_participants#:#Prüfungsteilnehmer
 sub_tab_export#:#Export
 
 // general settings tab
-settings_general_settings_section_setting_title#:#Allgemeine Einstellungen
-settings_general_settings_text_title#:#Prüfungsereignis-Protokoll Titel
+settings_general_section_title#:#Allgemeine Informationen zur Prüfung
+settings_general_text_responsable_persons#:#Prüfungsverantwortliche Personen
+settings_general_text_examination_description#:#Informationen zur Prüfung für das Prüfungsprotokoll
 settings_examination_type_section_type_title#:#Art der Prüfung
 settings_examination_type_radiobutton_title#:#Prüfungsart
 settings_examination_type_radiobutton_option_online#:#Online-Prüfung
@@ -49,6 +50,7 @@ settings_location_radiobutton_title#:#Prüfungsraum
 settings_location_radiobutton_option_on_premise#:#Vor Ort
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
+settings_lock#:#Die Bearbeitung der Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
 
 // supervisor tab
 supervisor_page_title#:#Liste der am Tag der Prüfung anwesenden Aufsichtspersonen
@@ -60,7 +62,7 @@ supervisor_table_column_name#:#Name
 location_page_title#:#Liste der Prüfungsräume
 location_text_title#:#Raum
 location_table_title#:#Räume
-location_table_column_location#:#Raum
+location_table_column_designation#:#Raum
 
 // participant tab
 participant_btn_add_participants_title#:#Teilnehmer suchen
@@ -70,10 +72,17 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Benutzername
 participant_table_column_mrt#:#Matrikelnummer
 participant_table_column_email#:#E-Mail
+participant_tabel_column_status#:#Status
 participant_table_column_assigned#:#Ist zugewiesen
 participant_back#:#Zurück zum Protokoll
 participant_assign#:#Zuweisen
 participant_unassign#:#Zuweisung aufheben
+participant_dropdown_status_registered#:#Angemeldet
+participant_dropdown_status_cancelled#:#Abgemeldet
+participant_dropdown_status_attending#:#Anwesend
+participant_dropdown_status_absent#:#Abwesend
+participant_dropdown_status_sick#:#Krank
+participant_dropdown_status_disqualified#:#Disqualifiziert
 
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen
@@ -104,6 +113,7 @@ entry_button_forward#:#Teilnehmer
 entry_datetime_start_title#:#Startzeit des Ereignisses
 entry_datetime_end_title#:#Endzeit des Ereignisses
 entry_dropdown_event_title#:#Ereignisse
+entry_dropdown_event_byline#:#Ereignisse, die während einer Prüfung auftreten können
 entry_dropdown_event_toilet#:#Toilettengang
 entry_dropdown_event_question#:#Frage zur Aufgabe
 entry_dropdown_event_illness#:#Krankheit
@@ -112,8 +122,10 @@ entry_dropdown_event_material#:#Frage nach Papier oder anderem Material
 entry_dropdown_event_general#:#Allgemeines Testevent
 entry_dropdown_event_other#:#Sonstiges
 entry_dropdown_supervisor_title#:#Aufsichtsperson
+entry_dropdown_supervisor_byline#:#Aufsichtsperson, die die Ereignisse betreut
 entry_dropdown_supervisor_no_supervisor#:#Keine Aufsichtsperson
 entry_dropdown_location_title#:#Prüfungsräume
+entry_dropdown_location_byline#:#Der Raum, in dem das Ereignis stattgefunden hat
 entry_dropdown_location_no_location#:#Kein Prüfungsraum
 entry_datetime_empty#:#Die Ereigniszeiten dürfen nicht leer sein.
 entry_datetime_wrong#:#Der Beginn des Ereignisses darf nicht nach dem Ende des Ereignisses liegen.
@@ -143,9 +155,11 @@ date#:#Datum
 delete#:#Löschen
 next#:#Nächste Seite
 table_empty#:#Keine Einträge gefunden.
-lock#:#Die Bearbeitung der allgemeinen Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
+lock#:#Da bereits ein Protokolleintrag existiert, können nun nur noch Einträge hinzugefügt werden.
+saved_successfully#:#Alle Änderungen wurden gespeichert
 not_saved#:#Die aktuellen Änderungen sind nicht gespeichert
 not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe
 file#:#Datei
 no_entry#:#keinen Eintrag
+status#:#Teilnehmer Status

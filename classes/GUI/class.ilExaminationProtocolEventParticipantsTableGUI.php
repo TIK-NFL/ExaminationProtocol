@@ -36,18 +36,18 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
     /** @return array */
     protected $participant_ids;
 
-    public function __construct($a_parent_obj, $a_parent_cmd = "", $a_template_context = "")
+    public function __construct($a_parent_obj, $a_parent_cmd = '', $a_template_context = '')
     {
         global $DIC;
         $ilCtrl = $DIC['ilCtrl'];
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
         $this->renderer = $DIC->ui()->renderer();
-        $this->setId("texa_protocol_participant");
+        $this->setId('texa_protocol_participant');
         parent::__construct($a_parent_obj, $a_parent_cmd, $a_template_context);
         $db_connector = new ilExaminationProtocolDBConnector();
         $this->participant_ids = array_column(
             $db_connector->getAllProtocolParticipants($_REQUEST['entry_id']),
-            "participant_id"
+            'participant_id'
         );
 
         $this->setTitle($this->plugin->txt('participant_table_title'));
@@ -55,9 +55,9 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->setEnableHeader(true);
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('participant');
-        $this->addHiddenInput("entry_id", $_REQUEST['entry_id']);
-        $this->addMultiCommand("assign", $this->plugin->txt('participant_assign'));
-        $this->addMultiCommand("unassign", $this->plugin->txt('participant_unassign'));
+        $this->addHiddenInput('entry_id', $_REQUEST['entry_id']);
+        $this->addMultiCommand('assign', $this->plugin->txt('participant_assign'));
+        $this->addMultiCommand('unassign', $this->plugin->txt('participant_unassign'));
         $this->setRowTemplate('tpl.protocol_participant_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();
         $this->enable('sort');
@@ -67,13 +67,13 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
         $this->setFormName('form_texa_protocol_participant');
         $this->addColumn('', 'participant', '1px', true);
-        $this->addColumn($this->plugin->txt("participant_table_column_name"), 'name');
-        $this->addColumn($this->plugin->txt("participant_table_column_login"), 'login');
-        $this->addColumn($this->plugin->txt("participant_table_column_mrt"), 'matriculation');
-        $this->addColumn($this->plugin->txt("participant_table_column_email"), 'email');
-        $this->addColumn($this->plugin->txt("participant_table_column_assigned"), 'assigned', 100);
-        $this->setDefaultOrderField("matriculation");
-        $this->setDefaultOrderDirection("asc");
+        $this->addColumn($this->plugin->txt('participant_table_column_name'), 'name');
+        $this->addColumn($this->plugin->txt('participant_table_column_login'), 'login');
+        $this->addColumn($this->plugin->txt('participant_table_column_mrt'), 'matriculation');
+        $this->addColumn($this->plugin->txt('participant_table_column_email'), 'email');
+        $this->addColumn($this->plugin->txt('participant_table_column_assigned'), 'assigned', 100);
+        $this->setDefaultOrderField('matriculation');
+        $this->setDefaultOrderDirection('asc');
     }
 
     public function initFilter(): void

@@ -107,8 +107,8 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
      */
     public function modifyGUI($a_comp, $a_part, $a_par = array()): void
     {
-        if ($a_part == "tabs"
-            && $this->ctrl->getContextObjType() == "tst"
+        if ($a_part == 'tabs'
+            && $this->ctrl->getContextObjType() == 'tst'
             && in_array(strtolower($_REQUEST['baseClass'] ?? ''), self::ALLOWED_BASE_CLASSES)
             && in_array(strtolower($this->ctrl->getCmdClass()), self::ALLOWED_CMD_CLASSES)
             && !in_array(strtolower($this->ctrl->getCmd()), self::FORBIDDEN_CMDS)
@@ -122,44 +122,44 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
             }
             $this->ctrl->saveParameterByClass(ilUIPluginRouterGUI::class, 'ref_id');
             $this->ilTabs->addTab(
-                "examination_protocol",
-                $this->plugin_object->txt("protocol_tab_name"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], "show")
+                'examination_protocol',
+                $this->plugin_object->txt('protocol_tab_name'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], 'show')
             );
             $examination_entry = [end($this->ilTabs->target)];
             array_pop($this->ilTabs->target);
             array_splice($this->ilTabs->target, 3, 0, $examination_entry);
             $_SESSION['examination_protocol']['tab_target'] = $this->ilTabs->target;
-        } else if ($a_part == "sub_tabs" && in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS)) {
+        } else if ($a_part == 'sub_tabs' && in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS)) {
             $this->ilTabs->addSubTab(
-                "examination_protocol_protocol",
-                $this->plugin_object->txt("sub_tab_protocol"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], "show")
+                'examination_protocol_protocol',
+                $this->plugin_object->txt('sub_tab_protocol'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[0]], 'show')
             );
             $this->ilTabs->addSubTab(
-                "examination_protocol_setting",
-                $this->plugin_object->txt("sub_tab_settings"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[1]], "show")
+                'examination_protocol_setting',
+                $this->plugin_object->txt('sub_tab_settings'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[1]], 'show')
             );
             $this->ilTabs->addSubTab(
-                "examination_protocol_supervisor",
-                $this->plugin_object->txt("sub_tab_supervisors"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[2]], "show")
+                'examination_protocol_supervisor',
+                $this->plugin_object->txt('sub_tab_supervisors'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[2]], 'show')
             );
             $this->ilTabs->addSubTab(
-                "examination_protocol_location",
-                $this->plugin_object->txt("sub_tab_locations"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[3]], "show")
+                'examination_protocol_location',
+                $this->plugin_object->txt('sub_tab_locations'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[3]], 'show')
             );
             $this->ilTabs->addSubTab(
-                "examination_protocol_participant",
-                $this->plugin_object->txt("sub_tab_participants"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[4]], "show")
+                'examination_protocol_participant',
+                $this->plugin_object->txt('sub_tab_participants'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[4]], 'show')
             );
             $this->ilTabs->addSubTab(
-                "examination_protocol_export",
-                $this->plugin_object->txt("sub_tab_export"),
-                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[5]], "show")
+                'examination_protocol_export',
+                $this->plugin_object->txt('sub_tab_export'),
+                $this->ctrl->getLinkTargetByClass([ilUIPluginRouterGUI::class, self::SUBTABS[5]], 'show')
             );
             $_SESSION['examination_protocol']['tab_sub_target'] = $this->ilTabs->sub_target;
         }
@@ -176,7 +176,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
         if (($a_part == 'sub_tabs'
             && (in_array(strtolower($this->ctrl->getCmdClass()), self::SUBTABS)
-           || $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['class'] == 'ilExaminationProtocolParticipantsGUI' )))
+            || $this->ctrl->getCallHistory()[count($this->ctrl->getCallHistory())-1]['class'] == 'ilExaminationProtocolParticipantsGUI' )))
         {
             if (isset($_SESSION['examination_protocol']['tab_target'])) {
                 $this->ilTabs->target = $_SESSION['examination_protocol']['tab_target'];

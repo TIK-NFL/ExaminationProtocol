@@ -10,21 +10,22 @@ config_radiobutton_option_manual#:#The examination protocol can be switched on m
 config_radiobutton_option_all#:#Turns on the examination protocol for all test objects.
 
 // tab names
-protocol_tab_name#:#Exam Event Protocol
+protocol_tab_name#:#Examination Event Protocol
 sub_tab_settings#:#General Settings
-sub_tab_protocol#:#Exam Event Protocol
+sub_tab_protocol#:#Examination Event Protocol
 sub_tab_supervisors#:#Supervisors
-sub_tab_locations#:#Exam rooms
+sub_tab_locations#:#Examination rooms
 sub_tab_participants#:#Participants
 sub_tab_export#:#Export
 
 // general settings tab
-settings_general_settings_section_setting_title#:#General Settings
-settings_general_settings_text_title#:#Exam Event Protocol Title
+settings_general_section_title#:#General information about the examination
+settings_general_text_responsable_persons#:#Persons responsible for the examination
+settings_general_text_examination_description#:#Information on the examination for the examination protocol
 settings_examination_type_section_type_title#:#Type of examination
 settings_examination_type_radiobutton_title#:#Type
-settings_examination_type_radiobutton_option_online#:#Online Exam
-settings_examination_type_radiobutton_option_upload#:#Upload Exam
+settings_examination_type_radiobutton_option_online#:#Online examination
+settings_examination_type_radiobutton_option_upload#:#Upload examination
 settings_examination_type_radiobutton_software_title#:#Used Tools
 settings_examination_type_radiobutton_software_only_ilias_line#:#Only ILIAS, no additional tools
 settings_examination_type_radiobutton_software_additional_software_line#:#ILIAS and additional tools or software
@@ -36,7 +37,7 @@ settings_supervision_radiobutton_option_onsite#:#Supervision on site
 settings_supervision_radiobutton_option_remote#:#Remote supervision per videoconference
 settings_supervision_radiobutton_option_none#:#No supervision
 settings_material_section_title#:#Allowed references and materials
-settings_material_radiobutton_title#:#Exam policy
+settings_material_radiobutton_title#:#Examination policy
 settings_material_radiobutton_option_closed_book#:#Closed-Book
 settings_material_radiobutton_option_closed_book_byline#:#Test participants are not allowed to use any outside materials or resources
 settings_material_radiobutton_option_open_book#:#Open-Book
@@ -44,11 +45,12 @@ settings_material_radiobutton_option_open_book_byline#:#Test participants are al
 settings_material_radiobutton_option_other#:#Other
 settings_material_radiobutton_option_other_byline#:#
 settings_material_textarea_additional_information_title#:#Further information on the examination
-settings_location_section_title#:#Exam room settings
-settings_location_radiobutton_title#:#Exam room
+settings_location_section_title#:#Examination room settings
+settings_location_radiobutton_title#:#Examination room
 settings_location_radiobutton_option_on_premise#:#On premise
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
+settings_lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
 
 // supervisor Tab
 supervisor_page_title#:#List of supervisor present on day of examination
@@ -58,9 +60,9 @@ supervisor_table_column_name#:#Name
 
 // Exam rooms tab
 location_page_title#:#List of exam rooms for the examination
-location_text_title#:#exam room
-location_table_title#:#exam rooms
-location_table_column_location#:#exam room
+location_text_title#:#Examination room
+location_table_title#:#Examination rooms
+location_table_column_designation#:#Examination room
 
 // participant tab
 participant_btn_add_participants_title#:#Search Participants
@@ -70,10 +72,17 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Login
 participant_table_column_mrt#:#Matriculation number
 participant_table_column_email#:#E-Mail
+participant_tabel_column_status#:#Status
 participant_table_column_assigned#:#Is assigned
 participant_back#:#Back to protocol
 participant_assign#:#assign
 participant_unassign#:#unassign
+participant_dropdown_status_registered#:#Registered
+participant_dropdown_status_cancelled#:#Cancelled
+participant_dropdown_status_attending#:#Attending
+participant_dropdown_status_absent#:#Absent
+participant_dropdown_status_sick#:#Sick
+participant_dropdown_status_disqualified#:#Disqualified
 
 // event table tab
 event_table_btn_add_event#:#Add new entry
@@ -82,7 +91,7 @@ event_table_column_start#:#Start time of event
 event_table_column_end#:#End time of event
 event_table_column_typ#:#Category
 event_table_column_event#:#Event
-event_table_column_location#:#Exam rooms
+event_table_column_location#:#Examination rooms
 event_table_column_student_id#:#Student information
 event_table_column_supervisor_id#:#Supervisor
 event_table_column_timestamp#:#Creation Time
@@ -91,7 +100,7 @@ event_table_column_supervisor_id_edit#:#Last Edited by
 event_table_column_creator_id#:#Created by
 event_table_column_actions#:#Actions
 event_table_info_supervisors#:#You can add a supervisor under the <b>Supervisors</b> subtab above.</br>
-event_table_info_locations#:#You can add a exam room under the <b>Exam rooms</b> subtab above.</br>
+event_table_info_locations#:#You can add a examination room under the <b>Examination rooms</b> subtab above.</br>
 event_table_info_participants#:#You can add a participant under the <b>Participants</b> subtab above
 event_table_action#:#Action
 event_table_action_edit_event#:#Edit event
@@ -104,6 +113,7 @@ entry_button_forward#:#Participants
 entry_datetime_start_title#:#Start time of event
 entry_datetime_end_title#:#End time of event
 entry_dropdown_event_title#:#Events
+entry_dropdown_event_byline#:#Events that can occur during a examination
 entry_dropdown_event_toilet#:#Toilet visit
 entry_dropdown_event_question#:#Question regarding content
 entry_dropdown_event_illness#:#Illness
@@ -113,8 +123,10 @@ entry_dropdown_event_general#:#General test event
 entry_dropdown_event_other#:#Other
 entry_dropdown_supervisor_title#:#Supervisor
 entry_dropdown_supervisor_no_supervisor#:#No Supervisor
-entry_dropdown_location_title#:#Exam room
-entry_dropdown_location_no_location#:#No exam rooms
+entry_dropdown_supervisor_byline#:#Supervisor who handles the event
+entry_dropdown_location_title#:#Examination room
+entry_dropdown_location_byline#:#The room in which the event took place
+entry_dropdown_location_no_location#:#No examination rooms
 entry_datetime_empty#:#The event times can not be empty.
 entry_datetime_wrong#:#The start of the event can not be after the end of the event.
 
@@ -122,7 +134,7 @@ entry_datetime_wrong#:#The start of the event can not be after the end of the ev
 entry_participant_section#:#Test Participants
 entry_button_protocol#:#Save and return
 entry_type#:#Event Type
-entry_location#:#Exam room
+entry_location#:#Examination room
 entry_last_update#:#Last Update
 entry_supervisor#:#Supervisor
 
@@ -133,7 +145,7 @@ protocol_show_export#:#Show Export
 protocol_create_export#:#Create Export
 protocol_download_export#:#Download Export
 protocol_export_created#:#Export created
-html_location#:#Exam rooms
+html_location#:#Examination rooms
 html_supervisors#:#Supervisors
 
 // utility
@@ -143,9 +155,11 @@ date#:#Date
 delete#:#Delete
 next#:#Next
 table_empty#:#No entries found.
-lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
+lock#:#Since a log entry already exists, entries now can only be added
+saved_successfully#:#All changes have been saved
 not_saved#:#Current changes are not saved
 not_participants#:#No participants selected
 size#:#Size
 file#:#File
 no_entry#:#no entry
+status#:#Participant status

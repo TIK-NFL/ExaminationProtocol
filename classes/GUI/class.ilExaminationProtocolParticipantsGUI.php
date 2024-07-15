@@ -20,6 +20,7 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExamineeStatusEnumeration;
 
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -50,7 +51,8 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'addUserFromAutoComplete':
             case 'performSearch':
             case 'listUsers':
-            case 'showSearch';
+            case 'showSearch':
+            case 'showSearchResults':
             case self::CMD_ADD_PARTICIPANTS:
                 $rep_search = new ilRepositorySearchGUI();
                 $ref_id = $_REQUEST['ref_id'];
@@ -73,7 +75,14 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 $this->addUser();
                 $this->buildGUI();
                 break;
-
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+                $this->saveContent();
+                break;
         }
     }
 
@@ -93,9 +102,16 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         $this->buildToolbar();
         $this->buildTable();
+        $this->buildNotification();
         $this->loadDataIntoTable();
         $this->tpl->setContent($this->table->getHTML());
         $this->tpl->printToStdout();
+    }
+
+    protected function buildNotification(){
+        if ($this->protocol_has_entries) {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
+        }
     }
 
     protected function buildToolbar(): void
@@ -118,7 +134,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
 
     protected function buildTable(): void
     {
-        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, "show", "");
+        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, 'show', '', $this->protocol_has_entries);
         $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
         $this->table->setResetCommand(self::CMD_RESET_FILTER);
     }
@@ -126,24 +142,43 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     protected function loadDataIntoTable(): void
     {
         $participants = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
-        $usr_participant_mapping = array_reduce($participants, function ($result, $item) {
+        $participant_mapping = array_reduce($participants, function ($result, $item) {
             $result[$item['usr_id']] = $item['participant_id'];
             return $result;
         }, array());
-        $usr_ids = array_keys($usr_participant_mapping);
-        $usr_login = unserialize($_SESSION['form_texa_participant']['login'] ?? "") ;
-        $usr_name = unserialize($_SESSION['form_texa_participant']['name'] ?? "") ;
-        $usr_mrt = unserialize($_SESSION['form_texa_participant']['matriculation'] ?? "");
+        $participant_ids = implode("," , array_keys($participant_mapping));
+        if ($participant_ids == '') {
+            return;
+        }
+        $participant_examinestatus_mapping = array_reduce($participants, function ($result, $item) {
+            $result[$item['usr_id']] = $item['examinee_status'];
+            return $result;
+        }, array());
+
+        $participant_login = unserialize($_SESSION['form_texa_participant']['login'] ?? '');
+        $participant_name = unserialize($_SESSION['form_texa_participant']['name'] ?? '');
+        $participant_mrt = unserialize($_SESSION['form_texa_participant']['matriculation'] ?? '');
+        $participant_examine_status = unserialize($_SESSION['form_texa_participant']['examinee_status'] ?? '');
+        if (!$participant_examine_status) {
+            $participant_examine_status = null;
+        } else {
+            $participant_examine_status = ilExaminationProtocolExamineeStatusEnumeration::getKeyforLanguageString($participant_examine_status);
+        }
+
         $data = $this->db_connector->getAllParticipantsByUserIDandFilter(
-            "'" . implode("', '", $usr_ids) . "'",
-            $usr_login,
-            $usr_name,
-            $usr_mrt
+            $participant_ids,
+            $this->protocol_id,
+            $participant_login,
+            $participant_name,
+            $participant_mrt,
+            $participant_examine_status
         );
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_id'] = $usr_participant_mapping[$entry['usr_id']];
+            $data[$index]['participant_id'] = $participant_mapping[$entry['usr_id']];
+            $data[$index]['examinee_status'] = ilExaminationProtocolExamineeStatusEnumeration::getLanguageStringForKey(intval($participant_examinestatus_mapping[$entry['usr_id']]));
         }
         $this->table->setData($data);
+
     }
 
     protected function applyFilter(): void
@@ -166,6 +201,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $_SESSION['form_texa_participant']['login'] = '';
         $_SESSION['form_texa_participant']['name'] = '';
         $_SESSION['form_texa_participant']['matriculation'] = '';
+        $_SESSION['form_texa_participant']['examinee_status'] = '';
         $this->loadDataIntoTable();
         $this->tpl->setContent($this->table->getHTML());
         $this->tpl->printToStdout();
@@ -174,7 +210,9 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     protected function deleteContent(): void
     {
         if (!is_null($_POST['participants'])) {
-            $this->db_connector->deleteParticipantRows("(" . implode(",", $_POST['participants']) . ")");
+            foreach ($_POST['participants'] as $participants) {
+                $this->db_connector->deleteParticipant($participants);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
@@ -183,16 +221,23 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         $values = [
             ['integer', $this->protocol_id],
-            ['integer', $user_id]
+            ['integer', $user_id],
+            ['integer', 0]
         ];
-
         $user = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
-        if (!is_int(array_search($user_id, array_column($user, "usr_id")))) {
+        if (!is_int(array_search($user_id, array_column($user, 'usr_id')))) {
             $this->db_connector->insertParticipant($values);
         }
     }
 
     protected function saveContent()
     {
+        if (!is_null($_POST['participants'])) {
+            $examine_state = $this->ctrl->getCmd();
+            foreach ($_POST['participants'] as $participant_id){
+                $this->db_connector->updateExamineeStatus($examine_state, $participant_id);
+            }
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 }

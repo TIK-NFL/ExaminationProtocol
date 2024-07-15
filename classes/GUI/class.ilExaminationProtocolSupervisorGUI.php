@@ -37,7 +37,7 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::SUPERVISOR_TAB_ID);
-        $this->table = new ilExaminationProtocolSupervisorTableGUI($this, "show", "", $this->protocol_has_entries);
+        $this->table = new ilExaminationProtocolSupervisorTableGUI($this, 'show', '', $this->protocol_has_entries);
     }
 
     protected function buildGUI() {
@@ -51,23 +51,24 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
 
     protected function buildToolbar(): void
     {
-        if (!$this->protocol_has_entries) {
-            require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-            $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-            $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt("supervisor_text_title"), 'name'), true);
-            $button = ilSubmitButton::getInstance();
-            $button->setCaption($this->lng->txt('add'), false);
-            $button->setCommand(self::CMD_SAVE);
-            $this->toolbar->addButtonInstance($button);
-        } else {
-            $this->tpl->setOnScreenMessage('info', $this->plugin->txt("lock"));
+        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
+        $this->toolbar->addInputItem(new ilTextInputGUI($this->plugin->txt('supervisor_text_title'), 'designation'), true);
+        $button = ilSubmitButton::getInstance();
+        $button->setCaption($this->lng->txt('add'), false);
+        $button->setCommand(self::CMD_SAVE);
+        $this->toolbar->addButtonInstance($button);
+        if ($this->protocol_has_entries) {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }
 
     protected function deleteContent(): void
     {
         if (!is_null($_POST['supervisors'])) {
-            $this->db_connector->deleteSupervisorRows("(" . implode(",", $_POST['supervisors']) . ")");
+            foreach ($_POST['supervisors'] as $supervisor) {
+                $this->db_connector->deleteSupervisor($supervisor);
+            }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
@@ -76,9 +77,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
     {
         $values = [
             ['integer', $this->protocol_id],
-            ['text',    $_POST['name']],
+            ['text',    $_POST['designation']],
         ];
-        if (!in_array($_POST['name'], $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id))) {
+        if (!in_array($_POST['designation'], $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id))) {
             $this->db_connector->insertSupervisor($values);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);

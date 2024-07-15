@@ -79,7 +79,7 @@ class ilExaminationProtocolExporter
     public function hasRevision(): bool
     {
         $resource_id = $this->db->getResourceIDbyTestID($this->test_id);
-        if (isset($resource_id['resource_storage_id']) || is_null($resource_id['resource_storage_id']) ) {
+        if (isset($resource_id['resource_storage_id']) || is_null($resource_id['resource_storage_id'])) {
             if (is_null($resource_id['resource_storage_id'])) {
                 return false;
             }
@@ -129,7 +129,7 @@ class ilExaminationProtocolExporter
         $html = $this->createHTMLProtocol();
         $stream = Streams::ofString($html);
         $stakeholder = ilExaminationProtocolStakeholder::getInstance();
-        $filename = "examprotocol_ " . $this->test_id . "_". strtotime("now") .".html";
+        $filename = "examprotocol_ " . $this->test_id . "_". strtotime('now') .".html";
         if (empty($resource_id)) {
             $resource_identification = $this->irss->manage()->stream($stream, $stakeholder, $filename);
             $resource_id = $resource_identification->serialize();

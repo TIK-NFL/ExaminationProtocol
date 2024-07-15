@@ -69,10 +69,10 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
     public function performCommand($cmd): void
     {
         switch ($cmd) {
-            case "configure":
+            case 'configure':
                 $this->configure();
                 break;
-            case "save":
+            case 'save':
                 $this->save();
                 break;
         }
@@ -106,7 +106,7 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
         $result = $form->getData();
         $this->settings->setOperationMode((int) $result[0][0]);
 
-        ilUtil::sendSuccess($this->lng->txt("saved_successfully"), true);
-        $this->ctrl->redirect($this, "configure");
+        ilUtil::sendSuccess($this->lng->txt('saved_successfully'), true);
+        $this->ctrl->redirect($this, 'configure');
     }
 }

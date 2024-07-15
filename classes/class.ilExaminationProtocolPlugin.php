@@ -30,10 +30,10 @@ use ILIAS\ResourceStorage\Identification\ResourceIdentification;
 class ilExaminationProtocolPlugin extends ilUserInterfaceHookPlugin
 {
     public const CTYPE = IL_COMP_SERVICE;
-    public const CNAME = "UIComponent";
-    public const SLOT_ID = "uihk";
-    public const PNAME = "ExaminationProtocol";
-    public const ID = "texa";
+    public const CNAME = 'UIComponent';
+    public const SLOT_ID = 'uihk';
+    public const PNAME = 'ExaminationProtocol';
+    public const ID = 'texa';
 
     /** @var self */
     private static $instance = null;

@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\ExaminationProtocol\GUI;
 
+use DateTime;
+use DateTimeZone;
 use ilCtrl;
 use ilDatabaseException;
 use ilExaminationProtocolPlugin;
@@ -56,8 +58,6 @@ abstract class ilExaminationProtocolBaseController
     /** @var string */
     protected const CMD_CREATE_EXPORT = 'create_export';
     /** @var string */
-    protected const CMD_DOWNLOAD_EXPORT = 'download_export';
-    /** @var string */
     protected const CMD_CONFIRMATION = 'confirmation';
     /** @var string */
     protected const CMD_ADD_PARTICIPANTS = 'add_participants';
@@ -65,21 +65,9 @@ abstract class ilExaminationProtocolBaseController
     protected const CMD_CANCEL = 'cancel';
 
     /** @var string */
-    protected const PROTOCOL_TAB_ID = "examination_protocol_protocol";
+    protected const PROTOCOL_INPUT_TAB_ID = 'examination_protocol_input';
     /** @var string */
-    protected const GENERAL_SETTINGS_TAB_ID = "examination_protocol_setting";
-    /** @var string */
-    protected const SUPERVISOR_TAB_ID = "examination_protocol_supervisor";
-    /** @var string */
-    protected const LOCATION_TAB_ID = "examination_protocol_location";
-    /** @var string */
-    protected const PARTICIPANT_TAB_ID = "examination_protocol_participant";
-    /** @var string */
-    protected const EXPORT_TAB_ID = "examination_protocol_export";
-    /** @var string */
-    protected const PROTOCOL_INPUT_TAB_ID = "examination_protocol_input";
-    /** @var string */
-    protected const PROTOCOL_PARTICIPANT_TAB_ID = "examination_protocol_participant";
+    protected const GENERAL_SETTINGS_TAB_ID = 'examination_protocol_setting';
 
     /** @var ilLocatorGUI $ilLocator */
     private $ilLocator;
@@ -113,15 +101,14 @@ abstract class ilExaminationProtocolBaseController
     protected $settings;
     /** @var ilObjTest $test_object */
     protected $test_object = null;
-    /** @var array */
-    protected $event_options;
     /** @var string */
     protected $protocol_id;
     /** @var boolean */
     protected $protocol_has_entries;
-
+    /** @var \ILIAS\ResourceStorage\Services  */
     protected $irss;
 
+    protected $ilUser;
     /**
      * @throws ilDatabaseException
      * @throws ilObjectNotFoundException
@@ -131,6 +118,7 @@ abstract class ilExaminationProtocolBaseController
         global $DIC;
         $this->dic = $DIC;
         $this->ctrl = $DIC['ilCtrl'];
+        $this->ilUser = $DIC['ilUser'];
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
         // access check for all GUI pages
         if (!$this->plugin->hasAccess()) {
@@ -147,7 +135,6 @@ abstract class ilExaminationProtocolBaseController
         $this->renderer = $DIC->ui()->renderer();
         $this->tabs = $DIC->tabs();
         $this->toolbar = $DIC['ilToolbar'];
-        $this->event_options = ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage($this->plugin);
         $this->setDefaultsFromDatabase();
         $this->setTemplateDefaults();
     }
@@ -176,6 +163,14 @@ abstract class ilExaminationProtocolBaseController
         $this->ilLocator->addRepositoryItems($this->test_object->getRefId());
         $this->ilLocator->addItem($this->test_object->getTitle(), $this->ctrl->getLinkTargetByClass('ilobjtestgui'));
         $this->ctrl->saveParameterByClass(ilUIPluginRouterGUI::class, 'ref_id');
+    }
+
+    public function getDBTimestamp(string $date): string
+    {
+        global $DIC;
+        $dt = new DateTime($date, new DateTimeZone($DIC['ilUser']->getTimeZone()));
+        $dt->setTimezone(new DateTimeZone('UTC'));
+        return $dt->format('Y-m-d H:i:s');
     }
 
     public function getProtocolId(): ?string
@@ -209,5 +204,6 @@ abstract class ilExaminationProtocolBaseController
     abstract protected function deleteContent();
 
     abstract protected function saveContent();
+
 
 }
