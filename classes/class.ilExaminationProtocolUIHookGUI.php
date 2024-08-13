@@ -81,6 +81,9 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'detailedevaluation',
         'outuserpassdetails',
         'showquestion',
+        'showsolution',
+        'showanswerstatistic',
+        'assessment'
     ];
 
     private Container $dic;
