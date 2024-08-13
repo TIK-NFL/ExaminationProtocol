@@ -78,9 +78,12 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
     /** @var string[] */
     private const FORBIDDEN_CMDS = [
-        'detailedEvaluation',
-        'outUserPassDetails',
-        'showQuestion',
+        'detailedevaluation',
+        'outuserpassdetails',
+        'showquestion',
+        'showsolution',
+        'showanswerstatistic',
+        'assessment'
     ];
 
     /** @var Container */
