@@ -25,6 +25,9 @@
     "ext-json": "*"
   },
   "config": {
-    "classmap-authoritative": true
+    "classmap-authoritative": true,
+    "allow-plugins": {
+      "captainhook/plugin-composer": false
+    }
   }
 }

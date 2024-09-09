@@ -115,15 +115,13 @@ class ilExaminationProtocolExporter
         if (empty($resource_id)) {
             $resource_identification = $this->irss->manage()->stream($stream, $stakeholder, $filename);
             $resource_id = $resource_identification->serialize();
+        } else if (isset($resource_id)) {
+            $resource_identification = $this->irss->manage()->find($resource_id);
+            $this->irss->manage()->appendNewRevisionFromStream($resource_identification, $stream, $stakeholder,
+                $filename);
         } else {
-            if (isset($resource_id)) {
-                $resource_identification = $this->irss->manage()->find($resource_id);
-                $this->irss->manage()->appendNewRevisionFromStream($resource_identification, $stream, $stakeholder,
-                    $filename);
-            } else {
-                $resource_identification = $this->irss->manage()->stream($stream, $stakeholder, $filename);
-                $resource_id = $resource_identification->serialize();
-            }
+            $resource_identification = $this->irss->manage()->stream($stream, $stakeholder, $filename);
+            $resource_id = $resource_identification->serialize();
         }
         $this->db->setResourceIDbyTestID($this->test_id, $resource_id);
         return $resource_identification;

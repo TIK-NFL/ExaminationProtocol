@@ -65,6 +65,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'ilobjtestsettingsscoringresultsgui',
         'iltestscoringbyquestionsgui',
         'iltestscoringgui',
+        'iltestresultstoolbargui',
         'iltestcorrectionsgui',
         'iltestevaluationgui',
         'iltestparticipantstablegui',
@@ -78,12 +79,12 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
     /** @var string[] */
     private const FORBIDDEN_CMDS = [
-        'detailedevaluation',
         'outuserpassdetails',
         'showquestion',
         'showsolution',
         'showanswerstatistic',
-        'assessment'
+        'assessment',
+        'outcorrectsolution'
     ];
 
     private Container $dic;

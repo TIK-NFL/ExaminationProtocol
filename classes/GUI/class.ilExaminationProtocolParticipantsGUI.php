@@ -256,12 +256,24 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
      */
     public function addUser(array $user_ids = []): void
     {
+        //TODO Fix
         if (empty($user_ids)) {
-            $queryParams = $this->request->getQueryParams();
-            if (!empty($queryParams['selected_id'])) {
-                $user_ids[] = $queryParams['selected_id'];
-            } elseif (!empty($queryParams['user'])) {
-                $user_ids = $queryParams['user'];
+            $query_Params = $this->request->getQueryParams();
+
+            if (!empty($query_Params['selected_id'])) {
+                $user_ids[] = $query_Params['selected_id'];
+            } elseif (!empty($query_Params['user'])) {
+                $user_ids = $query_Params['user'];
+            } else {
+
+                $parsed_Body = $this->request->getParsedBody();
+                if (!empty($parsed_Body['selected_id'])) {
+                    $user_ids[] = $parsed_Body['selected_id'];
+
+                } elseif (!empty($parsed_Body['user'])) {
+                    $user_ids = $parsed_Body['user'];
+                }
+
             }
         }
 

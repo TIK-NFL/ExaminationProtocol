@@ -242,8 +242,8 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             $location = $this->protocolSettings['supervision_mode'] !== '2' ? $formData[0][5] : $formData[0][4];
         }
 
-        $start = $this->getDBTimestamp($formData[0][0]->format(DateTime::ATOM));
-        $end = $this->getDBTimestamp($formData[0][1]->format(DateTime::ATOM));
+        $start = $this->getDBTimestamp($formData[0][0]->format(DateTimeInterface::ATOM));
+        $end = $this->getDBTimestamp($formData[0][1]->format(DateTimeInterface::ATOM));
         $user = $this->ilUser->getId();
         $createdBy = $this->entry['created_by'] ?? $user;
         $dtNow = gmdate('Y-m-d H:i:s');
@@ -272,7 +272,12 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
         }
     }
 
-    function convertToUserTimezone($time): string {
+    /**
+     * @param string $time
+     * @return string
+     * @throws Exception
+     */
+    function convertToUserTimezone(string $time): string {
         // TODO handle exception
         $utcDateTime = new DateTime($time, new DateTimeZone('utc'));
         $userDateTime = $utcDateTime->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));
