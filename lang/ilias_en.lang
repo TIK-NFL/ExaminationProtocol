@@ -157,7 +157,6 @@ html_supervisors#:#Supervisors
 html_event_headline#:#Events that occurred during the examination
 html_info_headline#:#Further information about the examination
 html_participant_headline#:#Status of examination participants
-html_participant_mrt#:#Matriculation number
 html_participant_status#:#Participant status
 
 // utility

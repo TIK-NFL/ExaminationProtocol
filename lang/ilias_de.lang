@@ -157,7 +157,6 @@ html_supervisors#:#Aufsichtspersonen
 html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
 html_info_headline#:#Weitere Informationen zur Prüfung
 html_participant_headline#:#Status der Prüfungsteilnehmer
-html_participant_mrt#:#Matrikelnummer
 html_participant_status#:#Prüfungsteilnehmer Status
 
 // utility

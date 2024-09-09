@@ -168,7 +168,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
         foreach ($assignedParticipants as $participant) {
             if (in_array($participant['participant_id'], $delIds, true)) {
-                $this->dbConnector->deleteProtocolParticipant($participant['propar_id']);
+                $this->dbConnector->deleteProtocolParticipant(intval($participant['propar_id']));
             }
         }
 
@@ -181,8 +181,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             $this->dbConnector->insertProtocolParticipant($values);
         }
 
-        // Update edit timestamp
-        $this->dbConnector->updateProtocolEntryModifiedTime(gmdate('Y-m-d H:i:s'), $entryId);
+        $this->dbConnector->updateProtocolEntryModified(gmdate('Y-m-d H:i:s'), $entryId, $this->ilUser->getId());
         unset($_SESSION['examination_protocol'][$this->testObject->test_id]);
 
         $this->ctrl->redirectToURL(

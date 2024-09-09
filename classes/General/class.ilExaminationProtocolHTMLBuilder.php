@@ -294,9 +294,9 @@ class ilExaminationProtocolHTMLBuilder
         $this->setBlock($template, 'EVENT_DESC_TEXT', $this->plugin->txt('event_table_column_event'));
         $this->setBlock($template, 'LOCATION_TEXT', $this->plugin->txt('event_table_column_location'));
         $this->setBlock($template, 'SUPERVISOR_TEXT', $this->plugin->txt('event_table_column_supervisor_id'));
-        $this->setBlock($template, 'LAST_EDIT_TEXT', $this->plugin->txt('event_table_column_timestamp'));
-        $this->setBlock($template, 'LAST_EDIT_BY_TEXT', $this->plugin->txt('event_table_column_timestamp_edit'));
-        $this->setBlock($template, 'CREATED_TEXT', $this->plugin->txt('event_table_column_supervisor_id_edit'));
+        $this->setBlock($template, 'LAST_EDIT_TEXT', $this->plugin->txt('event_table_column_timestamp_edit'));
+        $this->setBlock($template, 'LAST_EDIT_BY_TEXT', $this->plugin->txt('event_table_column_supervisor_id_edit'));
+        $this->setBlock($template, 'CREATED_TEXT', $this->plugin->txt('event_table_column_timestamp'));
         $this->setBlock($template, 'CREATED_BY_TEXT', $this->plugin->txt('event_table_column_creator_id'));
     }
 
@@ -323,12 +323,17 @@ class ilExaminationProtocolHTMLBuilder
         foreach ($participants as $participant) {
             $usr_id = $this->db_connector->getUserIDbyParticipantID(intval($participant['participant_id']));
             if (isset($usr_id)) {
-                $matriculation = $this->db_connector->getMatriculationByUserID($usr_id);
-                $res = $this->db_connector->getUsernameByUserID($usr_id);
-                $student_ids .= $res['lastname'] . ", " . $res['firstname'] . " ($matriculation, [" . $res['login'] . "])</br>";
+                $student_ids .= $this->buildStudentString($usr_id) . "</br>";
             }
         }
         return $student_ids;
+    }
+
+    private function buildStudentString(int $usr_id): string
+    {
+        $matriculation = $this->db_connector->getMatriculationByUserID($usr_id);
+        $res = $this->db_connector->getUsernameByUserID($usr_id);
+        return $res['lastname'] . ", " . $res['firstname'] . " ($matriculation, [" . $res['login'] . "])";
     }
 
     private function getLocation(int $location_id): string
@@ -383,9 +388,9 @@ class ilExaminationProtocolHTMLBuilder
             true, true);
 
         $this->setBlock($participant_tpl, 'HEADLINE_PARTICIPANTS', $this->plugin->txt('html_participant_headline'));
-        $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_TEXT', $this->plugin->txt('html_participant_mrt'));
+        $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_TEXT', $this->plugin->txt('event_table_column_student_id'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_STATUS_TEXT', $this->plugin->txt('html_participant_status'));
-        $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_TEXT', $this->plugin->txt('html_participant_mrt'));
+        $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_TEXT', $this->plugin->txt('event_table_column_student_id'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_STATUS_TEXT', $this->plugin->txt('html_participant_status'));
 
         $participant_rows = '';
@@ -395,13 +400,13 @@ class ilExaminationProtocolHTMLBuilder
             $first = $this->participants[$i];
             $second = $this->participants[$i + 1] ?? null;
 
-            $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_MRT_VALUE',
-                $this->db_connector->getMatriculationByUserID(intval($first['usr_id'])));
+            $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STUDENT_VALUE',
+                $this->buildStudentString(intval($first['usr_id'])));
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STATUS_VALUE',
                 ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
             if ($second) {
-                $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_MRT_VALUE',
-                    $this->db_connector->getMatriculationByUserID(intval($second['usr_id'])));
+                $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STUDENT_VALUE',
+                    $this->buildStudentString(intval($second['usr_id'])));
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STATUS_VALUE',
                     ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
             }

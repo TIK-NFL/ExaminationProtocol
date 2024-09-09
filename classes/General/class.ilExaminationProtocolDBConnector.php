@@ -386,14 +386,16 @@ class ilExaminationProtocolDBConnector
         return $this->ilDB->fetchAll($query);
     }
 
-    public function updateProtocolEntryModifiedTime(string $time, int $entry_id): void
+    public function updateProtocolEntryModified(string $time, int $entry_id, int $user_id): void
     {
         $where = [
             'entry_id' => ['integer', $entry_id],
         ];
-        $columns = array_combine(['modified_time'], [['date', $time]]);
+        $columns = array_combine(['modified_time', 'modified_by'], [['date', $time], ['int', $user_id]]);
         $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
     }
+
+
 
     public function updateProtocolEntry(array $values, int $entry_id): void
     {
