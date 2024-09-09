@@ -19,11 +19,12 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnumeration;
 
 /**
- * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
+ * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  * @ilCtrl_isCalledBy ilExaminationProtocolParticipantsGUI: ilObjectTestGUI, ilObjTestGUI, ilUIPluginRouterGUI, ilRepositoryGUI, ilRepositorySearchGUI, ilAdministrationGUI, ilObjPluginDispatchGUI
- * @ilCtrl_Calls ilExaminationProtocolParticipantsGUI: ilPermissionGUI, ilInfoScreenGUI, ilRepositoryGUI, ilRepositorySearchGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI
+ * @ilCtrl_Calls      ilExaminationProtocolParticipantsGUI: ilPermissionGUI, ilInfoScreenGUI, ilRepositoryGUI, ilRepositorySearchGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI
  */
 class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBaseController
 {
@@ -43,44 +44,25 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'performSearch':
             case 'listUsers':
             case 'showSearch':
+            case 'showSearchResults':
             case self::CMD_ADD_PARTICIPANTS:
-                $rep_search = new ilRepositorySearchGUI();
-                $ref_id = intval($_REQUEST['ref_id']);
-                $rep_search->addUserAccessFilterCallable(function ($user_id) use ($ref_id) {
-                    return $GLOBALS['DIC']->access()->filterUserIdsByRbacOrPositionOfCurrentUser(
-                        'render',
-                        'render',
-                        $ref_id,
-                        $user_id
-                    );
-                });
-                $rep_search->setCallback($this, 'addUser');
-                $rep_search->setTitle($this->plugin->txt('participant_selector_title'));
-                $this->ctrl->setReturn($this, 'addUser');
-                $this->ctrl->forwardCommand($rep_search);
-                $this->tpl->printToStdout();
+                $this->handleUserSearchCommands();
                 break;
             case 'post':
-                $tmp = 0;
                 break;
             case 'addUser':
             case 'showSearchSelected':
                 $this->addUser();
                 break;
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+                $this->saveContent();
+                break;
         }
-    }
-
-    public function addUser(array $user_ids = array()): void
-    {
-        if (empty($user_ids) && !empty($_REQUEST['selected_id'])) {
-            $user_ids[] = $_REQUEST['selected_id'];
-        } elseif (empty($user_ids) && !empty($_REQUEST['user'])) {
-            $user_ids = $_REQUEST['user'];
-        }
-        foreach ($user_ids as $user_id) {
-            $this->saveUser($user_id);
-        }
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
     }
 
     /**
@@ -104,59 +86,202 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         ilRepositorySearchGUI::fillAutoCompleteToolbar(
             $this,
             $this->toolbar,
-            array(
+            [
                 'auto_complete_name' => $this->lng->txt('user'),
                 'submit_name' => $this->lng->txt('add'),
-                'add_from_container' => $this->test_object->test_id
-            ),
+                'add_from_container' => $this->testObject->test_id,
+            ],
             true
         );
-        $btn = $this->ui_factory->button()->standard($this->plugin->txt('participant_btn_add_participants_title'),
-            $this->ctrl->getLinkTargetByClass('ilRepositorySearchGUI'));
+
+        $btn = $this->uiFactory->button()->standard(
+            $this->plugin->txt('participant_btn_add_participants_title'),
+            $this->ctrl->getLinkTargetByClass('ilRepositorySearchGUI')
+        );
         $this->toolbar->addComponent($btn);
     }
 
     protected function buildTable(): void
     {
-        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '');
+        $disablesdsdgjhnasi = $this->protocolHasEntries;
+        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disablesdsdgjhnasi );
         $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
         $this->table->setResetCommand(self::CMD_RESET_FILTER);
     }
 
     protected function loadData(): void
     {
-        $participants = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
-        $usr_participant_mapping = array_reduce($participants, function ($result, $item) {
-            $result[$item['usr_id']] = $item['participant_id'];
-            return $result;
-        }, array());
-        $usr_ids = array_keys($usr_participant_mapping);
+        $participants = $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID);
+        $participant_mapping = array_column($participants, 'participant_id', 'usr_id');
+        $participant_status_mapping = array_column($participants, 'participant_status', 'usr_id');
+        $participant_ids = implode(",", array_keys($participant_mapping));
 
-        if (isset($_SESSION['form_texa_participant_login']) && $_SESSION['form_texa_participant_login'] != ''){
-            $usr_login = unserialize($_SESSION['form_texa_participant_login']);
-        } else {
-            $usr_login = '';
+        if (empty($participant_ids)) {
+            return;
         }
-        if (isset($_SESSION['form_texa_participant_name']) && $_SESSION['form_texa_participant_name'] != ''){
-            $usr_name = unserialize($_SESSION['form_texa_participant_name']);
-        } else {
-            $usr_name = '';
-        }
-        if (isset($_SESSION['form_texa_participant_matriculation']) && $_SESSION['form_texa_participant_matriculation'] != ''){
-            $usr_mrt = unserialize($_SESSION['form_texa_participant_matriculation']);
-        } else {
-            $usr_mrt = '';
-        }
-        $data = $this->db_connector->getAllParticipantsByUserIDandFilter(
-            "'" . implode("', '", $usr_ids) . "'",
-            $usr_login,
-            $usr_name,
-            $usr_mrt
+
+        [$participantLogin, $participantName, $participantMatriculation, $participantStatus] = $this->loadParticipantFilters();
+
+        $data = $this->dbConnector->getAllParticipantsByUserIDandFilter(
+            $participant_ids,
+            $this->protocolID,
+            $participantLogin,
+            $participantName,
+            $participantMatriculation,
+            $participantStatus
         );
+
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_id'] = $usr_participant_mapping[$entry['usr_id']];
+            $data[$index]['participant_id'] = $participant_mapping[$entry['usr_id']];
+            $data[$index]['participant_status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
+                intval($participant_status_mapping[$entry['usr_id']])
+            );
         }
+
         $this->table->setData($data);
+    }
+
+    private function loadParticipantFilters(): array
+    {
+        if (isset($_SESSION['form_texa_participant_login'])) {
+            $participantLogin = unserialize($_SESSION['form_texa_participant_login']);
+            if (!$participantLogin){
+                $participantLogin = '';
+            }
+        } else {
+            $participantLogin = '';
+        }
+
+        if (isset($_SESSION['form_texa_participant_name'])) {
+            $participantName = unserialize($_SESSION['form_texa_participant_name']);
+            if (!$participantName){
+                $participantName = '';
+            }
+        } else {
+            $participantName = '';
+        }
+
+        if (isset($_SESSION['form_texa_participant_matriculation'])) {
+            $participantMatriculation = unserialize($_SESSION['form_texa_participant_matriculation']);
+            if (!$participantMatriculation){
+                $participantMatriculation = '';
+            }
+        } else {
+            $participantMatriculation = '';
+        }
+
+        if (isset($_SESSION['form_texa_participant_participant_status'])) {
+            $participantStatus = unserialize($_SESSION['form_texa_participant_participant_status']);
+            if (!is_bool($participantStatus)){
+                $participantStatus = ilExaminationProtocolParticipantStatusEnumeration::getKeyForLanguageString($participantStatus);
+            } else {
+                $participantStatus = null;
+            }
+        } else {
+            $participantStatus = null;
+        }
+
+
+
+        return [$participantLogin, $participantName, $participantMatriculation, $participantStatus];
+    }
+
+    /**
+     * @throws ilCtrlException
+     */
+    protected function handleUserSearchCommands(): void
+    {
+        $rep_search = new ilRepositorySearchGUI();
+        $ref_id = intval($this->request->getQueryParams()['ref_id']);
+        $rep_search->addUserAccessFilterCallable(function ($user_id) use ($ref_id) {
+            return $GLOBALS['DIC']->access()->filterUserIdsByRbacOrPositionOfCurrentUser(
+                'render',
+                'render',
+                $ref_id,
+                $user_id
+            );
+        });
+        $rep_search->setCallback($this, 'addUser');
+        $rep_search->setTitle($this->plugin->txt('participant_selector_title'));
+        $this->ctrl->setReturn($this, 'addUser');
+        $this->ctrl->forwardCommand($rep_search);
+        $this->tpl->printToStdout();
+    }
+
+    /**
+     * @throws ilCtrlException
+     * @throws JsonException
+     */
+    protected function deleteContent(): void
+    {
+        if (!is_null($_POST['participants'])) {
+            foreach ($_POST['participants'] as $participant_id) {
+                $this->dbConnector->deleteParticipant($participant_id);
+            }
+        }
+        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+    }
+
+    protected function saveUser($user_id): void
+    {
+        $values = [
+            ['integer', $this->protocolID],
+            ['integer', $user_id],
+            ['integer', 0],
+        ];
+
+        $user_exists = $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID);
+        if (!in_array($user_id, array_column($user_exists, 'usr_id'))) {
+            $this->dbConnector->insertParticipant($values);
+        }
+    }
+
+    /**
+     * @throws ilCtrlException
+     */
+    protected function saveContent(): void
+    {
+        if (!is_null($_POST['participants'])) {
+            $participant_state = $this->ctrl->getCmd();
+            foreach ($_POST['participants'] as $participant_id) {
+                $this->dbConnector->updateParticipantStatus($participant_state, $participant_id);
+            }
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+    }
+
+    /**
+     * @throws ilCtrlException
+     * @throws JsonException
+     */
+    public function addUser(array $user_ids = []): void
+    {
+        //TODO Fix
+        if (empty($user_ids)) {
+            $query_Params = $this->request->getQueryParams();
+
+            if (!empty($query_Params['selected_id'])) {
+                $user_ids[] = $query_Params['selected_id'];
+            } elseif (!empty($query_Params['user'])) {
+                $user_ids = $query_Params['user'];
+            } else {
+
+                $parsed_Body = $this->request->getParsedBody();
+                if (!empty($parsed_Body['selected_id'])) {
+                    $user_ids[] = $parsed_Body['selected_id'];
+
+                } elseif (!empty($parsed_Body['user'])) {
+                    $user_ids = $parsed_Body['user'];
+                }
+
+            }
+        }
+
+        foreach ($user_ids as $user_id) {
+            $this->saveUser($user_id);
+        }
+
+        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
     }
 
     /**
@@ -184,36 +309,14 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $this->buildTable();
         $this->table->resetOffset();
         $this->table->resetFilter();
+
         $_SESSION['form_texa_participant_login'] = '';
         $_SESSION['form_texa_participant_name'] = '';
         $_SESSION['form_texa_participant_matriculation'] = '';
+        $_SESSION['form_texa_participant_status'] = '';
+
         $this->loadData();
         $this->tpl->setContent($this->table->getHTML());
         $this->tpl->printToStdout();
     }
-
-    protected function deleteContent(): void
-    {
-        if (!is_null($_POST['participants'])) {
-            $this->db_connector->deleteParticipantRows("(" . implode(",", $_POST['participants']) . ")");
-        }
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
-    }
-
-    protected function saveUser($user_id): void
-    {
-        $values = [
-            ['integer', $this->protocol_id],
-            ['integer', $user_id]
-        ];
-        $user = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
-        if (!is_int(array_search($user_id, array_column($user, 'usr_id')))) {
-            $this->db_connector->insertParticipant($values);
-        }
-    }
-
-    protected function saveContent()
-    {
-    }
-
 }

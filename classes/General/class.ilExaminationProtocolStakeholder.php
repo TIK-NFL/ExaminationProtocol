@@ -44,7 +44,7 @@ class ilExaminationProtocolStakeholder extends AbstractResourceStakeholder
         return self::$instance;
     }
 
-    public function getId(): string
+    public function getId() : string
     {
         return $this->plugin_id;
     }

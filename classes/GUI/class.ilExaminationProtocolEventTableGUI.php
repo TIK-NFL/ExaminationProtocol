@@ -28,7 +28,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
     /**
      * @throws ilException
      */
-    public function __construct(object $a_parent_obj, string $a_parent_cmd = '', string$a_template_context = '')
+    public function __construct(object $a_parent_obj, string $a_parent_cmd = '', string $a_template_context = '')
     {
         global $DIC;
         $ctrl = $DIC['ilCtrl'];
@@ -47,29 +47,48 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         $this->setTitle($this->plugin->txt('protocol_tab_name'));
         $this->setRowTemplate('tpl.protocol_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->setLimit(5000);
-        $this->addColumn($this->plugin->txt('event_table_column_start'), 'start');
-        $this->addColumn($this->plugin->txt('event_table_column_end'), 'end');
+        $this->addColumn($this->plugin->txt('event_table_column_start'), 'start_time');
+        $this->addColumn($this->plugin->txt('event_table_column_end'), 'end_time');
         $this->addColumn($this->plugin->txt('event_table_column_typ'), 'event_type');
-        $this->addColumn($this->plugin->txt('description'), 'comment');
+        $this->addColumn($this->plugin->txt('description'), 'description');
         $this->addColumn($this->plugin->txt('event_table_column_location'), 'location');
         $this->addColumn($this->plugin->txt('event_table_column_student_id'), 'student_id');
         $this->addColumn($this->plugin->txt('event_table_column_supervisor_id'), 'supervisor');
+
         foreach ($this->getSelectedColumns() as $column) {
             $this->addColumn($this->getSelectableColumns()[$column]['txt'], $column);
         }
+
         $this->addColumn($this->plugin->txt('event_table_column_actions'), '', '90');
-        $this->setDefaultOrderField('start');
+        $this->setDefaultOrderField('start_time');
         $this->setDefaultOrderDirection('asc');
     }
 
     public function getSelectableColumns(): array
     {
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
+
         return [
-            'edit_tstamp' => ['txt' => $this->plugin->txt('event_table_column_timestamp_edit'), 'default' => false],
-            'edit_user' => ['txt' => $this->plugin->txt('event_table_column_supervisor_id_edit'), 'default' => false],
-            'creation_tstamp' => ['txt' => $this->plugin->txt('event_table_column_timestamp'), 'default' => false],
-            'creation_user' => ['txt' => $this->plugin->txt('event_table_column_creator_id'), 'default' => false],
+            'modified_time' => [
+                'txt' => $this->plugin->txt('event_table_column_timestamp_edit'),
+                'a_sort_field' => 'modified_time',
+                'default' => false,
+            ],
+            'modified_by' => [
+                'txt' => $this->plugin->txt('event_table_column_supervisor_id_edit'),
+                'a_sort_field' => 'modified_by',
+                'default' => false,
+            ],
+            'created_time' => [
+                'txt' => $this->plugin->txt('event_table_column_timestamp'),
+                'a_sort_field' => 'created_time',
+                'default' => false,
+            ],
+            'created_by' => [
+                'txt' => $this->plugin->txt('event_table_column_creator_id'),
+                'a_sort_field' => 'created_by',
+                'default' => false,
+            ],
         ];
     }
 
@@ -79,32 +98,8 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
      */
     public function fillRow(array $a_set): void
     {
-        $columns = [
-            'START' => $a_set['start'],
-            'END' => $a_set['end'],
-            'EVENT_TYPE' => $a_set['event_type'],
-            'COMMENT' => $a_set['comment'],
-            'LOCATION' => $a_set['location'],
-            'STUDENT_ID' => $a_set['student_id'],
-            'SUPERVISOR' => $a_set['supervisor'],
-        ];
-        foreach ($this->getSelectedColumns() as $column) {
-            switch (strtoupper($column)) {
-                case 'EDIT_TSTAMP':
-                    $columns['EDIT_TSTAMP'] = date('d.m.y H:i', strtotime($a_set['last_edit']));
-                    break;
-                case 'EDIT_USER':
-                    $columns['EDIT_USER'] = $a_set['last_edited_by'];
-                    break;
-                case 'CREATION_TSTAMP':
-                    $columns['CREATION_TSTAMP'] = date('d.m.y H:i', strtotime($a_set['creation']));
-                    break;
-                case 'CREATION_USER':
-                    $columns['CREATION_USER'] = $a_set['created_by'];
-                    break;
-            }
-        }
-        $columns['ACTION'] = $a_set['action'];
+        $columns = $this->getColumnData($a_set);
+
         foreach ($columns as $column => $cell) {
             if (in_array($column, $this->getSelectedColumns())) {
                 $this->tpl->setCurrentBlock($column);
@@ -114,5 +109,37 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
                 $this->tpl->setVariable($column, $cell);
             }
         }
+    }
+
+    private function getColumnData(array $a_set): array
+    {
+        $columns = [
+            'START_TIME' => $a_set['start_time'],
+            'END_TIME' => $a_set['end_time'],
+            'EVENT_TYPE' => $a_set['event_type'],
+            'DESCRIPTION' => $a_set['description'],
+            'LOCATION' => $a_set['location'],
+            'STUDENT_ID' => $a_set['student_id'],
+            'SUPERVISOR' => $a_set['supervisor'],
+        ];
+
+        foreach ($this->getSelectedColumns() as $column) {
+            switch ($column) {
+                case 'modified_time':
+                    $columns['MODIFIED_TIME'] = $a_set['modified_time'];
+                    break;
+                case 'modified_by':
+                    $columns['MODIFIED_BY'] = $a_set['modified_by'];
+                    break;
+                case 'created_time':
+                    $columns['CREATED_TIME'] = $a_set['created_time'];
+                    break;
+                case 'created_by':
+                    $columns['CREATED_BY'] = $a_set['created_by'];
+                    break;
+            }
+        }
+        $columns['ACTION'] = $a_set['action'];
+        return $columns;
     }
 }

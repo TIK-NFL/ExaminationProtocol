@@ -8,6 +8,9 @@ config_radiobutton_title#:#Erscheinungsmodus
 config_radiobutton_option_off#:#Das Prüfungsprotokoll wird überall ausgeschalten.
 config_radiobutton_option_manual#:#Das Prüfungsprotokoll kann manuel für jedes Test Objekte eingeschalten werden.
 config_radiobutton_option_all#:#Schaltet das Prüfungsprotokoll für alle Test Objekte ein.
+config_radiobutton_default_export_title#:#Standart Darstellung für den Export für Events
+config_radiobutton_default_export_table#:#Events in tabellarischer Form
+config_radiobutton_default_export_list#:#Events in Listenform
 
 // tab names
 protocol_tab_name#:#Prüfungsereignis-Protokoll
@@ -20,7 +23,8 @@ sub_tab_export#:#Export
 
 // general settings tab
 settings_general_settings_section_setting_title#:#Allgemeine Einstellungen
-settings_general_settings_text_title#:#Prüfungsereignis-Protokoll Titel
+settings_general_text_responsible_persons#:#Prüfungsverantwortliche Personen
+settings_general_text_examination_description#:#Informationen zur Prüfung für das Prüfungsprotokoll
 settings_examination_type_section_type_title#:#Art der Prüfung
 settings_examination_type_radiobutton_title#:#Prüfungsart
 settings_examination_type_radiobutton_option_online#:#Online-Prüfung
@@ -43,12 +47,14 @@ settings_material_radiobutton_option_open_book#:#Open-Book
 settings_material_radiobutton_option_open_book_byline#:#Prüfungsteilnehmerinnen und -teilnehmern ist es gestattet, während der Prüfung externe Hilfsmittel wie Lehrbücher, Notizen oder andere Materialien zu verwenden. Bitte unten angeben.
 settings_material_radiobutton_option_other#:#Andere
 settings_material_radiobutton_option_other_byline#:#
-settings_material_textarea_additional_information_title#:#Weitere Informationen
+settings_material_textarea_additional_information_title#:#Weitere Informationen zur Prüfung
 settings_location_section_title#:#Prüfungsräume Einstellungen
 settings_location_radiobutton_title#:#Prüfungsraum
 settings_location_radiobutton_option_on_premise#:#Vor Ort
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
+settings_lock#:#Die Bearbeitung der Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
+settings_empty_sup#:#Das Feld Prüfungsverantwortliche  darf nicht leer sein
 
 // supervisor tab
 supervisor_page_title#:#Liste der am Tag der Prüfung anwesenden Aufsichtspersonen
@@ -70,17 +76,25 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Benutzername
 participant_table_column_mrt#:#Matrikelnummer
 participant_table_column_email#:#E-Mail
+participant_tabel_column_status#:#Status
 participant_table_column_assigned#:#Ist zugewiesen
 participant_back#:#Zurück zum Protokoll
 participant_assign#:#Zuweisen
 participant_unassign#:#Zuweisung aufheben
+participant_dropdown_status_registered#:#Angemeldet
+participant_dropdown_status_cancelled#:#Abgemeldet
+participant_dropdown_status_attending#:#Anwesend
+participant_dropdown_status_absent#:#Abwesend
+participant_dropdown_status_sick#:#Krank
+participant_dropdown_status_disqualified#:#Disqualifiziert
 
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen
 event_table_btn_delete_all_events#:#Alle Eintrage löschen
 event_table_column_start#:#Startzeit des Ereignisses
 event_table_column_end#:#Endzeit des Ereignisses
-event_table_column_typ#:#Ereignis
+event_table_column_typ#:#Kategorie
+event_table_column_event#:#Ereignis
 event_table_column_location#:#Prüfungsräume
 event_table_column_student_id#:#Studenteninformation
 event_table_column_supervisor_id#:#Aufsichtsperson
@@ -103,6 +117,7 @@ entry_button_forward#:#Teilnehmer
 entry_datetime_start_title#:#Startzeit des Ereignisses
 entry_datetime_end_title#:#Endzeit des Ereignisses
 entry_dropdown_event_title#:#Ereignisse
+entry_dropdown_event_byline#:#Ereignisse, die während einer Prüfung auftreten können
 entry_dropdown_event_toilet#:#Toilettengang
 entry_dropdown_event_question#:#Frage zur Aufgabe
 entry_dropdown_event_illness#:#Krankheit
@@ -111,11 +126,14 @@ entry_dropdown_event_material#:#Frage nach Papier oder anderem Material
 entry_dropdown_event_general#:#Allgemeines Testevent
 entry_dropdown_event_other#:#Sonstiges
 entry_dropdown_supervisor_title#:#Aufsichtsperson
+entry_dropdown_supervisor_byline#:#Aufsichtsperson, die die Ereignisse betreut
 entry_dropdown_supervisor_no_supervisor#:#Keine Aufsichtsperson
 entry_dropdown_location_title#:#Prüfungsräume
+entry_dropdown_location_byline#:#Der Raum, in dem das Ereignis stattgefunden hat
 entry_dropdown_location_no_location#:#Kein Prüfungsraum
 entry_datetime_empty#:#Die Ereigniszeiten dürfen nicht leer sein.
 entry_datetime_wrong#:#Der Beginn des Ereignisses darf nicht nach dem Ende des Ereignisses liegen.
+entry_input_wrong#:#Die eingabe ist leider Fehlerhaft bitte beachten Sie die limitationen.
 
 // event table input participants
 entry_participant_section#:#Test Teilnehmer
@@ -126,12 +144,20 @@ entry_last_update#:#Letzte Änderung
 entry_supervisor#:#Aufsichtsperson
 
 // export
+export_toolbar_option_table#:#Prüfungsereignisse als Tabelle exportieren
+export_toolbar_option_list#:#Prüfungsereignisse als Liste exportieren
 protocol_date#:#Protokoll Datum
-protocol_creation_date#:#Generiert
+protocol_creation_date#:#Export erzeugt am
 protocol_show_export#:#Export anzeigen
 protocol_create_export#:#Export erstellen
 protocol_download_export#:#Export downloaden
 protocol_export_created#:#Export erstellt
+html_location#:#Prüfungsräume
+html_supervisors#:#Aufsichtspersonen
+html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
+html_info_headline#:#Weitere Informationen zur Prüfung
+html_participant_headline#:#Status der Prüfungsteilnehmer
+html_participant_status#:#Prüfungsteilnehmer Status
 
 // utility
 add#:#Hinzufügen
@@ -141,9 +167,11 @@ date#:#Datum
 delete#:#Löschen
 next#:#Nächste Seite
 table_empty#:#Keine Einträge gefunden.
-lock#:#Die Bearbeitung der allgemeinen Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
+lock#:#Da bereits ein Protokolleintrag existiert, können nun nur noch Einträge hinzugefügt werden.
 saved_successfully#:#Alle Änderungen wurden gespeichert
 not_saved#:#Die aktuellen Änderungen sind nicht gespeichert
 not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe
 file#:#Datei
+no_entry#:#keinen Eintrag
+status#:#Prüfungsteilnehmer Status

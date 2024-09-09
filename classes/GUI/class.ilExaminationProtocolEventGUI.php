@@ -19,11 +19,12 @@ declare(strict_types=1);
  */
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
 
 /**
- * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
+ * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  * @ilCtrl_isCalledBy ilExaminationProtocolEventGUI: ilObjectTestGUI, ilRepositoryGUI, ilObjTestGUI, ilUIPluginRouterGUI, ilObjPluginDispatchGUI, ilExaminationProtocolEventInput
- * @ilCtrl_Calls ilExaminationProtocolEventGUI:  ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI, ilExaminationProtocolEventInput
+ * @ilCtrl_Calls      ilExaminationProtocolEventGUI:  ilPermissionGUI, ilInfoScreenGUI, ilObjectCopyGUI, ilCommonActionDispatcherGUI, ilObjTestSettingsGeneralGUI, ilExaminationProtocolEventInput
  */
 class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseController
 {
@@ -33,10 +34,56 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     {
         parent::__construct();
         $this->configured = true;
-        unset($_SESSION['examination_protocol'][$this->test_object->test_id]['assigned']);
-        unset($_SESSION['examination_protocol'][$this->test_object->test_id]['running_session']);
-        unset($_SESSION['examination_protocol'][$this->test_object->test_id]);
-        unset($_SESSION['examination_protocol']['entry_id']);
+        $this->unsetSessionVariables();
+    }
+
+    /**
+     * @throws ilCtrlException
+     * @throws ilException
+     */
+    public function executeCommand(): void
+    {
+        parent::executeCommand();
+
+        if ($this->ctrl->getCmd() === self::CMD_CONFIRMATION) {
+            $this->getConfirmationDialog();
+        }
+    }
+
+    /**
+     * @return void
+     * @throws ilCtrlException
+     */
+    protected function getConfirmationDialog(): void
+    {
+        $confirmationGui = new ilConfirmationGUI();
+        $confirmationGui->setHeaderText($this->plugin->txt('event_table_action_confirmation_question'));
+        $confirmationGui->setFormAction($this->ctrl->getFormAction($this, self::CMD_SHOW));
+        $confirmationGui->setCancel($this->lng->txt('cancel'), self::CMD_SHOW);
+        $confirmationGui->setConfirm($this->lng->txt('confirm'), self::CMD_DELETE);
+        $this->addHiddenConfirmationItems($confirmationGui);
+        $this->tpl->setContent($confirmationGui->getHTML());
+        $this->tpl->printToStdout();
+    }
+
+    private function addHiddenConfirmationItems(ilConfirmationGUI $confirmationGui): void
+    {
+        if (!empty($this->getEntryId())) {
+            $confirmationGui->addHiddenItem('entry_id', (string) $this->getEntryId());
+        } else {
+            $confirmationGui->addHiddenItem('protocol_id', strval($this->protocolID));
+        }
+    }
+
+    private function unsetSessionVariables(): void
+    {
+        $testId = $this->testObject->test_id;
+        unset(
+            $_SESSION['examination_protocol'][$testId]['assigned'],
+            $_SESSION['examination_protocol'][$testId]['running_session'],
+            $_SESSION['examination_protocol'][$testId],
+            $_SESSION['examination_protocol']['entry_id']
+        );
     }
 
     /**
@@ -47,10 +94,42 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     {
         $this->buildNotification();
         $this->buildToolbar();
-        $this->table = new ilExaminationProtocolEventTableGUI($this, self::CMD_SHOW);
-        $this->loadDataIntoTable();
+        $this->initializeTable();
         $this->tpl->setContent($this->table->getHTML());
         $this->tpl->printToStdout();
+    }
+
+    private function buildNotification(): void
+    {
+        $infoMessage = $this->generateNotificationMessage();
+        if (!empty($infoMessage)) {
+            $this->configured = false;
+            $this->tpl->setOnScreenMessage('info', $infoMessage);
+        }
+    }
+
+    private function generateNotificationMessage(): string
+    {
+        $infoMessage = '';
+        $supervisors = $this->dbConnector->getAllSupervisorsByProtocolID($this->protocolID);
+
+        if ($this->protocolSettings['supervision_mode'] != '2' && empty($supervisors)) {
+            $infoMessage .= $this->plugin->txt('event_table_info_supervisors');
+        }
+
+        $location = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
+
+        if ($this->protocolSettings['location_mode'] != '1' && empty($location)) {
+            $infoMessage .= $this->plugin->txt('event_table_info_locations');
+        }
+
+        $participants = $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID);
+
+        if (empty($participants)) {
+            $infoMessage .= $this->plugin->txt('event_table_info_participants');
+        }
+
+        return $infoMessage;
     }
 
     /**
@@ -59,134 +138,137 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     protected function buildToolbar(): void
     {
         if ($this->configured) {
-            $btn = $this->ui_factory->button()->standard($this->plugin->txt('event_table_btn_add_event'),
-                $this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventInputGUI::class, self::CMD_SHOW));
-            $this->toolbar->addComponent($btn);
+            $this->addToolbarButton('event_table_btn_add_event', ilExaminationProtocolEventInputGUI::class, self::CMD_SHOW);
         }
-        if ($this->protocol_has_entries) {
-            $btn = $this->ui_factory->button()->standard($this->plugin->txt('event_table_btn_delete_all_events'),
-                $this->ctrl->getLinkTargetByClass(self::class, self::CMD_CONFIRMATION));
-            $this->toolbar->addComponent($btn);
+
+        if ($this->protocolHasEntries) {
+            $this->addToolbarButton('event_table_btn_delete_all_events', self::class, self::CMD_CONFIRMATION);
         }
     }
 
     /**
      * @throws ilCtrlException
      */
+    private function addToolbarButton(string $textKey, string $class, string $command): void
+    {
+        $btn = $this->uiFactory->button()->standard(
+            $this->plugin->txt($textKey),
+            $this->ctrl->getLinkTargetByClass($class, $command)
+        );
+
+        $this->toolbar->addComponent($btn);
+    }
+
+    /**
+     * @throws ilException
+     * @throws ilCtrlException
+     */
+    private function initializeTable(): void
+    {
+        $this->table = new ilExaminationProtocolEventTableGUI($this, self::CMD_SHOW);
+        $this->loadDataIntoTable();
+    }
+
     private function loadDataIntoTable(): void
     {
-        $event_entries = $this->db_connector->getAllProtocolEntriesByProtocolID($this->protocol_id);
-        $data = [];
-        foreach ($event_entries as $entry) {
-            $entry['start'] = $this->utctolocal($entry['start']);
-            $entry['end'] = $this->utctolocal($entry['end']);
-            $entry['creation'] = $this->utctolocal($entry['creation']);
-            $entry['last_edit'] = $this->utctolocal($entry['last_edit']);
-            $participants = $this->db_connector->getAllProtocolParticipants(intval($entry['entry_id']));
-            if (!isset($entry['student_id'])) {
-                $entry['student_id'] = '';
-            }
-            foreach ($participants as $participant) {
-                $usr_id = $this->db_connector->getUserIDbyParticipantID(intval($participant['participant_id']));
-                if (isset($usr_id[0]['usr_id'])){
-                    $il_user_id = $usr_id[0]['usr_id'];
-                    $matriculation = $this->db_connector->getMatriculationByUserID(intval($il_user_id))[0]['matriculation'];
-                    $res = $this->db_connector->getUsernameByUserID(intval($il_user_id))[0];
-                    if ($matriculation == '') {
-                        $matriculation = '--';
-                    }
-                    $entry['student_id'] .= $res['lastname'] . ", " . $res['firstname'] . "(" . $matriculation .", [". $res['login']."]</br>" ;
-                }
-            }
-            $entry['event_type'] = $this->event_options[$entry['event']];
-            $location = $this->db_connector->getLocationsByLocationID(intval($entry['location_id']));
-            if ($this->plugin_settings['location'] == '0' && isset($location[0]['location'])) {
-                $entry['location'] = $location[0]['location'];
-            } else {
-                $entry['location'] = $this->plugin->txt('entry_dropdown_location_no_location');
-            }
-            $supervisor = $this->db_connector->getSupervisorBySupervisorID(intval($entry['supervisor_id']));
-            if ($this->plugin_settings['supervision'] != '2' && isset($supervisor[0]['name'])) {
-                $entry['supervisor'] = $supervisor[0]['name'];
-            } else {
-                $entry['supervisor'] = $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
-            }
-            $entry['last_edited_by'] = $this->db_connector->getLoginByUserID(intval($entry['last_edited_by']))[0]['login'];
-            $entry['created_by'] = $this->db_connector->getLoginByUserID(intval($entry['created_by']))[0]['login'];
-
-            $this->ctrl->setParameterByClass(ilExaminationProtocolEventInputGUI::class, 'entry_id', $entry['entry_id']);
-            $edit_event_url = $this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventInputGUI::class, self::CMD_SHOW);
-            $this->ctrl->setParameterByClass(ilExaminationProtocolEventParticipantsGUI::class, 'entry_id', $entry['entry_id']);
-            $edit_participants_url = $this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventParticipantsGUI::class, self::CMD_SHOW);
-            $this->ctrl->setParameterByClass(self::class, 'entry_id', $entry['entry_id']);
-            $delete_event_url = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_CONFIRMATION);
-
-            $dd_items = [
-                $this->ui_factory->button()->shy($this->plugin->txt('event_table_action_edit_event'), $edit_event_url),
-                $this->ui_factory->button()->shy($this->plugin->txt('event_table_action_edit_participant'), $edit_participants_url),
-                $this->ui_factory->button()->shy($this->plugin->txt('delete'), $delete_event_url)
-            ];
-            $dd_action = $this->ui_factory->dropdown()->standard($dd_items)
-                ->withLabel($this->plugin->txt('event_table_action'));
-            $entry['action'] = $this->renderer->render($dd_action);
-            $data[] = $entry;
-        }
+        $eventEntries = $this->dbConnector->getAllProtocolEntriesByProtocolID($this->protocolID);
+        $data = array_map([$this, 'processEventEntry'], $eventEntries);
         $this->table->setData($data);
     }
 
-    private function buildNotification(): void
+    /**
+     * @throws ilCtrlException
+     */
+    private function processEventEntry(array $entry): array
     {
-        $info_message = '';
-        $supervisors = $this->db_connector->getAllSupervisorsByProtocolID($this->protocol_id);
-        if ($this->plugin_settings['supervision'] != '2' && empty($supervisors)) {
-            $info_message .= $this->plugin->txt('event_table_info_supervisors');
+        $entry['student_id'] = $this->getStudentIDs((int)$entry['entry_id']);
+        $entry['location'] = $this->getLocation((int)$entry['location_id']);
+        $entry['supervisor'] = $this->getSupervisor((int)$entry['supervisor_id']);
+        $entry['action'] = $this->getActionDropdown((int)$entry['entry_id']);
+        $entry = $this->formatEntryDates($entry);
+        $entry['event_type'] = ilExaminationProtocolEventEnumeration::getLanguageStringForKey((int)$entry['event_category']);
+        $entry['modified_by'] = $this->dbConnector->getLoginByUserID((int)$entry['modified_by']);
+        $entry['created_by'] = $this->dbConnector->getLoginByUserID((int)$entry['created_by']);
+
+        return $entry;
+    }
+
+    private function getStudentIDs(int $entryId): string
+    {
+        $participants = $this->dbConnector->getAllProtocolParticipants($entryId);
+        $studentIds = array_map(function ($participant) {
+            $userId = $this->dbConnector->getUserIDbyParticipantID((int)$participant['participant_id']);
+
+            if ($userId) {
+                $nameParts = $this->dbConnector->getUsernameByUserID($userId);
+                $matriculation = $this->dbConnector->getMatriculationByUserID($userId);
+
+                return "{$nameParts['lastname']}, {$nameParts['firstname']} ({$matriculation}, [{$nameParts['login']})";
+            }
+
+            return '';
+        }, $participants);
+
+        return implode("</br>", $studentIds);
+    }
+
+    private function getLocation(int $locationId): string
+    {
+        if ($this->protocolSettings['location_mode'] == '0') {
+            return $this->dbConnector->getLocationDesignationByLocationID($locationId) ?? '';
         }
-        $location = $this->db_connector->getAllLocationsByProtocolID($this->protocol_id);
-        if ($this->plugin_settings['location'] != '1' && empty($location)) {
-            $info_message .= $this->plugin->txt('event_table_info_locations');
+
+        return $this->plugin->txt('entry_dropdown_location_no_location');
+    }
+
+    private function getSupervisor(int $supervisorId): string
+    {
+        if ($this->protocolSettings['supervision_mode'] != '2') {
+            return $this->dbConnector->getSupervisorBySupervisorID($supervisorId) ?? '';
         }
-        $participants = $this->db_connector->getAllParticipantsByProtocolID($this->protocol_id);
-        if (empty($participants)) {
-            $info_message .= $this->plugin->txt('event_table_info_participants');
-        }
-        if (!empty($info_message)) {
-            $this->configured = false;
-            $this->tpl->setOnScreenMessage('info', $info_message);
-        }
+
+        return $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
     }
 
     /**
      * @throws ilCtrlException
-     * @throws ilException
      */
-    public function executeCommand(): void
+    private function getActionDropdown(int $entryId): string
     {
-        parent::executeCommand();
-        switch ($this->ctrl->getCmd()) {
-            case self::CMD_CONFIRMATION:
-                $this->getConfirmationDialog();
-                break;
-        }
+        $this->ctrl->setParameterByClass(ilExaminationProtocolEventInputGUI::class, 'entry_id', $entryId);
+        $editEventUrl = $this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventInputGUI::class, self::CMD_SHOW);
+
+        $this->ctrl->setParameterByClass(ilExaminationProtocolEventParticipantsGUI::class, 'entry_id', $entryId);
+        $editParticipantsUrl = $this->ctrl->getLinkTargetByClass(ilExaminationProtocolEventParticipantsGUI::class, self::CMD_SHOW);
+
+        $this->ctrl->setParameterByClass(self::class, 'entry_id', $entryId);
+        $deleteEventUrl = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_CONFIRMATION);
+
+        $dropDownItems = [
+            $this->uiFactory->button()->shy($this->plugin->txt('event_table_action_edit_event'), $editEventUrl),
+            $this->uiFactory->button()->shy($this->plugin->txt('event_table_action_edit_participant'), $editParticipantsUrl),
+            $this->uiFactory->button()->shy($this->plugin->txt('delete'), $deleteEventUrl)
+        ];
+
+        $dropDown = $this->uiFactory->dropdown()->standard($dropDownItems)->withLabel($this->plugin->txt('event_table_action'));
+
+        return $this->renderer->render($dropDown);
     }
 
-    /**
-     * @return void
-     * @throws ilCtrlException
-     */
-    protected function getConfirmationDialog(): void
+    private function formatEntryDates(array $entry): array
     {
-        $confirmation_gui = new ilConfirmationGUI();
-        $confirmation_gui->setHeaderText($this->plugin->txt('event_table_action_confirmation_question'));
-        $confirmation_gui->setFormAction($this->ctrl->getFormAction($this, self::CMD_SHOW));
-        $confirmation_gui->setCancel($this->lng->txt('cancel'), self::CMD_SHOW);
-        $confirmation_gui->setConfirm($this->lng->txt('confirm'), self::CMD_DELETE);
-        if (!empty($_REQUEST['entry_id'])) {
-            $confirmation_gui->addHiddenItem('entry_id', $_REQUEST['entry_id']);
-        } else {
-            $confirmation_gui->addHiddenItem('protocol_id', strval($this->protocol_id));
-        }
-        $this->tpl->setContent($confirmation_gui->getHTML());
-        $this->tpl->printToStdout();
+        $entry['start_time'] = $this->formatDate($entry['start_time']);
+        $entry['end_time'] = $this->formatDate($entry['end_time']);
+        $entry['created_time'] = $this->formatDate($entry['created_time']);
+        $entry['modified_time'] = $this->formatDate($entry['modified_time']);
+
+        return $entry;
+    }
+
+    private function formatDate(string $dateTime): string
+    {
+        // TODO Deal with exception
+        return ilDatePresentation::formatDate(new ilDateTime($dateTime, IL_CAL_DATETIME, 'utc'));
     }
 
     /**
@@ -196,24 +278,39 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     protected function deleteContent(): void
     {
         if (!empty($_POST['entry_id'])) {
-            $this->db_connector->deleteProtocolEntry($_POST['entry_id']);
-            $this->db_connector->deleteAllProtocolParticipantByEntryId($_POST['entry_id']);
+            $this->deleteEntryById((int)$_POST['entry_id']);
         } elseif (!empty($_POST['protocol_id'])) {
-            $this->db_connector->deleteAllProtocolEntries($_POST['protocol_id']);
-            $this->db_connector->deleteAllProtocolParticipantByProtocolId($_POST['protocol_id']);
+            $this->deleteAllEntriesByProtocolId((int)$_POST['protocol_id']);
         }
+
         $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+    }
+
+    private function deleteEntryById(int $entryId): void
+    {
+        $this->dbConnector->deleteProtocolEntry($entryId);
+        $this->dbConnector->deleteAllProtocolParticipantByEntryId($entryId);
+    }
+
+    private function deleteAllEntriesByProtocolId(int $protocolId): void
+    {
+        $this->dbConnector->deleteAllProtocolEntries($protocolId);
+        $this->dbConnector->deleteAllProtocolParticipantByProtocolId($protocolId);
     }
 
     protected function saveContent()
     {
+
     }
 
     protected function applyFilter()
     {
+
     }
 
     protected function resetFilter()
     {
+
     }
+
 }

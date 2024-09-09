@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 /**
@@ -48,7 +47,7 @@ class ilExaminationProtocolExportTableGUI extends ilTable2GUI
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('version_number');
         $this->addMultiCommand('delete', $this->lng->txt('delete'));
-        $this->addColumn('', 'version_number', '1px',true);
+        $this->addColumn('', 'version_number', '1px', true);
         $this->addColumn($this->plugin->txt('file'), 'file');
         $this->addColumn($this->plugin->txt('size'), 'size');
         $this->addColumn($this->plugin->txt('date'), 'date');
@@ -63,8 +62,8 @@ class ilExaminationProtocolExportTableGUI extends ilTable2GUI
             'CHECKBOX' => $a_set['version_number'],
             'FILE' => $a_set['file'],
             'SIZE' => $a_set['size'],
-            'DATE' => $a_set['date'],
-            'ACTION' => $a_set['action']
+            'DATE' => ilDatePresentation::formatDate(new ilDateTime($a_set['date'], IL_CAL_UNIX)),
+            'ACTION' => $a_set['action'],
         ]);
     }
 }

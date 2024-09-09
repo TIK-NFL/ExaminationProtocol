@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\ExaminationProtocol\GUI;
 
-
+use Closure;
 use ilTable2GUI;
 
 /**
@@ -29,10 +29,16 @@ use ilTable2GUI;
  */
 abstract class ilExaminationProtocolTableBaseController extends ilExaminationProtocolBaseController
 {
-    /** @var string  */
     protected const CMD_APPLY_FILTER = 'apply_filter';
-    /** @var string  */
     protected const CMD_RESET_FILTER = 'reset_filter';
+    protected const CMD_DOWNLOAD_EXPORT = 'download_export';
+
+    protected const PROTOCOL_TAB_ID = 'examination_protocol_protocol';
+    protected const SUPERVISOR_TAB_ID = 'examination_protocol_supervisor';
+    protected const LOCATION_TAB_ID = 'examination_protocol_location';
+    protected const PARTICIPANT_TAB_ID = 'examination_protocol_participant';
+    protected const EXPORT_TAB_ID = 'examination_protocol_export';
+    protected const PROTOCOL_PARTICIPANT_TAB_ID = 'examination_protocol_participant';
 
     protected ilTable2GUI $table;
 
@@ -44,8 +50,7 @@ abstract class ilExaminationProtocolTableBaseController extends ilExaminationPro
     public function executeCommand(): void
     {
         parent::executeCommand();
-        switch ($this->ctrl->getCmd())
-        {
+        switch ($this->ctrl->getCmd()) {
             case self::CMD_APPLY_FILTER:
                 $this->applyFilter();
                 break;
@@ -53,6 +58,13 @@ abstract class ilExaminationProtocolTableBaseController extends ilExaminationPro
                 $this->resetFilter();
                 break;
         }
+    }
+
+    function textSorter($field): Closure
+    {
+        return function ($a, $b) use ($field) {
+            return strcmp($a[$field], $b[$field]);
+        };
     }
 
     abstract protected function applyFilter();

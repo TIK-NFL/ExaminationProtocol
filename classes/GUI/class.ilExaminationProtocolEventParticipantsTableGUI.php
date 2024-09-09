@@ -1,5 +1,5 @@
 <?php
-declare(strict_types = 1);
+declare(strict_types=1);
 
 /**
  * This file is part of ILIAS, a powerful learning management system
@@ -44,7 +44,7 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->setTitle($this->plugin->txt('participant_table_title'));
         $this->setFormName('form_texa_protocol_participant');
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->addHiddenInput('entry_id', $_SESSION['examination_protocol']['entry_id']);
+        $this->addHiddenInput('entry_id', (string)$_SESSION['examination_protocol']['entry_id']);
         $this->buildTable();
 
     }
@@ -58,7 +58,8 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->setSelectAllCheckbox('participant');
         $this->addMultiCommand('assign', $this->plugin->txt('participant_assign'));
         $this->addMultiCommand('unassign', $this->plugin->txt('participant_unassign'));
-        $this->setRowTemplate('tpl.protocol_participant_table_row.html', ilExaminationProtocolPlugin::getInstance()->getDirectory());
+        $this->setRowTemplate('tpl.protocol_participant_table_row.html',
+            ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();
         $this->addColumn('', 'participant', '1px', true);
         $this->addColumn($this->plugin->txt('participant_table_column_name'), 'name');
@@ -70,9 +71,6 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->setDefaultOrderDirection('asc');
     }
 
-    /**
-     * @throws Exception
-     */
     public function initFilter(): void
     {
         $this->setDefaultFilterVisiblity(true);
