@@ -172,7 +172,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
 
         if (empty($data[0][0])) {
             $this->ctrl->setParameterByClass(self::class, 'texa_incomplete', 'texa_incomplete');
-            $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+            $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
         }
 
         $values = [
@@ -197,7 +197,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         }
 
         $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'success');
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     protected function deleteContent()

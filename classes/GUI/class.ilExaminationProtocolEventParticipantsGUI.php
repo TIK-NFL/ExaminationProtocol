@@ -94,7 +94,6 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
     protected function buildNotification(): void
     {
-
         $queryParams = $this->request->getQueryParams();
         if (isset($queryParams['texa_notification'])){
             switch ($queryParams['texa_notification']) {
@@ -279,6 +278,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
         $_SESSION['form_texa_protocol_participant_login'] = '';
         $_SESSION['form_texa_protocol_participant_name'] = '';
         $_SESSION['form_texa_protocol_participant_matriculation'] = '';
+        $_SESSION['form_texa_protocol_participant_location'] = '';
 
         $this->loadDataIntoTable();
 
@@ -292,21 +292,6 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
 
     private function loadDataIntoTable(): void
     {
-        $participantMapping = array_reduce(
-            $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID),
-            function ($result, $item) {
-                $result[$item['usr_id']] = $item['participant_id'];
-                return $result;
-            },
-            []
-        );
-
-        $participantIds = implode(', ', array_keys($participantMapping));
-
-        if ($participantIds === '') {
-            return;
-        }
-
         $testId = $this->testObject->test_id;
 
         if (
@@ -319,25 +304,30 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             );
         }
 
-        [$participantLogin, $participantName, $participantMatriculation] = $this->loadParticipantFilters();
+        [$participantLogin, $participantName, $participantMatriculation, $participant_location] = $this->loadParticipantFilters();
 
         $data = $this->dbConnector->getAllParticipantsByUserIDandFilter(
-            $participantIds,
             $this->protocolID,
             $participantLogin,
             $participantName,
             $participantMatriculation,
-            null
+            null,
+            $participant_location
         );
 
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_id'] = $participantMapping[$entry['usr_id']];
             $glyph = $this->uiFactory->symbol()->glyph();
 
             if (in_array($data[$index]['participant_id'], $_SESSION['examination_protocol'][$testId]['assigned'], true)) {
                 $data[$index]['glyph'] = $this->renderer->render($glyph->apply());
             } else {
                 $data[$index]['glyph'] = $this->renderer->render($glyph->close());
+            }
+
+            if (is_null($entry['designation'])){
+                $data[$index]['location_designation'] = $this->plugin->txt('participant_no_location');
+            } else {
+                $data[$index]['location_designation'] = $entry['designation'];
             }
         }
 
@@ -373,7 +363,16 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             $participantMatriculation = '';
         }
 
-        return [$participantLogin, $participantName, $participantMatriculation];
+
+        if (isset($_SESSION['form_texa_protocol_participant_location'])) {
+            $participantLocation = unserialize($_SESSION['form_texa_protocol_participant_location']);
+            if (!$participantLocation){
+                $participantLocation = '';
+            }
+        } else {
+            $participantLocation = '';
+        }
+        return [$participantLogin, $participantName, $participantMatriculation, $participantLocation];
     }
 
     protected function deleteContent(): void

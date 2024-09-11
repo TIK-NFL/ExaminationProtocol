@@ -76,7 +76,7 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Benutzername
 participant_table_column_mrt#:#Matrikelnummer
 participant_table_column_email#:#E-Mail
-participant_tabel_column_status#:#Status
+participant_table_column_status#:#Status
 participant_table_column_assigned#:#Ist zugewiesen
 participant_back#:#Zurück zum Protokoll
 participant_assign#:#Zuweisen
@@ -87,6 +87,9 @@ participant_dropdown_status_attending#:#Anwesend
 participant_dropdown_status_absent#:#Abwesend
 participant_dropdown_status_sick#:#Krank
 participant_dropdown_status_disqualified#:#Disqualifiziert
+participant_no_location#:#Kein Raum ausgewählt
+participant_execute_status#:#Status auf alle ausgewählten Teilnehmer anwenden
+participant_execute_location#:#Wechsel des Prüfungsraums für alle ausgewählten Teilnehmer
 
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen
@@ -175,3 +178,4 @@ size#:#Größe
 file#:#Datei
 no_entry#:#keinen Eintrag
 status#:#Prüfungsteilnehmer Status
+saved#:#Alles wurde gespeichert, denken Sie daran, dass weitere Änderungen ebenfalls gespeichert werden müssen.

@@ -32,10 +32,10 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         ?object $a_parent_obj,
         string $a_parent_cmd = '',
         string $a_template_context = '',
-        bool $disabled = false
+        bool $disabled = false,
+        array $locations = []
     ) {
         parent::__construct($a_parent_obj, $a_parent_cmd, $a_template_context);
-
         global $DIC;
         $ilCtrl = $DIC['ilCtrl'];
         $this->plugin = ilExaminationProtocolPlugin::getInstance();
@@ -43,46 +43,59 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->setFormName('form_texa_participant');
         $this->setEnableHeader(true);
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->buildTable($disabled);
+        $this->buildTable($disabled, $locations);
     }
 
-    private function buildTable(bool $disabled): void
+    private function buildTable(bool $disabled, array $locations) : void
     {
         $this->setTitle($this->plugin->txt('participant_table_title'));
         $this->setLimit(5000);
         $this->setNoEntriesText($this->plugin->txt('table_empty'));
-        $this->setShowRowsSelector(true);
-        $this->setSelectAllCheckbox('participant');
+        $this->setRowTemplate('tpl.participant_table_row.html',
+            ilExaminationProtocolPlugin::getInstance()->getDirectory());
+
         if (!$disabled) {
             $this->addMultiCommand('delete', $this->lng->txt('delete'));
         }
+        $this->addCommandButton('edit', $this->lng->txt('edit'));
 
-        $this->addMultiCommand('0', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(0));
-        $this->addMultiCommand('1', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(1));
-        $this->addMultiCommand('2', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(2));
-        $this->addMultiCommand('3', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(3));
-        $this->addMultiCommand('4', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(4));
-        $this->addMultiCommand('5', ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(5));
+        $status_options = ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage();
+        $location_options = $this->buildLocationMapping($locations);
+        $this->addMultiItemSelectionButton('participant_status', $status_options,'save_status', $this->plugin->txt('participant_execute_status'));
+        $this->addMultiItemSelectionButton('participant_location', $location_options,'save_location', $this->plugin->txt('participant_execute_location'));
+        $this->setShowRowsSelector(true);
+        $this->setSelectAllCheckbox('participant');
 
-        $this->setRowTemplate('tpl.participant_table_row.html',
-            ilExaminationProtocolPlugin::getInstance()->getDirectory());
         $this->initFilter();
+
         $this->addColumn('', 'participant', '1px', true);
         $this->addColumn($this->plugin->txt('participant_table_column_name'), 'name');
         $this->addColumn($this->plugin->txt('participant_table_column_login'), 'login');
         $this->addColumn($this->plugin->txt('participant_table_column_mrt'), 'matriculation');
         $this->addColumn($this->plugin->txt('participant_table_column_email'), 'email');
-        $this->addColumn($this->plugin->txt('participant_tabel_column_status'), 'participant_status');
+        $this->addColumn($this->plugin->txt('location_table_column_location'), 'participant_location');
+        $this->addColumn($this->plugin->txt('participant_table_column_status'), 'participant_status');
+
         $this->setDefaultOrderField('matriculation');
         $this->setDefaultOrderDirection('asc');
+    }
+
+    private function buildLocationMapping(array $locations): array
+    {
+        $locationMap = [];
+        foreach ($locations as $location) {
+            $locationMap[$location['location_id']] = $location['designation'];
+        }
+        return $locationMap;
     }
 
     /**
      * @throws Exception
      */
-    public function initFilter(): void
+    public function initFilter() : void
     {
         $this->setDefaultFilterVisiblity(true);
+
         $name = $this->addFilterItemByMetaType(
             'name',
             ilTable2GUI::FILTER_TEXT,
@@ -90,6 +103,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('name')
         );
         $this->current_filter['name'] = $name->getValue();
+
         $login = $this->addFilterItemByMetaType(
             'login',
             ilTable2GUI::FILTER_TEXT,
@@ -97,6 +111,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('login')
         );
         $this->current_filter['login'] = $login->getValue();
+
         $mrt = $this->addFilterItemByMetaType(
             'matriculation',
             ilTable2GUI::FILTER_TEXT,
@@ -104,6 +119,15 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('matriculation')
         );
         $this->current_filter['matriculation'] = $mrt->getValue();
+
+        $location = $this->addFilterItemByMetaType(
+            'participant_location',
+            ilTable2GUI::FILTER_TEXT,
+            false,
+            $this->plugin->txt('location_table_column_location')
+        );
+        $this->current_filter['participant_location'] = $location->getValue();
+
         $status = $this->addFilterItemByMetaType(
             'participant_status',
             ilTable2GUI::FILTER_TEXT,
@@ -113,15 +137,16 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->current_filter['participant_status'] = $status->getValue();
     }
 
-    protected function fillRow(array $a_set): void
+    protected function fillRow(array $a_set) : void
     {
-        parent::fillRow([
-            'CHECKBOX' => $a_set['participant_id'],
-            'NAME' => $a_set['name'],
-            'LOGIN' => $a_set['login'],
-            'MATRICULATION' => $a_set['matriculation'],
-            'EMAIL' => $a_set['email'],
-            'STATUS' => $a_set['participant_status'],
-        ]);
+        $this->tpl->setCurrentBlock('REGULARS');
+        $this->tpl->setVariable('CHECKBOX', $a_set['participant_id']);
+        $this->tpl->setVariable('NAME', $a_set['name']);
+        $this->tpl->setVariable('LOGIN', $a_set['login']);
+        $this->tpl->setVariable('MATRICULATION', $a_set['matriculation']);
+        $this->tpl->setVariable('EMAIL', $a_set['email']);
+        $this->tpl->setVariable('LOCATION_NAME', $a_set['location_designation']);
+        $this->tpl->setVariable('STATUS_NAME', $a_set['participant_status']);
+        $this->tpl->parseCurrentBlock();
     }
 }

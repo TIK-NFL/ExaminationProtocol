@@ -66,6 +66,7 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
         $this->addColumn($this->plugin->txt('participant_table_column_login'), 'login');
         $this->addColumn($this->plugin->txt('participant_table_column_mrt'), 'matriculation');
         $this->addColumn($this->plugin->txt('participant_table_column_email'), 'email');
+        $this->addColumn($this->plugin->txt('location_table_column_location'), 'participant_location');
         $this->addColumn($this->plugin->txt('participant_table_column_assigned'), 'assigned', '100');
         $this->setDefaultOrderField('matriculation');
         $this->setDefaultOrderDirection('asc');
@@ -74,6 +75,7 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
     public function initFilter(): void
     {
         $this->setDefaultFilterVisiblity(true);
+
         $name = $this->addFilterItemByMetaType(
             'name',
             ilTable2GUI::FILTER_TEXT,
@@ -81,6 +83,7 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('name')
         );
         $this->current_filter['name'] = $name->getValue();
+
         $login = $this->addFilterItemByMetaType(
             'login',
             ilTable2GUI::FILTER_TEXT,
@@ -88,6 +91,7 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('login')
         );
         $this->current_filter['login'] = $login->getValue();
+
         $mrt = $this->addFilterItemByMetaType(
             'matriculation',
             ilTable2GUI::FILTER_TEXT,
@@ -95,17 +99,25 @@ class ilExaminationProtocolEventParticipantsTableGUI extends ilTable2GUI
             $this->lng->txt('matriculation')
         );
         $this->current_filter['matriculation'] = $mrt->getValue();
+
+        $location = $this->addFilterItemByMetaType(
+            'participant_location',
+            ilTable2GUI::FILTER_TEXT,
+            false,
+            $this->plugin->txt('location_table_column_location')
+        );
+        $this->current_filter['participant_location'] = $location->getValue();
     }
 
     protected function fillRow(array $a_set): void
     {
-        parent::fillRow([
-            'CHECKBOX' => $a_set['participant_id'],
-            'NAME' => $a_set['name'],
-            'LOGIN' => $a_set['login'],
-            'MATRICULATION' => $a_set['matriculation'],
-            'EMAIL' => $a_set['email'],
-            'CHECKED' => $a_set['glyph'],
-        ]);
+        $this->tpl->setVariable('CHECKBOX', $a_set['participant_id']);
+        $this->tpl->setVariable('NAME', $a_set['name']);
+        $this->tpl->setVariable('LOGIN', $a_set['login']);
+        $this->tpl->setVariable('MATRICULATION', $a_set['matriculation']);
+        $this->tpl->setVariable('EMAIL', $a_set['email']);
+        $this->tpl->setVariable('LOCATION_NAME', $a_set['location_designation']);
+        $this->tpl->setVariable('CHECKED', $a_set['glyph']);
+
     }
 }

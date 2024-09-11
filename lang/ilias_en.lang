@@ -76,7 +76,7 @@ participant_table_column_name#:#Name
 participant_table_column_login#:#Login
 participant_table_column_mrt#:#Matriculation number
 participant_table_column_email#:#E-Mail
-participant_tabel_column_status#:#Status
+participant_table_column_status#:#Status
 participant_table_column_assigned#:#Is assigned
 participant_back#:#Back to protocol
 participant_assign#:#assign
@@ -87,6 +87,9 @@ participant_dropdown_status_attending#:#Attending
 participant_dropdown_status_absent#:#Absent
 participant_dropdown_status_sick#:#Sick
 participant_dropdown_status_disqualified#:#Disqualified
+participant_no_location#:#No room selected
+participant_execute_status#:#Change status to all selected participants
+participant_execute_location#:#Change exam room to all selected participants
 
 // event table tab
 event_table_btn_add_event#:#Add new entry
@@ -175,3 +178,4 @@ size#:#Size
 file#:#File
 no_entry#:#no entry
 status#:#Participant status
+saved#:#Everything has been saved, remember that further changes must also be saved.

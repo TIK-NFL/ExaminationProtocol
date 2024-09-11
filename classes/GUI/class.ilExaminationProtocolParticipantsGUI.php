@@ -28,10 +28,12 @@ use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnume
  */
 class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBaseController
 {
+
     public function __construct()
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::PARTICIPANT_TAB_ID);
+
     }
 
     public function executeCommand(): void
@@ -54,13 +56,14 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'showSearchSelected':
                 $this->addUser();
                 break;
-            case '0':
-            case '1':
-            case '2':
-            case '3':
-            case '4':
-            case '5':
+            case 'save_status':
                 $this->saveContent();
+                break;
+            case 'save_location':
+                $this->saveLocation();
+                break;
+            case self::CMD_EDIT:
+                $this->redirectEdit();
                 break;
         }
     }
@@ -103,39 +106,36 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
 
     protected function buildTable(): void
     {
-        $disablesdsdgjhnasi = $this->protocolHasEntries;
-        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disablesdsdgjhnasi );
+        $disabled = $this->protocolHasEntries;
+
+        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disabled, $this->locations);
         $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
         $this->table->setResetCommand(self::CMD_RESET_FILTER);
     }
 
     protected function loadData(): void
     {
-        $participants = $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID);
-        $participant_mapping = array_column($participants, 'participant_id', 'usr_id');
-        $participant_status_mapping = array_column($participants, 'participant_status', 'usr_id');
-        $participant_ids = implode(",", array_keys($participant_mapping));
-
-        if (empty($participant_ids)) {
-            return;
-        }
-
-        [$participantLogin, $participantName, $participantMatriculation, $participantStatus] = $this->loadParticipantFilters();
+        [$participantLogin, $participantName, $participantMatriculation, $participantStatus, $participantLocation]
+            = $this->loadParticipantFilters();
 
         $data = $this->dbConnector->getAllParticipantsByUserIDandFilter(
-            $participant_ids,
             $this->protocolID,
             $participantLogin,
             $participantName,
             $participantMatriculation,
-            $participantStatus
+            $participantStatus,
+            $participantLocation
         );
 
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_id'] = $participant_mapping[$entry['usr_id']];
             $data[$index]['participant_status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
-                intval($participant_status_mapping[$entry['usr_id']])
+                intval($entry['participant_status'])
             );
+            if (is_null($entry['designation'])){
+                $data[$index]['location_designation'] = $this->plugin->txt('participant_no_location');
+            } else {
+                $data[$index]['location_designation'] = $entry['designation'];
+            }
         }
 
         $this->table->setData($data);
@@ -170,6 +170,15 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $participantMatriculation = '';
         }
 
+        if (isset($_SESSION['form_texa_participant_participant_location'])) {
+            $participantLocation = unserialize($_SESSION['form_texa_participant_participant_location']);
+            if (!$participantLocation){
+                $participantLocation = '';
+            }
+        } else {
+            $participantLocation = '';
+        }
+
         if (isset($_SESSION['form_texa_participant_participant_status'])) {
             $participantStatus = unserialize($_SESSION['form_texa_participant_participant_status']);
             if (!is_bool($participantStatus)){
@@ -181,9 +190,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $participantStatus = null;
         }
 
-
-
-        return [$participantLogin, $participantName, $participantMatriculation, $participantStatus];
+        return [$participantLogin, $participantName, $participantMatriculation, $participantStatus, $participantLocation];
     }
 
     /**
@@ -219,19 +226,27 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 $this->dbConnector->deleteParticipant($participant_id);
             }
         }
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+    }
+
+    protected function redirectEdit()
+    {
+        if (isset($this->request->getParsedBody()['participants'])){
+            $_SESSION['examination_protocol']['edit_participant_ids'] = json_encode($this->request->getParsedBody()['participants']);
+            $this->ctrl->redirectByClass(ilExaminationProtocolParticipantsEditGUI::class, self::CMD_SHOW);
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     protected function saveUser($user_id): void
     {
-        $values = [
-            ['integer', $this->protocolID],
-            ['integer', $user_id],
-            ['integer', 0],
-        ];
-
-        $user_exists = $this->dbConnector->getAllParticipantsByProtocolID($this->protocolID);
-        if (!in_array($user_id, array_column($user_exists, 'usr_id'))) {
+        if (!$this->dbConnector->isUserInProtocol($this->protocolID, $user_id)) {
+            $values = [
+                ['integer', $this->protocolID],
+                ['integer', $user_id],
+                ['integer', 0],
+                ['integer', 0],
+            ];
             $this->dbConnector->insertParticipant($values);
         }
     }
@@ -242,9 +257,18 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     protected function saveContent(): void
     {
         if (!is_null($_POST['participants'])) {
-            $participant_state = $this->ctrl->getCmd();
             foreach ($_POST['participants'] as $participant_id) {
-                $this->dbConnector->updateParticipantStatus($participant_state, $participant_id);
+                $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status_2']), intval($participant_id));
+            }
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+    }
+
+    protected function saveLocation(): void
+    {
+        if (!is_null($_POST['participants'])) {
+            foreach ($_POST['participants'] as $participant_id) {
+                $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location_2']), intval($participant_id));
             }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
@@ -256,7 +280,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
      */
     public function addUser(array $user_ids = []): void
     {
-        //TODO Fix
+        //TODO Fix this "if" mess
         if (empty($user_ids)) {
             $query_Params = $this->request->getQueryParams();
 
@@ -281,7 +305,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $this->saveUser($user_id);
         }
 
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     /**
@@ -314,6 +338,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $_SESSION['form_texa_participant_name'] = '';
         $_SESSION['form_texa_participant_matriculation'] = '';
         $_SESSION['form_texa_participant_status'] = '';
+        $_SESSION['form_texa_participant_participant_location'] = '';
 
         $this->loadData();
         $this->tpl->setContent($this->table->getHTML());

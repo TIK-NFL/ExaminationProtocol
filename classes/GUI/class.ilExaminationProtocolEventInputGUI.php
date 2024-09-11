@@ -277,7 +277,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
      * @return string
      * @throws Exception
      */
-    function convertToUserTimezone(string $time): string {
+    public function convertToUserTimezone(string $time): string {
         // TODO handle exception
         $utcDateTime = new DateTime($time, new DateTimeZone('utc'));
         $userDateTime = $utcDateTime->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));

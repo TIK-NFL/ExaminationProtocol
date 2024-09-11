@@ -210,6 +210,20 @@ class ilExaminationProtocolDBConnector
         return null;
     }
 
+    public function getLocationID(string $location_designation, int $protocol_id): ?int
+    {
+        $query = $this->ilDB->queryF(
+            "SELECT location_id FROM tst_uihk_texa_location WHERE protocol_id = %s AND designation = %s" ,
+            ['integer', 'string'],
+            [$protocol_id, $location_designation]
+        );
+        $result = $this->ilDB->fetchAll($query);
+        if (isset($result[0]['location_id'])) {
+            return $result[0]['location_id'];
+        }
+        return null;
+    }
+
     public function insertLocation(array $values): void
     {
         $primary_key = ['location_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_location')]];
@@ -237,10 +251,24 @@ class ilExaminationProtocolDBConnector
         return $this->ilDB->fetchAll($query);
     }
 
+    public function isUserInProtocol(int $protocol_id, int $user_id): bool
+    {
+        $query = $this->ilDB->queryF(
+            "SELECT * FROM tst_uihk_texa_partic WHERE protocol_id = %s and usr_id = %s",
+            ['integer', 'integer'],
+            [$protocol_id, $user_id]
+        );
+        $result = $this->ilDB->fetchAll($query);
+        if (!empty($result)){
+            return true;
+        }
+        return false;
+    }
+
     public function insertParticipant(array $values): void
     {
         $primary_key = ['participant_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_partic')]];
-        $key_value = array_combine(['protocol_id', 'usr_id', 'participant_status'], $values);
+        $key_value = array_combine(['protocol_id', 'usr_id', 'participant_status', 'location_id'], $values);
         $this->ilDB->insert('tst_uihk_texa_partic', $primary_key + $key_value);
     }
 
@@ -255,29 +283,46 @@ class ilExaminationProtocolDBConnector
     }
 
     public function getAllParticipantsByUserIDandFilter(
-        ?string $participant_ids,
         int $protocol_id,
         string $login,
         string $name,
         string $mrt,
-        ?int $participant_status
+        ?int $participant_status,
+        string $location_designation
     ) : array {
         $query = $this->ilDB->queryF(
             "
-            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id
+            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id, l.designation, t.participant_id, t.participant_status
             FROM tst_uihk_texa_partic AS t
             LEFT JOIN usr_data AS u ON t.usr_id = u.usr_id
-            WHERE t.usr_id IN ( " . $participant_ids . " )
-              AND  protocol_id = %s
+            LEFT JOIN tst_uihk_texa_location AS  l ON t.location_id = l.location_id AND l.protocol_id = %s
+            WHERE t.protocol_id = %s
               AND (COALESCE(%s, '') = '' OR u.login LIKE CONCAT('%%', %s, '%%'))
               AND (COALESCE(%s, '') = '' OR u.matriculation LIKE CONCAT('%%', %s, '%%'))
               AND (COALESCE(%s, '') = '' OR CONCAT(u.lastname, ', ', u.firstname) LIKE CONCAT('%%', %s, '%%'))
               AND (%s IS NULL OR t.participant_status = %s)
+              AND (COALESCE(%s, '') = '' OR l.designation LIKE CONCAT('%%', %s, '%%'))
             ",
-            ['string', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int'],
-            [$protocol_id, $login, $login, $mrt, $mrt, $name, $name, $participant_status, $participant_status]
+            ['int', 'int', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int', 'string', 'string'],
+            [$protocol_id, $protocol_id, $login, $login, $mrt, $mrt, $name, $name, $participant_status, $participant_status, $location_designation, $location_designation]
         );
 
+        return $this->ilDB->fetchAll($query);
+    }
+
+    public function getParticipantDataByParticipantIds(int $protocol_id, string $participant_ids) : array
+    {
+        $query = $this->ilDB->queryF(
+            "
+            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id, l.designation, t.participant_id, t.participant_status
+            FROM tst_uihk_texa_partic AS t
+            LEFT JOIN usr_data AS u ON t.usr_id = u.usr_id
+            LEFT JOIN tst_uihk_texa_location AS  l ON t.location_id = l.location_id AND l.protocol_id = %s
+            WHERE t.participant_id IN ( " . $participant_ids . " )
+            ",
+            ['int'],
+            [$protocol_id]
+        );
         return $this->ilDB->fetchAll($query);
     }
 
@@ -309,12 +354,30 @@ class ilExaminationProtocolDBConnector
         return '---';
     }
 
-    public function updateParticipantStatus($participant_status, $participant_id): void
+    public function updateParticipantStatusLocation(int $participant_status, int $location_id, int $participant_id): void
+    {
+        $query = $this->ilDB->queryF(
+            "UPDATE tst_uihk_texa_partic SET participant_status = %s,  location_id = %s WHERE participant_id = %s",
+            ['integer', 'integer', 'integer'],
+            [$participant_status, $location_id, $participant_id]
+        );
+        $query->execute();
+    }
+    public function updateParticipantStatus(int $participant_status, int $participant_id): void
     {
         $query = $this->ilDB->queryF(
             "UPDATE tst_uihk_texa_partic SET participant_status = %s WHERE participant_id = %s",
-            ['integer', 'integer'],
+            ['integer',  'integer'],
             [$participant_status, $participant_id]
+        );
+        $query->execute();
+    }
+    public function updateParticipantLocation(int $location_id, int $participant_id): void
+    {
+        $query = $this->ilDB->queryF(
+            "UPDATE tst_uihk_texa_partic SET location_id = %s WHERE participant_id = %s",
+            ['integer', 'integer'],
+            [$location_id, $participant_id]
         );
         $query->execute();
     }

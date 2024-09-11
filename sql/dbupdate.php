@@ -1,12 +1,12 @@
 <#1>
 <?php
 // Table names
-$protocol_table_name = "tst_uihk_texa_protocol";
-$supervisor_table_name = "tst_uihk_texa_supvis";
-$location_table_name = "tst_uihk_texa_location";
-$participants_table_name = "tst_uihk_texa_partic";
-$settings_table_name = "tst_uihk_texa_general";
-$protocol_participant_table_name = "tst_uihk_texa_propar";
+$protocol_table_name = 'tst_uihk_texa_protocol';
+$supervisor_table_name = 'tst_uihk_texa_supvis';
+$location_table_name = 'tst_uihk_texa_location';
+$participants_table_name = 'tst_uihk_texa_partic';
+$settings_table_name = 'tst_uihk_texa_general';
+$protocol_participant_table_name = 'tst_uihk_texa_propar';
 
 // settings table
 $settings = [
@@ -74,7 +74,7 @@ $settings = [
 
 if(!$ilDB->tableExists($settings_table_name)) {
     $ilDB->createTable($settings_table_name, $settings);
-    $ilDB->addPrimaryKey($settings_table_name, ["protocol_id"]);
+    $ilDB->addPrimaryKey($settings_table_name, ['protocol_id']);
     $ilDB->createSequence($settings_table_name);
 }
 
@@ -99,7 +99,7 @@ $location = [
 
 if(!$ilDB->tableExists($location_table_name)) {
     $ilDB->createTable($location_table_name, $location);
-    $ilDB->addPrimaryKey($location_table_name, ["location_id"]);
+    $ilDB->addPrimaryKey($location_table_name, ['location_id']);
     $ilDB->createSequence($location_table_name);
 }
 
@@ -124,7 +124,7 @@ $supervisors = [
 
 if(!$ilDB->tableExists($supervisor_table_name)) {
     $ilDB->createTable($supervisor_table_name, $supervisors);
-    $ilDB->addPrimaryKey($supervisor_table_name, ["supervisor_id"]);
+    $ilDB->addPrimaryKey($supervisor_table_name, ['supervisor_id']);
     $ilDB->createSequence($supervisor_table_name);
 }
 
@@ -190,7 +190,7 @@ $protocol = [
 
 if(!$ilDB->tableExists($protocol_table_name)) {
     $ilDB->createTable($protocol_table_name, $protocol);
-    $ilDB->addPrimaryKey($protocol_table_name, ["entry_id"]);
+    $ilDB->addPrimaryKey($protocol_table_name, ['entry_id']);
     $ilDB->createSequence($protocol_table_name);
 }
 
@@ -215,7 +215,7 @@ $participants = [
 
 if(!$ilDB->tableExists($participants_table_name)) {
     $ilDB->createTable($participants_table_name, $participants);
-    $ilDB->addPrimaryKey($participants_table_name, ["participant_id"]);
+    $ilDB->addPrimaryKey($participants_table_name, ['participant_id']);
     $ilDB->createSequence($participants_table_name);
 }
 
@@ -245,14 +245,14 @@ $protocol_participant = [
 
 if(!$ilDB->tableExists($protocol_participant_table_name)) {
     $ilDB->createTable($protocol_participant_table_name, $protocol_participant);
-    $ilDB->addPrimaryKey($protocol_participant_table_name, ["propar_id"]);
+    $ilDB->addPrimaryKey($protocol_participant_table_name, ['propar_id']);
     $ilDB->createSequence($protocol_participant_table_name);
 }
 ?>
 
 <#2>
 <?php
-$settings_table_name = "tst_uihk_texa_general";
+$settings_table_name = 'tst_uihk_texa_general';
 
 $new_column = [
     'type' => 'text',
@@ -269,13 +269,13 @@ if (!$ilDB->tableColumnExists($settings_table_name, 'resource_storage_id')) {
 
 <#3>
 <?php
-$settings_table_name = "tst_uihk_texa_general";
-$location_table_name = "tst_uihk_texa_location";
-$protocol_table_name = "tst_uihk_texa_protocol";
-$participants_table_name = "tst_uihk_texa_partic";
-$supervisor_table_name = "tst_uihk_texa_supvis";
+$settings_table_name = 'tst_uihk_texa_general';
+$location_table_name = 'tst_uihk_texa_location';
+$protocol_table_name = 'tst_uihk_texa_protocol';
+$participants_table_name = 'tst_uihk_texa_partic';
+$supervisor_table_name = 'tst_uihk_texa_supvis';
 
-if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($settings_table_name, "protocol_title")) {
+if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($settings_table_name, 'protocol_title')) {
         $ilDB->renameTableColumn($settings_table_name, 'protocol_title', 'exam_responsible_persons');
         $ilDB->renameTableColumn($settings_table_name, 'protocol_desc', 'exam_description');
         $ilDB->renameTableColumn($settings_table_name, 'type_exam', 'examination_mode');
@@ -287,14 +287,15 @@ if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($setting
         $ilDB->renameTableColumn($settings_table_name, 'supervision', 'supervision_mode');
 }
 
-if($ilDB->tableExists($location_table_name) && $ilDB->tableColumnExists($location_table_name, "location")) {
+if($ilDB->tableExists($location_table_name) && $ilDB->tableColumnExists($location_table_name, 'location')) {
     $ilDB->renameTableColumn($location_table_name, 'location', 'designation');
 }
-if($ilDB->tableExists($supervisor_table_name) && $ilDB->tableColumnExists($supervisor_table_name, "name")) {
+if($ilDB->tableExists($supervisor_table_name) && $ilDB->tableColumnExists($supervisor_table_name, 'name')) {
     $ilDB->renameTableColumn($supervisor_table_name, 'name', 'designation');
 }
 
-if($ilDB->tableExists($protocol_table_name) && $ilDB->tableColumnExists($protocol_table_name, "start")) {
+if($ilDB->tableExists($protocol_table_name) && $ilDB->tableColumnExists($protocol_table_name, 'start')) {
+
     $ilDB->renameTableColumn($protocol_table_name, 'start', 'start_time');
     $ilDB->renameTableColumn($protocol_table_name, 'end', 'end_time');
     $ilDB->renameTableColumn($protocol_table_name, 'event', 'event_category');
@@ -311,7 +312,9 @@ $new_column = [
     'default' => 0
 ];
 
-if($ilDB->tableExists($participants_table_name) && !$ilDB->tableColumnExists($participants_table_name, "examinee_status")) {
+if($ilDB->tableExists($participants_table_name)
+    && !$ilDB->tableColumnExists($participants_table_name, 'examinee_status')
+    && !$ilDB->tableColumnExists($participants_table_name, 'participant_status')) {
     $ilDB->addTableColumn($participants_table_name, 'examinee_status', $new_column);
 }
 
@@ -319,13 +322,31 @@ if($ilDB->tableExists($participants_table_name) && !$ilDB->tableColumnExists($pa
 
 <#4>
 <?php
-$participants_table_name = "tst_uihk_texa_partic";
-if($ilDB->tableExists($participants_table_name) && $ilDB->tableColumnExists($participants_table_name, "examinee_status")) {
+$participants_table_name = 'tst_uihk_texa_partic';
+if($ilDB->tableExists($participants_table_name)
+    && $ilDB->tableColumnExists($participants_table_name, 'examinee_status')
+    && !$ilDB->tableColumnExists($participants_table_name, 'participant_status')) {
     $ilDB->renameTableColumn($participants_table_name, 'examinee_status', 'participant_status');
 }
 
-$settings_table_name = "tst_uihk_texa_general";
-if($ilDB->tableExists($settings_table_name) && $ilDB->tableColumnExists($settings_table_name, "exam_responsable_persons")) {
+$settings_table_name = 'tst_uihk_texa_general';
+if($ilDB->tableExists($settings_table_name)
+    && $ilDB->tableColumnExists($settings_table_name, 'exam_responsable_persons')
+    && !$ilDB->tableColumnExists($participants_table_name, 'exam_responsible_persons')) {
     $ilDB->renameTableColumn($settings_table_name, 'exam_responsable_persons', 'exam_responsible_persons');
+}
+?>
+
+<#5>
+<?php
+$participants_table_name = 'tst_uihk_texa_partic';
+$new_column = [
+    'type' => 'integer',
+    'notnull' => true,
+    'length' => 4,
+    'default' => 0
+];
+if($ilDB->tableExists($participants_table_name) && !$ilDB->tableColumnExists($participants_table_name, 'location_id')) {
+    $ilDB->addTableColumn($participants_table_name, 'location_id', $new_column);
 }
 ?>
