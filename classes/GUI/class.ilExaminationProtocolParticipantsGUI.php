@@ -238,7 +238,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    protected function saveUser($user_id): void
+    protected function saveUser(int $user_id): void
     {
         if (!$this->dbConnector->isUserInProtocol($this->protocolID, $user_id)) {
             $values = [
@@ -302,7 +302,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         }
 
         foreach ($user_ids as $user_id) {
-            $this->saveUser($user_id);
+            $this->saveUser(intval($user_id));
         }
 
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
