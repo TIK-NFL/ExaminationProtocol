@@ -84,7 +84,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
     protected bool $protocolHasEntries;
     protected array $protocolSettings;
     protected array $locations;
-
+    protected array $location_mapping;
 
     public function __construct()
     {
@@ -134,6 +134,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
         $locations = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
         $this->locations[0] = ['location_id' => 0, 'designation' => $this->plugin->txt('participant_no_location')];
         $this->locations = array_merge($this->locations, $locations);
+        $this->location_mapping = $this->buildLocationMapping($this->locations);
     }
 
 
@@ -201,6 +202,15 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
             return (int)$this->request->getQueryParams()['entry_id'];
         }
         return null;
+    }
+
+    private function buildLocationMapping(array $locations): array
+    {
+        $locationMap = [];
+        foreach ($locations as $location) {
+            $locationMap[$location['location_id']] = $location['designation'];
+        }
+        return $locationMap;
     }
 
 }

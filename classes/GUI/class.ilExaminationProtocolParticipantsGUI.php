@@ -48,6 +48,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'listUsers':
             case 'showSearch':
             case 'showSearchResults':
+            case 'storedUserList':
             case self::CMD_ADD_PARTICIPANTS:
                 $this->handleUserSearchCommands();
                 break;
@@ -55,6 +56,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 break;
             case 'addUser':
             case 'showSearchSelected':
+            case 'handleMultiCommand':
                 $this->addUser();
                 break;
             case 'save_status':
@@ -109,7 +111,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         $disabled = $this->protocolHasEntries;
 
-        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disabled, $this->locations);
+        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disabled, $this->location_mapping);
         $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
         $this->table->setResetCommand(self::CMD_RESET_FILTER);
     }
@@ -200,6 +202,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     protected function handleUserSearchCommands(): void
     {
         $rep_search = new ilRepositorySearchGUI();
+
         $ref_id = intval($this->request->getQueryParams()['ref_id']);
         $rep_search->addUserAccessFilterCallable(function ($user_id) use ($ref_id) {
             return $GLOBALS['DIC']->access()->filterUserIdsByRbacOrPositionOfCurrentUser(
@@ -209,7 +212,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 $user_id
             );
         });
-        $rep_search->setCallback($this, 'addUser');
+        $rep_search->setCallback($this, 'addUser', $this->location_mapping);
         $rep_search->setTitle($this->plugin->txt('participant_selector_title'));
         $this->ctrl->setReturn($this, 'addUser');
         $this->ctrl->forwardCommand($rep_search);
@@ -239,14 +242,15 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    protected function saveUser(int $user_id): void
+    protected function saveUser(int $user_id, int $location_id): void
     {
+
         if (!$this->dbConnector->isUserInProtocol($this->protocolID, $user_id)) {
             $values = [
                 ['integer', $this->protocolID],
                 ['integer', $user_id],
                 ['integer', 0],
-                ['integer', 0],
+                ['integer', $location_id],
             ];
             $this->dbConnector->insertParticipant($values);
         }
@@ -290,6 +294,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     public function addUser(array $user_ids = []): void
     {
         //TODO Fix this "if" mess
+        $parsed_Body = $this->request->getParsedBody();
         if (empty($user_ids)) {
             $query_Params = $this->request->getQueryParams();
 
@@ -298,8 +303,6 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             } elseif (!empty($query_Params['user'])) {
                 $user_ids = $query_Params['user'];
             } else {
-
-                $parsed_Body = $this->request->getParsedBody();
                 if (!empty($parsed_Body['selected_id'])) {
                     $user_ids[] = $parsed_Body['selected_id'];
 
@@ -309,9 +312,17 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
 
             }
         }
+        $location_id = 0;
+        if (isset($parsed_Body['selectedCommand_2'])){
+            if ($parsed_Body['selectedCommand_2'] >= $parsed_Body['selectedCommand']) {
+                $location_id = intval($parsed_Body['selectedCommand_2']);
+            } else {
+                $location_id = intval($parsed_Body['selectedCommand']);
+            }
+        }
 
         foreach ($user_ids as $user_id) {
-            $this->saveUser(intval($user_id));
+            $this->saveUser(intval($user_id), $location_id);
         }
 
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);

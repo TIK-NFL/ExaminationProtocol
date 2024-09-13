@@ -60,9 +60,8 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->addCommandButton('edit', $this->lng->txt('edit'));
 
         $status_options = ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage();
-        $location_options = $this->buildLocationMapping($locations);
         $this->addMultiItemSelectionButton('participant_status', $status_options,'save_status', $this->plugin->txt('participant_execute_status'));
-        $this->addMultiItemSelectionButton('participant_location', $location_options,'save_location', $this->plugin->txt('participant_execute_location'));
+        $this->addMultiItemSelectionButton('participant_location', $locations,'save_location', $this->plugin->txt('participant_execute_location'));
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('participant');
 
@@ -78,15 +77,6 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
 
         $this->setDefaultOrderField('matriculation');
         $this->setDefaultOrderDirection('asc');
-    }
-
-    private function buildLocationMapping(array $locations): array
-    {
-        $locationMap = [];
-        foreach ($locations as $location) {
-            $locationMap[$location['location_id']] = $location['designation'];
-        }
-        return $locationMap;
     }
 
     /**
