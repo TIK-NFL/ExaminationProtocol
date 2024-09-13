@@ -181,8 +181,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             $this->plugin->txt('entry_dropdown_supervisor_title'),
             $supervisorOptions,
             $this->plugin->txt('entry_dropdown_supervisor_byline')
-        )->withValue($this->entry['supervisor_id'] ?? 0)
-                                  ->withRequired(true);
+        )->withValue($this->entry['supervisor_id'] ?? 0);
     }
 
     private function buildLocation(): Select

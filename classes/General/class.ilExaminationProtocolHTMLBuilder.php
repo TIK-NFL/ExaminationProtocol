@@ -431,7 +431,7 @@ class ilExaminationProtocolHTMLBuilder
                     $this->buildStudentString(intval($second['usr_id'])));
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STATUS_VALUE',
                     ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
-                $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_ROOM_VALUE',
+                $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_LOCATION_VALUE',
                     $this->getDesignationForLocationID(intval($second['location_id'])));
             }
             $participant_rows .= $participant_row_tpl->get();

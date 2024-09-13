@@ -126,6 +126,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
         if ($this->protocolID == 0) {
             $this->dbConnector->createEmptySetting([['integer', $this->testObject->test_id]]);
             $this->protocolID = intval($this->dbConnector->getProtocolIDByTestID($this->testObject->test_id));
+
         }
 
         $this->protocolSettings = $this->dbConnector->getSettingsByTestID($this->testObject->test_id);
@@ -174,6 +175,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
                 $this->saveContent();
                 break;
             case 'None':
+            case 'cancel':
             case self::CMD_SHOW:
                 $this->buildGUI();
                 break;

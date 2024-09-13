@@ -129,6 +129,9 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
             $infoMessage .= $this->plugin->txt('event_table_info_participants');
         }
 
+        if (is_null($this->protocolSettings['exam_responsible_persons'])) {
+            $infoMessage .= $this->plugin->txt('event_table_info_responsible');
+        }
         return $infoMessage;
     }
 

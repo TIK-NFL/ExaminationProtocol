@@ -38,6 +38,7 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
 
     public function executeCommand(): void
     {
+        $cmd = $this->ctrl->getCmd();
         parent::executeCommand();
         switch ($this->ctrl->getCmd()) {
             case '':
@@ -258,7 +259,11 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         if (!is_null($_POST['participants'])) {
             foreach ($_POST['participants'] as $participant_id) {
-                $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status_2']), intval($participant_id));
+                if (intval($_POST['participant_status_2']) >= intval($_POST['participant_status'])) {
+                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status_2']), intval($participant_id));
+                } else {
+                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status']), intval($participant_id));
+                }
             }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
@@ -268,7 +273,11 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         if (!is_null($_POST['participants'])) {
             foreach ($_POST['participants'] as $participant_id) {
-                $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location_2']), intval($participant_id));
+                if (intval($_POST['participant_location_2']) >= intval($_POST['participant_location'])) {
+                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location_2']), intval($participant_id));
+                } else {
+                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location']), intval($participant_id));
+                }
             }
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);

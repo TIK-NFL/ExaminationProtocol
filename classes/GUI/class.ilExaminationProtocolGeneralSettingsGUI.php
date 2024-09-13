@@ -170,8 +170,8 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     {
         $data = $this->form->getData();
 
-        if (empty($data[0][0])) {
-            $this->ctrl->setParameterByClass(self::class, 'texa_incomplete', 'texa_incomplete');
+        if (empty($data[0][0]) || is_null($data)) {
+            $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'texa_incomplete');
             $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
         }
 
@@ -196,7 +196,7 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
             $this->dbConnector->insertSetting($values);
         }
 
-        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'success');
+        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'texa_success');
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
@@ -219,11 +219,11 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         if ($this->protocolHasEntries) {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('settings_lock'));
         } elseif (isset($queryParams['texa_notification'])) {
-            switch ($queryParams['texa_notification']){
-                case 'success':
+            switch ($queryParams['texa_notification']) {
+                case 'texa_success':
                     $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved_successfully'));
                     break;
-                case 'incomplete':
+                case 'texa_incomplete':
                     $this->tpl->setOnScreenMessage('failure', $this->plugin->txt('settings_empty_sup'));
                     break;
             }
