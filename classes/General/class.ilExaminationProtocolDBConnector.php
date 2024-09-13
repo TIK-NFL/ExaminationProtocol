@@ -288,7 +288,7 @@ class ilExaminationProtocolDBConnector
         string $name,
         string $mrt,
         ?int $participant_status,
-        string $location_designation
+        ?int $location_id
     ) : array {
         $query = $this->ilDB->queryF(
             "
@@ -301,10 +301,10 @@ class ilExaminationProtocolDBConnector
               AND (COALESCE(%s, '') = '' OR u.matriculation LIKE CONCAT('%%', %s, '%%'))
               AND (COALESCE(%s, '') = '' OR CONCAT(u.lastname, ', ', u.firstname) LIKE CONCAT('%%', %s, '%%'))
               AND (%s IS NULL OR t.participant_status = %s)
-              AND (COALESCE(%s, '') = '' OR l.designation LIKE CONCAT('%%', %s, '%%'))
+              AND (%s IS NULL OR t.location_id = %s)
             ",
-            ['int', 'int', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int', 'string', 'string'],
-            [$protocol_id, $protocol_id, $login, $login, $mrt, $mrt, $name, $name, $participant_status, $participant_status, $location_designation, $location_designation]
+            ['int', 'int', 'string', 'string', 'string', 'string', 'string', 'string', 'int', 'int', 'int', 'int'],
+            [$protocol_id, $protocol_id, $login, $login, $mrt, $mrt, $name, $name, $participant_status, $participant_status, $location_id, $location_id]
         );
 
         return $this->ilDB->fetchAll($query);

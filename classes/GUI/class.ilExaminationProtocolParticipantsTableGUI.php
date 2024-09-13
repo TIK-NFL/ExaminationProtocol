@@ -27,7 +27,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
 {
     protected ilExaminationProtocolPlugin $plugin;
     public array $current_filter;
-
+    public array $locations;
     public function __construct(
         ?object $a_parent_obj,
         string $a_parent_cmd = '',
@@ -43,10 +43,11 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->setFormName('form_texa_participant');
         $this->setEnableHeader(true);
         $this->setFormAction($ilCtrl->getFormAction($a_parent_obj, $a_parent_cmd));
-        $this->buildTable($disabled, $locations);
+        $this->locations = $locations;
+        $this->buildTable($disabled);
     }
 
-    private function buildTable(bool $disabled, array $locations) : void
+    private function buildTable(bool $disabled) : void
     {
         $this->setTitle($this->plugin->txt('participant_table_title'));
         $this->setLimit(5000);
@@ -61,7 +62,7 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
 
         $status_options = ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage();
         $this->addMultiItemSelectionButton('participant_status', $status_options,'save_status', $this->plugin->txt('participant_execute_status'));
-        $this->addMultiItemSelectionButton('participant_location', $locations,'save_location', $this->plugin->txt('participant_execute_location'));
+        $this->addMultiItemSelectionButton('participant_location', $this->locations,'save_location', $this->plugin->txt('participant_execute_location'));
         $this->setShowRowsSelector(true);
         $this->setSelectAllCheckbox('participant');
 
@@ -72,8 +73,8 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->addColumn($this->plugin->txt('participant_table_column_login'), 'login');
         $this->addColumn($this->plugin->txt('participant_table_column_mrt'), 'matriculation');
         $this->addColumn($this->plugin->txt('participant_table_column_email'), 'email');
-        $this->addColumn($this->plugin->txt('location_table_column_location'), 'participant_location');
-        $this->addColumn($this->plugin->txt('participant_table_column_status'), 'participant_status');
+        $this->addColumn($this->plugin->txt('location_table_column_location'), 'location');
+        $this->addColumn($this->plugin->txt('participant_table_column_status'), 'status');
 
         $this->setDefaultOrderField('matriculation');
         $this->setDefaultOrderDirection('asc');
@@ -111,20 +112,24 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->current_filter['matriculation'] = $mrt->getValue();
 
         $location = $this->addFilterItemByMetaType(
-            'participant_location',
-            ilTable2GUI::FILTER_TEXT,
+            'location',
+            ilTable2GUI::FILTER_SELECT,
             false,
             $this->plugin->txt('location_table_column_location')
         );
-        $this->current_filter['participant_location'] = $location->getValue();
+        $location_options = [ -1 => $this->plugin->txt('all')] + $this->locations;
+        $location->setOptions($location_options);
+        $this->current_filter['location'] = $location->getValue();
 
         $status = $this->addFilterItemByMetaType(
-            'participant_status',
-            ilTable2GUI::FILTER_TEXT,
+            'status',
+            ilTable2GUI::FILTER_SELECT,
             false,
             $this->plugin->txt('status')
         );
-        $this->current_filter['participant_status'] = $status->getValue();
+        $status_options = [ -1 => $this->plugin->txt('all')] + ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage();
+        $status->setOptions($status_options);
+        $this->current_filter['status'] = $status->getValue();
     }
 
     protected function fillRow(array $a_set) : void
@@ -135,8 +140,8 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
         $this->tpl->setVariable('LOGIN', $a_set['login']);
         $this->tpl->setVariable('MATRICULATION', $a_set['matriculation']);
         $this->tpl->setVariable('EMAIL', $a_set['email']);
-        $this->tpl->setVariable('LOCATION_NAME', $a_set['location_designation']);
-        $this->tpl->setVariable('STATUS_NAME', $a_set['participant_status']);
+        $this->tpl->setVariable('LOCATION', $a_set['location']);
+        $this->tpl->setVariable('STATUS', $a_set['status']);
         $this->tpl->parseCurrentBlock();
     }
 }

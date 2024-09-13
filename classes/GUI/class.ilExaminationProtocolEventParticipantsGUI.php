@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnumeration;
 use ILIAS\UI\Component\Panel\Listing\Standard;
 
 /**
@@ -145,7 +146,7 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
      */
     private function buildTable(): void
     {
-        $this->table = new ilExaminationProtocolEventParticipantsTableGUI($this, self::CMD_SHOW);
+        $this->table = new ilExaminationProtocolEventParticipantsTableGUI($this, self::CMD_SHOW,'', $this->location_mapping);
         $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
         $this->table->setResetCommand(self::CMD_RESET_FILTER);
     }
@@ -278,7 +279,8 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
         $_SESSION['form_texa_protocol_participant_login'] = '';
         $_SESSION['form_texa_protocol_participant_name'] = '';
         $_SESSION['form_texa_protocol_participant_matriculation'] = '';
-        $_SESSION['form_texa_protocol_participant_location'] = '';
+        $_SESSION['form_texa_protocol_participant_location'] = null;
+        $_SESSION['form_texa_protocol_participant_status'] = null;
 
         $this->loadDataIntoTable();
 
@@ -304,14 +306,14 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             );
         }
 
-        [$participantLogin, $participantName, $participantMatriculation, $participant_location] = $this->loadParticipantFilters();
+        [$participantLogin, $participantName, $participantMatriculation, $participant_location, $participant_status] = $this->loadParticipantFilters();
 
         $data = $this->dbConnector->getAllParticipantsByUserIDandFilter(
             $this->protocolID,
             $participantLogin,
             $participantName,
             $participantMatriculation,
-            null,
+            $participant_status,
             $participant_location
         );
 
@@ -324,10 +326,14 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
                 $data[$index]['glyph'] = $this->renderer->render($glyph->close());
             }
 
+            $data[$index]['status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
+                intval($entry['participant_status'])
+            );
+
             if (is_null($entry['designation'])){
-                $data[$index]['location_designation'] = $this->plugin->txt('participant_no_location');
+                $data[$index]['location'] = $this->plugin->txt('participant_no_location');
             } else {
-                $data[$index]['location_designation'] = $entry['designation'];
+                $data[$index]['location'] = $entry['designation'];
             }
         }
 
@@ -363,16 +369,29 @@ class ilExaminationProtocolEventParticipantsGUI extends ilExaminationProtocolTab
             $participantMatriculation = '';
         }
 
-
         if (isset($_SESSION['form_texa_protocol_participant_location'])) {
             $participantLocation = unserialize($_SESSION['form_texa_protocol_participant_location']);
-            if (!$participantLocation){
-                $participantLocation = '';
+            if ($participantLocation == '-1'){
+                $participantLocation = null;
+            } else {
+                $participantLocation = intval($participantLocation);
             }
         } else {
-            $participantLocation = '';
+            $participantLocation = null;
         }
-        return [$participantLogin, $participantName, $participantMatriculation, $participantLocation];
+
+        if (isset($_SESSION['form_texa_protocol_participant_status'])) {
+            $participantStatus = unserialize($_SESSION['form_texa_protocol_participant_status']);
+            if ($participantStatus == '-1'){
+                $participantStatus = null;
+            } else {
+                $participantStatus = intval($participantStatus);
+            }
+        } else {
+            $participantStatus = null;
+        }
+
+        return [$participantLogin, $participantName, $participantMatriculation, $participantLocation, $participantStatus];
     }
 
     protected function deleteContent(): void

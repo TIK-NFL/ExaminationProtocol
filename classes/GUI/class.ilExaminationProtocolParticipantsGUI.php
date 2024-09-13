@@ -131,13 +131,13 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         );
 
         foreach ($data as $index => $entry) {
-            $data[$index]['participant_status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
+            $data[$index]['status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
                 intval($entry['participant_status'])
             );
             if (is_null($entry['designation'])){
-                $data[$index]['location_designation'] = $this->plugin->txt('participant_no_location');
+                $data[$index]['location'] = $this->plugin->txt('participant_no_location');
             } else {
-                $data[$index]['location_designation'] = $entry['designation'];
+                $data[$index]['location'] = $entry['designation'];
             }
         }
 
@@ -173,21 +173,23 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             $participantMatriculation = '';
         }
 
-        if (isset($_SESSION['form_texa_participant_participant_location'])) {
-            $participantLocation = unserialize($_SESSION['form_texa_participant_participant_location']);
-            if (!$participantLocation){
-                $participantLocation = '';
+        if (isset($_SESSION['form_texa_participant_location'])) {
+            $participantLocation = unserialize($_SESSION['form_texa_participant_location']);
+            if ($participantLocation == '-1' ){
+                $participantLocation = null;
+            }else {
+                $participantLocation = intval($participantLocation);
             }
         } else {
-            $participantLocation = '';
+            $participantLocation = null;
         }
 
-        if (isset($_SESSION['form_texa_participant_participant_status'])) {
-            $participantStatus = unserialize($_SESSION['form_texa_participant_participant_status']);
-            if (!is_bool($participantStatus)){
-                $participantStatus = ilExaminationProtocolParticipantStatusEnumeration::getKeyForLanguageString($participantStatus);
-            } else {
+        if (isset($_SESSION['form_texa_participant_status'])) {
+            $participantStatus = unserialize($_SESSION['form_texa_participant_status']);
+            if ($participantStatus == '-1'){
                 $participantStatus = null;
+            } else {
+                $participantStatus = intval($participantStatus);
             }
         } else {
             $participantStatus = null;
@@ -263,10 +265,10 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         if (!is_null($_POST['participants'])) {
             foreach ($_POST['participants'] as $participant_id) {
-                if (intval($_POST['participant_status_2']) >= intval($_POST['participant_status'])) {
-                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status_2']), intval($participant_id));
+                if (intval($_POST['status_2']) >= intval($_POST['status'])) {
+                    $this->dbConnector->updateParticipantStatus(intval($_POST['status_2']), intval($participant_id));
                 } else {
-                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status']), intval($participant_id));
+                    $this->dbConnector->updateParticipantStatus(intval($_POST['status']), intval($participant_id));
                 }
             }
         }
@@ -277,10 +279,10 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
     {
         if (!is_null($_POST['participants'])) {
             foreach ($_POST['participants'] as $participant_id) {
-                if (intval($_POST['participant_location_2']) >= intval($_POST['participant_location'])) {
-                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location_2']), intval($participant_id));
+                if (intval($_POST['location_2']) >= intval($_POST['location'])) {
+                    $this->dbConnector->updateParticipantLocation(intval($_POST['location_2']), intval($participant_id));
                 } else {
-                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location']), intval($participant_id));
+                    $this->dbConnector->updateParticipantLocation(intval($_POST['location']), intval($participant_id));
                 }
             }
         }
@@ -320,11 +322,9 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
                 $location_id = intval($parsed_Body['selectedCommand']);
             }
         }
-
         foreach ($user_ids as $user_id) {
             $this->saveUser(intval($user_id), $location_id);
         }
-
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
@@ -357,8 +357,8 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $_SESSION['form_texa_participant_login'] = '';
         $_SESSION['form_texa_participant_name'] = '';
         $_SESSION['form_texa_participant_matriculation'] = '';
-        $_SESSION['form_texa_participant_status'] = '';
-        $_SESSION['form_texa_participant_participant_location'] = '';
+        $_SESSION['form_texa_participant_status'] = null;
+        $_SESSION['form_texa_participant_location'] = null;
 
         $this->loadData();
         $this->tpl->setContent($this->table->getHTML());
