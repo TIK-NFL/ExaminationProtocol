@@ -54,7 +54,8 @@ settings_location_radiobutton_option_on_premise#:#Vor Ort
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
 settings_lock#:#Die Bearbeitung der Eigenschaften des Prüfprotokolls ist blockiert, da bereits ein Protokolleintrag existiert
-settings_empty_sup#:#Das Feld Prüfungsverantwortliche  darf nicht leer sein
+settings_empty_sup#:#Bei der Eingabe ist etwas schief gelaufen, bitte befolgen Sie alle Anweisungen.
+settings_long_sup#:#Der Prüfungsverantwortliche darf nicht mehr als 400 Zeichen haben.
 
 // supervisor tab
 supervisor_page_title#:#Liste der am Tag der Prüfung anwesenden Aufsichtspersonen
@@ -93,7 +94,7 @@ participant_execute_location#:#Wechsel des Prüfungsraums für alle ausgewählte
 
 // event table tab
 event_table_btn_add_event#:#Neuen Eintrag hinzufügen
-event_table_btn_delete_all_events#:#Alle Eintrage löschen
+event_table_btn_delete_all_events#:#Alle Einträge löschen
 event_table_column_start#:#Startzeit des Ereignisses
 event_table_column_end#:#Endzeit des Ereignisses
 event_table_column_typ#:#Kategorie
@@ -160,7 +161,7 @@ html_location#:#Prüfungsräume
 html_supervisors#:#Aufsichtspersonen
 html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
 html_info_headline#:#Weitere Informationen zur Prüfung
-html_participant_headline#:#Status der Prüfungsteilnehmer
+html_participant_headline#:#Prüfungsteilnehmende
 html_participant_status#:#Prüfungsteilnehmer Status
 
 // utility

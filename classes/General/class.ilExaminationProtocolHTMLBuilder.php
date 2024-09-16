@@ -223,11 +223,11 @@ class ilExaminationProtocolHTMLBuilder
 
     private function getLocationsList(): string
     {
-        if ($this->protocol_settings['location_mode'] == 0) {
-            $locations_list = implode(", ", array_column($this->locations, 'designation'));
-            return $locations_list ?: $this->plugin->txt('no_entry');
-        }
-        return '';
+        //if ($this->protocol_settings['location_mode'] == 0) {
+        $locations_list = implode(", ", array_column($this->locations, 'designation'));
+        return $locations_list ?: $this->plugin->txt('no_entry');
+        //}
+        //return '';
     }
 
     private function buildLocationMapping(): array
@@ -414,14 +414,22 @@ class ilExaminationProtocolHTMLBuilder
         $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_STATUS_TEXT', $this->plugin->txt('html_participant_status'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_LOCATION_TEXT', $this->plugin->txt('location_table_column_location'));
         $participant_rows = '';
-        for ($i = 0; $i < count($this->participants); $i += 2) {
+        $sort_participants = [];
+        foreach ($this->participants as $participant) {
+            $participant['name'] = $this->buildStudentString(intval($participant['usr_id']));
+            $sort_participants[] = $participant;
+        }
+        $names = array_column($sort_participants, 'name');
+        $names_lower = array_map('strtolower', $names);
+        array_multisort( $names_lower, SORT_STRING, $sort_participants);
+        for ($i = 0; $i < count($sort_participants); $i += 2) {
             $participant_row_tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.participant_row.html',
                 true, true);
-            $first = $this->participants[$i];
-            $second = $this->participants[$i + 1] ?? null;
+            $first = $sort_participants[$i];
+            $second = $sort_participants[$i + 1] ?? null;
 
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STUDENT_VALUE',
-                $this->buildStudentString(intval($first['usr_id'])));
+                $first['name']);
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STATUS_VALUE',
                 ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_LOCATION_VALUE',

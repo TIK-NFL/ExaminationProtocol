@@ -54,7 +54,8 @@ settings_location_radiobutton_option_on_premise#:#On premise
 settings_location_radiobutton_option_remote#:#Remote
 settings_location_radiobutton_byline#:#
 settings_lock#:#Editing the general properties of the test protocol is blocked because a protocol entry already exists
-settings_empty_sup#:#The supervisor field can't be empty
+settings_empty_sup#:#Something went wrong with the input, please follow all instructions.
+settings_long_sup#:#The person responsible for the examination may not have more than 400 characters.
 
 // supervisor Tab
 supervisor_page_title#:#List of supervisor present on day of examination
@@ -160,7 +161,7 @@ html_location#:#Exam rooms
 html_supervisors#:#Supervisors
 html_event_headline#:#Events that occurred during the examination
 html_info_headline#:#Further information about the examination
-html_participant_headline#:#Status of examination participants
+html_participant_headline#:#Examination participants
 html_participant_status#:#Participant status
 
 // utility
