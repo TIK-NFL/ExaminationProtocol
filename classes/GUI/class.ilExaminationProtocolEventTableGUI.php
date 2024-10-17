@@ -118,11 +118,11 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
             'STUDENT_ID' => $a_set['student_id'],
             'SUPERVISOR' => $a_set['supervisor'],
         ];
-
+        $columns['CLASS'] = 'CSS_ROW';
         if ($a_set['event_type'] == ilExaminationProtocolEventEnumeration::getLanguageStringForKey(3)
             and $a_set['start_time'] == $a_set['end_time'])
         {
-            $columns['COLOR'] = '#ffcccc;';
+            $columns['CLASS'] = 'alert alert-danger';
         }
 
         foreach ($this->getSelectedColumns() as $column) {
