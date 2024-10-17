@@ -54,16 +54,13 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
      */
     protected function buildToolbar(): void
     {
-        if (!$this->protocolHasEntries) {
-            require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-            $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
-
-            $textInput = new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location');
-            $this->toolbar->addInputItem($textInput, true);
-
-            $btn = $this->uiFactory->button()->standard($this->plugin->txt('add'), '');
-            $this->toolbar->addComponent($btn);
-        } else {
+        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+        $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
+        $textInput = new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location');
+        $this->toolbar->addInputItem($textInput, true);
+        $btn = $this->uiFactory->button()->standard($this->plugin->txt('add'), '');
+        $this->toolbar->addComponent($btn);
+        if ($this->protocolHasEntries) {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('lock'));
         }
     }

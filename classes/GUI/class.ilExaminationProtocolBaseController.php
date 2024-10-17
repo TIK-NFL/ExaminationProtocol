@@ -51,6 +51,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
     protected const CMD_SHOW = 'show';
     protected const CMD_SAVE = 'save';
     protected const CMD_DELETE = 'delete';
+    protected const CMD_EDIT = 'edit';
     protected const CMD_CREATE_EXPORT = 'create_export';
     protected const CMD_CONFIRMATION = 'confirmation';
     protected const CMD_ADD_PARTICIPANTS = 'add_participants';
@@ -64,23 +65,26 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
      */
     protected $ilUser;
     protected Container $dic;
-    protected ilGlobalTemplateInterface $tpl;
     protected ilLanguage $lng;
     protected ilCtrl $ctrl;
+    protected \ILIAS\HTTP\Services $http;
     protected ServerRequestInterface $request;
-    protected ilExaminationProtocolPlugin $plugin;
+    protected ilGlobalTemplateInterface $tpl;
+    protected ilTabsGUI $tabs;
+    protected ilToolbarGUI $toolbar;
     protected \ILIAS\UI\Factory $uiFactory;
     protected Factory $fieldFactory;
     protected Renderer $renderer;
-    protected ilExaminationProtocolDBConnector $dbConnector;
-    protected ilTabsGUI $tabs;
-    protected ilToolbarGUI $toolbar;
-    protected array $protocolSettings;
     protected ?ilObjTest $testObject = null;
+    protected Services $irss;
+
+    protected ilExaminationProtocolPlugin $plugin;
+    protected ilExaminationProtocolDBConnector $dbConnector;
     protected ?int $protocolID;
     protected bool $protocolHasEntries;
-    protected Services $irss;
-    protected \ILIAS\HTTP\Services $http;
+    protected array $protocolSettings;
+    protected array $locations;
+    protected array $location_mapping;
 
     public function __construct()
     {
@@ -122,10 +126,15 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
         if ($this->protocolID == 0) {
             $this->dbConnector->createEmptySetting([['integer', $this->testObject->test_id]]);
             $this->protocolID = intval($this->dbConnector->getProtocolIDByTestID($this->testObject->test_id));
+
         }
 
         $this->protocolSettings = $this->dbConnector->getSettingsByTestID($this->testObject->test_id);
         $this->protocolHasEntries = !empty($this->dbConnector->getAllProtocolEntriesByProtocolID($this->protocolID));
+        $locations = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
+        $this->locations[0] = ['location_id' => 0, 'designation' => $this->plugin->txt('participant_no_location')];
+        $this->locations = array_merge($this->locations, $locations);
+        $this->location_mapping = $this->buildLocationMapping($this->locations);
     }
 
 
@@ -166,6 +175,8 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
             case self::CMD_SAVE:
                 $this->saveContent();
                 break;
+            case 'None':
+            case 'cancel':
             case self::CMD_SHOW:
                 $this->buildGUI();
                 break;
@@ -191,6 +202,15 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
             return (int)$this->request->getQueryParams()['entry_id'];
         }
         return null;
+    }
+
+    private function buildLocationMapping(array $locations): array
+    {
+        $locationMap = [];
+        foreach ($locations as $location) {
+            $locationMap[$location['location_id']] = $location['designation'];
+        }
+        return $locationMap;
     }
 
 }

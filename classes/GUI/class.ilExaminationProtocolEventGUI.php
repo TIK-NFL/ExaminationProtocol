@@ -129,6 +129,9 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
             $infoMessage .= $this->plugin->txt('event_table_info_participants');
         }
 
+        if (is_null($this->protocolSettings['exam_responsible_persons'])) {
+            $infoMessage .= $this->plugin->txt('event_table_info_responsible');
+        }
         return $infoMessage;
     }
 
@@ -202,8 +205,7 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
             if ($userId) {
                 $nameParts = $this->dbConnector->getUsernameByUserID($userId);
                 $matriculation = $this->dbConnector->getMatriculationByUserID($userId);
-
-                return "{$nameParts['lastname']}, {$nameParts['firstname']} ({$matriculation}, [{$nameParts['login']})";
+                return "{$nameParts['lastname']}, {$nameParts['firstname']} ($matriculation, [{$nameParts['login']})";
             }
 
             return '';
@@ -283,7 +285,7 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
             $this->deleteAllEntriesByProtocolId((int)$_POST['protocol_id']);
         }
 
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     private function deleteEntryById(int $entryId): void

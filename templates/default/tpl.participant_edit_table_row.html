@@ -1,0 +1,30 @@
+<tr class="{CSS_ROW}">
+    <!-- BEGIN REGULARS -->
+    <input type="hidden" name="participant_ids[]" value="{PARTICIPANT_ID}" />
+    <!--td class="std" valign="top" align="center">
+        <input type="checkbox" name="participants[]" value="{CHECKBOX}" id="participants_{CHECKBOX}" />
+    </td--->
+    <td class="std">{NAME}</td>
+    <td class="std">{LOGIN}</td>
+    <td class="std">{MATRICULATION}</td>
+    <td class="std">{EMAIL}</td>
+    <!-- END REGULARS -->
+
+    <td class="std">
+        <input type="hidden" name="location[]" value="{LOCATION_VALUE_ID}" />
+        <select class="form-control" multiple="multiple" name="locations[{LOCATION_VALUE_ID}][]" size="{NUM_LOCATION}">
+            <!-- BEGIN LOCATION -->
+            <option value="{LOCATION_ID}" {LOCATION_CHECKED}>{LOCATION_NAME}</option>
+            <!-- END LOCATION -->
+        </select>
+    </td>
+
+    <td class="std">
+        <input type="hidden" name="status[]" value="{STATUS_VAL_ID}" />
+        <select class="form-control" multiple="multiple" name="statuses[{STATUS_VAL_ID}][]" size="{NUM_STATUSES}">
+            <!-- BEGIN STATUS -->
+            <option value="{STATUS_ID}" {STATUS_CHECKED}>{STATUS_NAME}</option>
+            <!-- END STATUS -->
+        </select>
+    </td>
+</tr>

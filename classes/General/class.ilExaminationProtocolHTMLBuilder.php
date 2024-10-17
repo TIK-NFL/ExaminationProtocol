@@ -57,6 +57,7 @@ class ilExaminationProtocolHTMLBuilder
         $this->protocol = $this->db_connector->getAllProtocolEntriesByProtocolID($protocol_id);
         $this->supervisors = $this->db_connector->getAllSupervisorsByProtocolID($protocol_id);
         $this->locations = $this->db_connector->getAllLocationsByProtocolID($protocol_id);
+        $this->location_mapping = $this->buildLocationMapping();
         $this->participants = $this->db_connector->getAllParticipantsByProtocolID($protocol_id);
     }
 
@@ -222,11 +223,29 @@ class ilExaminationProtocolHTMLBuilder
 
     private function getLocationsList(): string
     {
-        if ($this->protocol_settings['location_mode'] == 0) {
-            $locations_list = implode(", ", array_column($this->locations, 'designation'));
-            return $locations_list ?: $this->plugin->txt('no_entry');
+        //if ($this->protocol_settings['location_mode'] == 0) {
+        $locations_list = implode(", ", array_column($this->locations, 'designation'));
+        return $locations_list ?: $this->plugin->txt('no_entry');
+        //}
+        //return '';
+    }
+
+    private function buildLocationMapping(): array
+    {
+        $locationMap = [];
+        foreach ($this->locations as $location) {
+            $locationMap[$location['location_id']] = $location['designation'];
         }
-        return '';
+        return $locationMap;
+    }
+
+    private function getDesignationForLocationID(int $location_id): string
+    {
+        if ($location_id == 0){
+            return $this->plugin->txt('participant_no_location');
+        } else {
+            return $this->location_mapping[$location_id];
+        }
     }
 
     /**
@@ -390,25 +409,38 @@ class ilExaminationProtocolHTMLBuilder
         $this->setBlock($participant_tpl, 'HEADLINE_PARTICIPANTS', $this->plugin->txt('html_participant_headline'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_TEXT', $this->plugin->txt('event_table_column_student_id'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_STATUS_TEXT', $this->plugin->txt('html_participant_status'));
+        $this->setBlock($participant_tpl, 'PARTICIPANT_ONE_LOCATION_TEXT', $this->plugin->txt('location_table_column_location'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_TEXT', $this->plugin->txt('event_table_column_student_id'));
         $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_STATUS_TEXT', $this->plugin->txt('html_participant_status'));
-
+        $this->setBlock($participant_tpl, 'PARTICIPANT_TWO_LOCATION_TEXT', $this->plugin->txt('location_table_column_location'));
         $participant_rows = '';
-        for ($i = 0; $i < count($this->participants); $i += 2) {
+        $sort_participants = [];
+        foreach ($this->participants as $participant) {
+            $participant['name'] = $this->buildStudentString(intval($participant['usr_id']));
+            $sort_participants[] = $participant;
+        }
+        $names = array_column($sort_participants, 'name');
+        $names_lower = array_map('strtolower', $names);
+        array_multisort( $names_lower, SORT_STRING, $sort_participants);
+        for ($i = 0; $i < count($sort_participants); $i += 2) {
             $participant_row_tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.participant_row.html',
                 true, true);
-            $first = $this->participants[$i];
-            $second = $this->participants[$i + 1] ?? null;
+            $first = $sort_participants[$i];
+            $second = $sort_participants[$i + 1] ?? null;
 
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STUDENT_VALUE',
-                $this->buildStudentString(intval($first['usr_id'])));
+                $first['name']);
             $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_STATUS_VALUE',
                 ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
+            $this->setBlock($participant_row_tpl, 'PARTICIPANT_ONE_LOCATION_VALUE',
+                $this->getDesignationForLocationID(intval($first['location_id'])));
             if ($second) {
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STUDENT_VALUE',
                     $this->buildStudentString(intval($second['usr_id'])));
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STATUS_VALUE',
                     ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
+                $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_LOCATION_VALUE',
+                    $this->getDesignationForLocationID(intval($second['location_id'])));
             }
             $participant_rows .= $participant_row_tpl->get();
         }

@@ -181,8 +181,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
             $this->plugin->txt('entry_dropdown_supervisor_title'),
             $supervisorOptions,
             $this->plugin->txt('entry_dropdown_supervisor_byline')
-        )->withValue($this->entry['supervisor_id'] ?? 0)
-                                  ->withRequired(true);
+        )->withValue($this->entry['supervisor_id'] ?? 0);
     }
 
     private function buildLocation(): Select
@@ -277,7 +276,7 @@ class ilExaminationProtocolEventInputGUI extends ilExaminationProtocolBaseContro
      * @return string
      * @throws Exception
      */
-    function convertToUserTimezone(string $time): string {
+    public function convertToUserTimezone(string $time): string {
         // TODO handle exception
         $utcDateTime = new DateTime($time, new DateTimeZone('utc'));
         $userDateTime = $utcDateTime->setTimezone(new DateTimeZone($this->ilUser->getTimezone()));

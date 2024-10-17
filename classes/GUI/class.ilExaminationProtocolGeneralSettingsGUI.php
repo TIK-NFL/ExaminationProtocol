@@ -130,11 +130,15 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
 
     private function buildMaterialSection(): Section
     {
+        $material_value = $this->protocolSettings['resources_mode'] ?? '0';
+        if ($material_value == '2') {
+            $material_value = '1';
+        }
         $rbMaterialBook = $this->fieldFactory->radio($this->plugin->txt('settings_material_radiobutton_title'))
                                              ->withOption('0', $this->plugin->txt('settings_material_radiobutton_option_closed_book'), $this->plugin->txt('settings_material_radiobutton_option_closed_book_byline'))
                                              ->withOption('1', $this->plugin->txt('settings_material_radiobutton_option_open_book'), $this->plugin->txt('settings_material_radiobutton_option_open_book_byline'))
-                                             ->withOption('2', $this->plugin->txt('settings_material_radiobutton_option_other'))
-                                             ->withValue($this->protocolSettings['resources_mode'] ?? '0')
+        //                                     ->withOption('2', $this->plugin->txt('settings_material_radiobutton_option_other'))
+                                             ->withValue($material_value)
                                              ->withDisabled($this->protocolHasEntries);
 
         $taDescMaterial = $this->fieldFactory->textarea($this->plugin->txt('settings_material_textarea_additional_information_title'))
@@ -170,9 +174,14 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
     {
         $data = $this->form->getData();
 
-        if (empty($data[0][0])) {
-            $this->ctrl->setParameterByClass(self::class, 'texa_incomplete', 'texa_incomplete');
-            $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        if (empty($data[0][0]) || is_null($data)) {
+            $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'texa_incomplete');
+            $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+        }
+
+        if (strlen($data[0][0]) >= 400){
+            $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'texa_long_sup');
+            $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
         }
 
         $values = [
@@ -196,8 +205,8 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
             $this->dbConnector->insertSetting($values);
         }
 
-        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'success');
-        $this->ctrl->redirectToURL($this->ctrl->getLinkTargetByClass(self::class, self::CMD_SHOW));
+        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'texa_success');
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     protected function deleteContent()
@@ -219,12 +228,15 @@ class ilExaminationProtocolGeneralSettingsGUI extends ilExaminationProtocolBaseC
         if ($this->protocolHasEntries) {
             $this->tpl->setOnScreenMessage('info', $this->plugin->txt('settings_lock'));
         } elseif (isset($queryParams['texa_notification'])) {
-            switch ($queryParams['texa_notification']){
-                case 'success':
+            switch ($queryParams['texa_notification']) {
+                case 'texa_success':
                     $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved_successfully'));
                     break;
-                case 'incomplete':
+                case 'texa_incomplete':
                     $this->tpl->setOnScreenMessage('failure', $this->plugin->txt('settings_empty_sup'));
+                    break;
+                case 'texa_long_sup':
+                    $this->tpl->setOnScreenMessage('failure', $this->plugin->txt('settings_long_sup'));
                     break;
             }
         }
