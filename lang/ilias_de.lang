@@ -109,6 +109,7 @@ event_table_column_timestamp_edit#:#Zuletzt editiert am
 event_table_column_supervisor_id_edit#:#Zuletzt editiert von
 event_table_column_creator_id#:#Erstellt von
 event_table_column_actions#:#Aktionen
+event_table_column_btn_set_end#:#Ende
 event_table_info_supervisors#:#Sie können unter der obigen Unterregisterkarte <b>Aufsichtspersonen</b> eine Aufsichtsperson hinzufügen.</br>
 event_table_info_locations#:#Sie können unter der obigen Unterregisterkarte <b>Prüfungsräume</b> einen Prüfungsraum hinzufügen.</br>
 event_table_info_participants#:#Sie können unter der obigen Unterregisterkarte <b>Teilnehmer</b> einen Teilnehmer hinzufügen.

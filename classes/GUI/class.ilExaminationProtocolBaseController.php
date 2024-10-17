@@ -55,6 +55,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
     protected const CMD_CREATE_EXPORT = 'create_export';
     protected const CMD_CONFIRMATION = 'confirmation';
     protected const CMD_ADD_PARTICIPANTS = 'add_participants';
+    protected const CMD_END = 'end';
 
     protected const PROTOCOL_INPUT_TAB_ID = 'examination_protocol_input';
     protected const GENERAL_SETTINGS_TAB_ID = 'examination_protocol_setting';

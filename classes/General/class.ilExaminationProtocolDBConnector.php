@@ -459,8 +459,6 @@ class ilExaminationProtocolDBConnector
         $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
     }
 
-
-
     public function updateProtocolEntry(array $values, int $entry_id): void
     {
         $where = [
@@ -478,6 +476,15 @@ class ilExaminationProtocolDBConnector
                                   'modified_by',
                                   'created_by',
         ], $values);
+        $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
+    }
+
+    public function updateProtocolEntryEnd(int $entry_id, string $time): void
+    {
+        $where = [
+            'entry_id' => ['integer', $entry_id],
+        ];
+        $columns = array_combine(['end_time'], [['date',$time]]);
         $this->ilDB->update('tst_uihk_texa_protocol', $columns, $where);
     }
 

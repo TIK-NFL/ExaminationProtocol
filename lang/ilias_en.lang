@@ -109,6 +109,7 @@ event_table_column_timestamp_edit#:#Last Edited on
 event_table_column_supervisor_id_edit#:#Last Edited by
 event_table_column_creator_id#:#Created by
 event_table_column_actions#:#Actions
+event_table_column_btn_set_end#:#End
 event_table_info_supervisors#:#You can add a supervisor under the <b>Supervisors</b> subtab above.</br>
 event_table_info_locations#:#You can add a exam room under the <b>Exam rooms</b> subtab above.</br>
 event_table_info_participants#:#You can add a participant under the <b>Participants</b> subtab above

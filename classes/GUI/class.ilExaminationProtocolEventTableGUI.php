@@ -18,6 +18,8 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolEventEnumeration;
+
 /**
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  */
@@ -58,7 +60,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         foreach ($this->getSelectedColumns() as $column) {
             $this->addColumn($this->getSelectableColumns()[$column]['txt'], $column);
         }
-
+        $this->addColumn($this->plugin->txt('event_table_column_btn_set_end'));
         $this->addColumn($this->plugin->txt('event_table_column_actions'), '', '90');
         $this->setDefaultOrderField('start_time');
         $this->setDefaultOrderDirection('asc');
@@ -101,13 +103,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
         $columns = $this->getColumnData($a_set);
 
         foreach ($columns as $column => $cell) {
-            if (in_array($column, $this->getSelectedColumns())) {
-                $this->tpl->setCurrentBlock($column);
-                $this->tpl->setVariable($column, $cell);
-                $this->tpl->parseCurrentBlock();
-            } else {
-                $this->tpl->setVariable($column, $cell);
-            }
+            $this->tpl->setVariable($column, $cell);
         }
     }
 
@@ -122,6 +118,12 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
             'STUDENT_ID' => $a_set['student_id'],
             'SUPERVISOR' => $a_set['supervisor'],
         ];
+
+        if ($a_set['event_type'] == ilExaminationProtocolEventEnumeration::getLanguageStringForKey(3)
+            and $a_set['start_time'] == $a_set['end_time'])
+        {
+            $columns['COLOR'] = '#ffcccc;';
+        }
 
         foreach ($this->getSelectedColumns() as $column) {
             switch ($column) {
@@ -139,6 +141,7 @@ class ilExaminationProtocolEventTableGUI extends ilTable2GUI
                     break;
             }
         }
+        $columns['END'] = $a_set['end'];
         $columns['ACTION'] = $a_set['action'];
         return $columns;
     }

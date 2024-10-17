@@ -44,9 +44,13 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
     public function executeCommand(): void
     {
         parent::executeCommand();
-
-        if ($this->ctrl->getCmd() === self::CMD_CONFIRMATION) {
-            $this->getConfirmationDialog();
+        switch ($this->ctrl->getCmd()){
+            case self::CMD_CONFIRMATION:
+                $this->getConfirmationDialog();
+                break;
+            case self::CMD_END:
+                $this->setEndTime();
+                break;
         }
     }
 
@@ -73,6 +77,13 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
         } else {
             $confirmationGui->addHiddenItem('protocol_id', strval($this->protocolID));
         }
+    }
+
+    private function setEndTime(): void
+    {
+        $entry_id = intval($this->request->getQueryParams()['entry_id']);
+        $this->dbConnector->updateProtocolEntryEnd($entry_id, gmdate('Y-m-d H:i:s'));
+        $this->buildGUI();
     }
 
     private function unsetSessionVariables(): void
@@ -187,6 +198,7 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
         $entry['student_id'] = $this->getStudentIDs((int)$entry['entry_id']);
         $entry['location'] = $this->getLocation((int)$entry['location_id']);
         $entry['supervisor'] = $this->getSupervisor((int)$entry['supervisor_id']);
+        $entry['end'] = $this->getEndButton((int)$entry['entry_id']);
         $entry['action'] = $this->getActionDropdown((int)$entry['entry_id']);
         $entry = $this->formatEntryDates($entry);
         $entry['event_type'] = ilExaminationProtocolEventEnumeration::getLanguageStringForKey((int)$entry['event_category']);
@@ -230,6 +242,14 @@ class ilExaminationProtocolEventGUI extends ilExaminationProtocolTableBaseContro
         }
 
         return $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
+    }
+
+    private function getEndButton(int $entryId): string
+    {
+        $this->ctrl->setParameterByClass(self::class, 'entry_id', $entryId);
+        $updateEventEnd = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_END);
+        $btn = $this->uiFactory->button()->standard($this->plugin->txt('event_table_column_btn_set_end'), $updateEventEnd);
+        return $this->renderer->render($btn);
     }
 
     /**
