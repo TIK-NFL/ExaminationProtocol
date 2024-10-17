@@ -56,9 +56,9 @@ class ilExaminationProtocolParticipantsTableGUI extends ilTable2GUI
             ilExaminationProtocolPlugin::getInstance()->getDirectory());
 
         if (!$disabled) {
-            $this->addMultiCommand('delete', $this->lng->txt('delete'));
+            $this->addCommandButton('delete', $this->lng->txt('delete'));
         }
-        $this->addCommandButton('edit', $this->lng->txt('edit'));
+        
 
         $status_options = ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage();
         $this->addMultiItemSelectionButton('participant_status', $status_options,'save_status', $this->plugin->txt('participant_execute_status'));

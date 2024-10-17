@@ -130,15 +130,12 @@ class ilExaminationProtocolExporter
     public function createHTMLProtocol(?string $table_mode): string
     {
         $global_plugin_settings = $this->dic['plugin.examinationprotocol.settings'];
-        $decider = false;
         if (is_null($table_mode)) {
             $table_mode = $global_plugin_settings->getExportModeKey();
         }
-        if ($table_mode == 0) {
-            $decider = true;
-        }
+
         $html_builder = new ilExaminationProtocolHTMLBuilder($this->test_id);
-        return $html_builder->buildPage($decider);
+        return $html_builder->buildPage(intval($table_mode));
     }
 
     /**

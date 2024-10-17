@@ -72,8 +72,10 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     protected function buildToolbar(): void
     {
         $options = [
-            '0' => $this->plugin->txt('export_toolbar_option_table'),
-            '1' => $this->plugin->txt('export_toolbar_option_list'),
+            '0' => $this->plugin->txt('export_toolbar_option_table_with_students'),
+            '1' => $this->plugin->txt('export_toolbar_option_list_with_students'),
+            '2' => $this->plugin->txt('export_toolbar_option_table_without_students'),
+            '3' => $this->plugin->txt('export_toolbar_option_list_without_students'),
         ];
         $this->toolbar->setFormAction($this->ctrl->getFormAction($this));
         $select_input = new ilSelectInputGUI('', self::TEXA_EXPORT_MODE);

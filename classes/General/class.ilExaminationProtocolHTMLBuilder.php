@@ -83,7 +83,7 @@ class ilExaminationProtocolHTMLBuilder
     /**
      * @return string html page
      */
-    public function buildPage(bool $table_mode): string
+    public function buildPage(int $table_mode): string
     {
         // TODO Catch exceptions
         $this->tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.construct.html',
@@ -91,7 +91,7 @@ class ilExaminationProtocolHTMLBuilder
         $this->buildHeader();
         $this->buildInfo();
         $this->buildEvents($table_mode);
-        $this->buildParticipants();
+        $this->buildParticipants($table_mode);
         return $this->tpl->get();
     }
 
@@ -252,16 +252,20 @@ class ilExaminationProtocolHTMLBuilder
      * @throws ilSystemStyleException
      * @throws ilTemplateException
      */
-    private function buildEvents(bool $table_mode)
+    private function buildEvents(int $table_mode)
     {
+        $mode = false;
+        if ($table_mode == 0 || $table_mode == 2) {
+            $mode = true;
+        }
         $event_options = ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage();
-        $event_tpl = $this->initializeTemplate($table_mode);
+        $event_tpl = $this->initializeTemplate($mode);
         $this->setBlock($event_tpl, 'HEADLINE_EVENTS', $this->plugin->txt('html_event_headline'));
 
         $rows_html = '';
         foreach ($this->protocol as $row) {
-            $row_tpl = $this->initializeRowTemplate($table_mode);
-            if (!$table_mode) {
+            $row_tpl = $this->initializeRowTemplate($mode);
+            if (!$mode) {
                 $this->header($row_tpl);
             }
 
@@ -401,8 +405,12 @@ class ilExaminationProtocolHTMLBuilder
      * @throws ilSystemStyleException
      * @throws ilTemplateException
      */
-    private function buildParticipants()
+    private function buildParticipants(int $table_mode)
     {
+        if ($table_mode == 2 || $table_mode == 3) {
+            return;
+        }
+
         $participant_tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.participant_block.html',
             true, true);
 

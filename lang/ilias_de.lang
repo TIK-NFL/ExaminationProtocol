@@ -9,8 +9,10 @@ config_radiobutton_option_off#:#Das Prüfungsprotokoll wird überall ausgeschalt
 config_radiobutton_option_manual#:#Das Prüfungsprotokoll kann manuel für jedes Test Objekte eingeschalten werden.
 config_radiobutton_option_all#:#Schaltet das Prüfungsprotokoll für alle Test Objekte ein.
 config_radiobutton_default_export_title#:#Standart Darstellung für den Export für Events
-config_radiobutton_default_export_table#:#Events in tabellarischer Form
-config_radiobutton_default_export_list#:#Events in Listenform
+config_radiobutton_default_export_table_with_students#:#Events in tabellarischer Form mit Studenten
+config_radiobutton_default_export_list_with_students#:#Events in Listenform mit Studenten
+config_radiobutton_default_export_table_without_students#:#Events in tabellarischer Form ohne Studenten
+config_radiobutton_default_export_list_without_students#:#Events in Listenform ohne Studenten
 
 // tab names
 protocol_tab_name#:#Prüfungsereignis-Protokoll
@@ -149,8 +151,10 @@ entry_last_update#:#Letzte Änderung
 entry_supervisor#:#Aufsichtsperson
 
 // export
-export_toolbar_option_table#:#Prüfungsereignisse als Tabelle exportieren
-export_toolbar_option_list#:#Prüfungsereignisse als Liste exportieren
+export_toolbar_option_table_with_students#:#Prüfungsereignisse als Tabelle exportieren mit Studierenden
+export_toolbar_option_list_with_students#:#Prüfungsereignisse als Liste exportieren mit Studierenden
+export_toolbar_option_table_without_students#:#Prüfungsereignisse als Tabelle exportieren ohne Studierende
+export_toolbar_option_list_without_students#:#Prüfungsereignisse als Liste exportieren ohne Studierende
 protocol_date#:#Protokoll Datum
 protocol_creation_date#:#Export erzeugt am
 protocol_show_export#:#Export anzeigen

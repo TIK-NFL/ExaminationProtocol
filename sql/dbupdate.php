@@ -350,3 +350,11 @@ if($ilDB->tableExists($participants_table_name) && !$ilDB->tableColumnExists($pa
     $ilDB->addTableColumn($participants_table_name, 'location_id', $new_column);
 }
 ?>
+
+<#6>
+<?php
+$query = "UPDATE tst_uihk_texa_partic SET participant_status = 0 WHERE participant_status != 2;";
+$ilDB->query($query)->execute();
+$query = "UPDATE tst_uihk_texa_partic SET participant_status = 1 WHERE participant_status = 2;";
+$ilDB->query($query)->execute();
+?>

@@ -9,8 +9,10 @@ config_radiobutton_option_off#:#The examination protocol is turned off everywher
 config_radiobutton_option_manual#:#The examination protocol can be switched on manually for each test object.
 config_radiobutton_option_all#:#Turns on the examination protocol for all test objects.
 config_radiobutton_default_export_title#:#Standard display for the export of events
-config_radiobutton_default_export_table#:#Export events in table form
-config_radiobutton_default_export_list#:#Export events in list form
+config_radiobutton_default_export_table_with_students#:#Export events in table form with students
+config_radiobutton_default_export_list_with_students#:#Export events in list form with students
+config_radiobutton_default_export_table_without_students#:#Export events in table form without students
+config_radiobutton_default_export_list_without_students#:#Export events in list form without students
 
 // tab names
 protocol_tab_name#:#Exam Event Protocol
@@ -108,7 +110,7 @@ event_table_column_supervisor_id_edit#:#Last Edited by
 event_table_column_creator_id#:#Created by
 event_table_column_actions#:#Actions
 event_table_info_supervisors#:#You can add a supervisor under the <b>Supervisors</b> subtab above.</br>
-event_table_info_locations#:#You can add a exam room under the <b>Exam rooms<</b> subtab above.</br>
+event_table_info_locations#:#You can add a exam room under the <b>Exam rooms</b> subtab above.</br>
 event_table_info_participants#:#You can add a participant under the <b>Participants</b> subtab above
 event_table_info_responsible#:#You still need to fill in the settings, in the <b>settings</b> subtab.
 event_table_action#:#Action
@@ -149,8 +151,10 @@ entry_last_update#:#Last Update
 entry_supervisor#:#Supervisor
 
 // export
-export_toolbar_option_table#:#Export examination events as tables
-export_toolbar_option_list#:#Export examination events as list
+export_toolbar_option_table_with_students#:#Export examination events as tables with students
+export_toolbar_option_list_with_students#:#Export examination events as list with students
+export_toolbar_option_table_without_students#:#Export examination events as tables without students
+export_toolbar_option_list_without_students#:#Export examination events as list without students
 protocol_date#:#Protocol date
 protocol_creation_date#:#Export generated on
 protocol_show_export#:#Show Export

@@ -37,6 +37,7 @@ class ilExaminationProtocolDBConnector
 
     public function insertSetting(array $values): void
     {
+
         $primaryKey = ['protocol_id' => ['integer', $this->ilDB->nextId('tst_uihk_texa_general')]];
         $keyValue = array_combine(['test_id',
                                    'exam_responsible_persons',
