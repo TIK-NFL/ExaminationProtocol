@@ -86,13 +86,13 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
      */
     protected function buildToolbar(): void
     {
+
         ilRepositorySearchGUI::fillAutoCompleteToolbar(
             $this,
             $this->toolbar,
             [
                 'auto_complete_name' => $this->lng->txt('user'),
-                'submit_name' => $this->lng->txt('add'),
-                'add_from_container' => $this->testObject->test_id,
+                'submit_name' => $this->lng->txt('add')
             ],
             true
         );
