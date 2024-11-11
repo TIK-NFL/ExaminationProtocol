@@ -122,7 +122,7 @@ class ilExaminationProtocolDBConnector
         return true;
     }
 
-    public function getProtocolIDByTestID(int $test_id): ?string
+    public function getProtocolIDByTestID(int $test_id): ?int
     {
         $query = $this->ilDB->queryF(
             "SELECT protocol_id FROM tst_uihk_texa_general WHERE test_id = %s",

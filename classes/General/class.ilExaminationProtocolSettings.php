@@ -34,8 +34,10 @@ class ilExaminationProtocolSettings
         2 => 'all',
     ];
     public const EXPORT_MODES = [
-        0 => 'table',
-        1 => 'list',
+        0 => 'table_student',
+        1 => 'list_student',
+        2 => 'table_no_student',
+        3 => 'list_no_student',
     ];
     private ilSetting $settings;
     private array $examination_protocol_settings = [];
@@ -95,6 +97,11 @@ class ilExaminationProtocolSettings
     {
         if (!isset($this->examination_protocol_settings['export'])) {
             return null;
+        }
+        if ($this->examination_protocol_settings['export'] == 'table') {
+            return 0;
+        } elseif ($this->examination_protocol_settings['export'] == 'list') {
+            return 1;
         }
         return array_search($this->examination_protocol_settings['export'], self::EXPORT_MODES);
     }

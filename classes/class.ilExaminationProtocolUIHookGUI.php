@@ -75,6 +75,10 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'ilobjectpermissionstatusgui',
         'ilinfoscreengui',
         'ilpropertyformgui',
+        'iltestscreengui',
+        'ilobjtestsettingsmaingui',
+        'iltestpagegui'
+
     ];
 
     /** @var string[] */
