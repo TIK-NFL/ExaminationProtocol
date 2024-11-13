@@ -44,9 +44,9 @@ settings_supervision_radiobutton_option_none#:#Keine Beaufsichtigung
 settings_material_section_title#:#Zugelassene Referenzen und Materialien
 settings_material_radiobutton_title#:#Prüfungsstrategie
 settings_material_radiobutton_option_closed_book#:#Closed-Book
-settings_material_radiobutton_option_closed_book_byline#:#Die Prüfungsteilnehmer dürfen keine externen Materialien oder Ressourcen verwenden.
+settings_material_radiobutton_option_closed_book_byline#:#Die Prüfungsteilnehmende dürfen keine externen Materialien oder Ressourcen verwenden.
 settings_material_radiobutton_option_open_book#:#Open-Book
-settings_material_radiobutton_option_open_book_byline#:#Prüfungsteilnehmerinnen und -teilnehmern ist es gestattet, während der Prüfung externe Hilfsmittel wie Lehrbücher, Notizen oder andere Materialien zu verwenden. Bitte unten angeben.
+settings_material_radiobutton_option_open_book_byline#:#Prüfungsteilnehmende ist es gestattet, während der Prüfung externe Hilfsmittel wie Lehrbücher, Notizen oder andere Materialien zu verwenden. Bitte unten angeben.
 settings_material_radiobutton_option_other#:#Andere
 settings_material_radiobutton_option_other_byline#:#
 settings_material_textarea_additional_information_title#:#Weitere Informationen zur Prüfung
@@ -102,7 +102,7 @@ event_table_column_end#:#Endzeit des Ereignisses
 event_table_column_typ#:#Kategorie
 event_table_column_event#:#Ereignis
 event_table_column_location#:#Prüfungsräume
-event_table_column_student_id#:#Studenteninformation
+event_table_column_student_id#:#Betroffene bearbeiten
 event_table_column_supervisor_id#:#Aufsichtsperson
 event_table_column_timestamp#:#Erstellt am
 event_table_column_timestamp_edit#:#Zuletzt editiert am
@@ -167,7 +167,7 @@ html_supervisors#:#Aufsichtspersonen
 html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
 html_info_headline#:#Weitere Informationen zur Prüfung
 html_participant_headline#:#Prüfungsteilnehmende
-html_participant_status#:#Prüfungsteilnehmer Status
+html_participant_status#:#Prüfungsteilnehmende Status
 
 // utility
 add#:#Hinzufügen
@@ -184,6 +184,6 @@ not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe
 file#:#Datei
 no_entry#:#keinen Eintrag
-status#:#Prüfungsteilnehmer Status
+status#:#Prüfungsteilnehmende Status
 saved#:#Alles wurde gespeichert, denken Sie daran, dass weitere Änderungen ebenfalls gespeichert werden müssen.
 all#:#Alle
