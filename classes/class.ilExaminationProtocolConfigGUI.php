@@ -94,9 +94,13 @@ class ilExaminationProtocolConfigGUI extends ilPluginConfigGUI
 
         $rb_export_default = $this->ui_factory->input()->field()->radio($this->plugin_object->txt('config_radiobutton_default_export_title'))
                                               ->withOption('0',
-                                                  $this->plugin_object->txt('config_radiobutton_default_export_table'))
+                                                  $this->plugin_object->txt('config_radiobutton_default_export_table_with_students'))
                                               ->withOption('1',
-                                                  $this->plugin_object->txt('config_radiobutton_default_export_list'))
+                                                  $this->plugin_object->txt('config_radiobutton_default_export_list_with_students'))
+                                                ->withOption('2',
+                                                    $this->plugin_object->txt('config_radiobutton_default_export_table_without_students'))
+                                                ->withOption('3',
+                                                    $this->plugin_object->txt('config_radiobutton_default_export_list_without_students'))
                                               ->withValue($this->settings->getExportModeKey() ?? '0');
 
         $section_content = [$rb_operation_mode, $rb_export_default];

@@ -65,9 +65,6 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case 'save_location':
                 $this->saveLocation();
                 break;
-            case self::CMD_EDIT:
-                $this->redirectEdit();
-                break;
         }
     }
 
@@ -89,13 +86,13 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
      */
     protected function buildToolbar(): void
     {
+
         ilRepositorySearchGUI::fillAutoCompleteToolbar(
             $this,
             $this->toolbar,
             [
                 'auto_complete_name' => $this->lng->txt('user'),
-                'submit_name' => $this->lng->txt('add'),
-                'add_from_container' => $this->testObject->test_id,
+                'submit_name' => $this->lng->txt('add')
             ],
             true
         );
@@ -231,15 +228,6 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             foreach ($_POST['participants'] as $participant_id) {
                 $this->dbConnector->deleteParticipant($participant_id);
             }
-        }
-        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
-    }
-
-    protected function redirectEdit()
-    {
-        if (isset($this->request->getParsedBody()['participants'])){
-            $_SESSION['examination_protocol']['edit_participant_ids'] = json_encode($this->request->getParsedBody()['participants']);
-            $this->ctrl->redirectByClass(ilExaminationProtocolParticipantsEditGUI::class, self::CMD_SHOW);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }

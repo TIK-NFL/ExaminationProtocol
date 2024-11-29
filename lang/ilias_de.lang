@@ -9,8 +9,10 @@ config_radiobutton_option_off#:#Das Prüfungsprotokoll wird überall ausgeschalt
 config_radiobutton_option_manual#:#Das Prüfungsprotokoll kann manuel für jedes Test Objekte eingeschalten werden.
 config_radiobutton_option_all#:#Schaltet das Prüfungsprotokoll für alle Test Objekte ein.
 config_radiobutton_default_export_title#:#Standart Darstellung für den Export für Events
-config_radiobutton_default_export_table#:#Events in tabellarischer Form
-config_radiobutton_default_export_list#:#Events in Listenform
+config_radiobutton_default_export_table_with_students#:#Events in tabellarischer Form mit Studenten
+config_radiobutton_default_export_list_with_students#:#Events in Listenform mit Studenten
+config_radiobutton_default_export_table_without_students#:#Events in tabellarischer Form ohne Studenten
+config_radiobutton_default_export_list_without_students#:#Events in Listenform ohne Studenten
 
 // tab names
 protocol_tab_name#:#Prüfungsereignis-Protokoll
@@ -42,9 +44,9 @@ settings_supervision_radiobutton_option_none#:#Keine Beaufsichtigung
 settings_material_section_title#:#Zugelassene Referenzen und Materialien
 settings_material_radiobutton_title#:#Prüfungsstrategie
 settings_material_radiobutton_option_closed_book#:#Closed-Book
-settings_material_radiobutton_option_closed_book_byline#:#Die Prüfungsteilnehmer dürfen keine externen Materialien oder Ressourcen verwenden.
+settings_material_radiobutton_option_closed_book_byline#:#Die Prüfungsteilnehmende dürfen keine externen Materialien oder Ressourcen verwenden.
 settings_material_radiobutton_option_open_book#:#Open-Book
-settings_material_radiobutton_option_open_book_byline#:#Prüfungsteilnehmerinnen und -teilnehmern ist es gestattet, während der Prüfung externe Hilfsmittel wie Lehrbücher, Notizen oder andere Materialien zu verwenden. Bitte unten angeben.
+settings_material_radiobutton_option_open_book_byline#:#Prüfungsteilnehmende ist es gestattet, während der Prüfung externe Hilfsmittel wie Lehrbücher, Notizen oder andere Materialien zu verwenden. Bitte unten angeben.
 settings_material_radiobutton_option_other#:#Andere
 settings_material_radiobutton_option_other_byline#:#
 settings_material_textarea_additional_information_title#:#Weitere Informationen zur Prüfung
@@ -100,13 +102,14 @@ event_table_column_end#:#Endzeit des Ereignisses
 event_table_column_typ#:#Kategorie
 event_table_column_event#:#Ereignis
 event_table_column_location#:#Prüfungsräume
-event_table_column_student_id#:#Studenteninformation
+event_table_column_student_id#:#Betroffene bearbeiten
 event_table_column_supervisor_id#:#Aufsichtsperson
 event_table_column_timestamp#:#Erstellt am
 event_table_column_timestamp_edit#:#Zuletzt editiert am
 event_table_column_supervisor_id_edit#:#Zuletzt editiert von
 event_table_column_creator_id#:#Erstellt von
 event_table_column_actions#:#Aktionen
+event_table_column_btn_set_end#:#Ende
 event_table_info_supervisors#:#Sie können unter der obigen Unterregisterkarte <b>Aufsichtspersonen</b> eine Aufsichtsperson hinzufügen.</br>
 event_table_info_locations#:#Sie können unter der obigen Unterregisterkarte <b>Prüfungsräume</b> einen Prüfungsraum hinzufügen.</br>
 event_table_info_participants#:#Sie können unter der obigen Unterregisterkarte <b>Teilnehmer</b> einen Teilnehmer hinzufügen.
@@ -149,8 +152,10 @@ entry_last_update#:#Letzte Änderung
 entry_supervisor#:#Aufsichtsperson
 
 // export
-export_toolbar_option_table#:#Prüfungsereignisse als Tabelle exportieren
-export_toolbar_option_list#:#Prüfungsereignisse als Liste exportieren
+export_toolbar_option_table_with_students#:#Prüfungsereignisse als Tabelle exportieren mit Studierenden
+export_toolbar_option_list_with_students#:#Prüfungsereignisse als Liste exportieren mit Studierenden
+export_toolbar_option_table_without_students#:#Prüfungsereignisse als Tabelle exportieren ohne Studierende
+export_toolbar_option_list_without_students#:#Prüfungsereignisse als Liste exportieren ohne Studierende
 protocol_date#:#Protokoll Datum
 protocol_creation_date#:#Export erzeugt am
 protocol_show_export#:#Export anzeigen
@@ -162,7 +167,7 @@ html_supervisors#:#Aufsichtspersonen
 html_event_headline#:#Ereignisse, die während der Prüfung eingetreten sind
 html_info_headline#:#Weitere Informationen zur Prüfung
 html_participant_headline#:#Prüfungsteilnehmende
-html_participant_status#:#Prüfungsteilnehmer Status
+html_participant_status#:#Prüfungsteilnehmende Status
 
 // utility
 add#:#Hinzufügen
@@ -179,6 +184,6 @@ not_participants#:#Keine Teilnehmer ausgewählt
 size#:#Größe
 file#:#Datei
 no_entry#:#keinen Eintrag
-status#:#Prüfungsteilnehmer Status
+status#:#Prüfungsteilnehmende Status
 saved#:#Alles wurde gespeichert, denken Sie daran, dass weitere Änderungen ebenfalls gespeichert werden müssen.
 all#:#Alle

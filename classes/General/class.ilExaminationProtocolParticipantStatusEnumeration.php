@@ -32,11 +32,7 @@ class ilExaminationProtocolParticipantStatusEnumeration
 {
     private const OPTIONS = [
         0 => 'participant_dropdown_status_registered',
-        1 => 'participant_dropdown_status_cancelled',
-        2 => 'participant_dropdown_status_attending',
-        3 => 'participant_dropdown_status_absent',
-        4 => 'participant_dropdown_status_sick',
-        5 => 'participant_dropdown_status_disqualified',
+        1 => 'participant_dropdown_status_attending',
     ];
 
     /**
@@ -48,10 +44,6 @@ class ilExaminationProtocolParticipantStatusEnumeration
         return [
             0 => $plugin->txt(self::OPTIONS[0]),
             1 => $plugin->txt(self::OPTIONS[1]),
-            2 => $plugin->txt(self::OPTIONS[2]),
-            3 => $plugin->txt(self::OPTIONS[3]),
-            4 => $plugin->txt(self::OPTIONS[4]),
-            5 => $plugin->txt(self::OPTIONS[5]),
         ];
     }
 
@@ -73,14 +65,6 @@ class ilExaminationProtocolParticipantStatusEnumeration
                 return 0;
             case $plugin->txt(self::OPTIONS[1]):
                 return 1;
-            case $plugin->txt(self::OPTIONS[2]):
-                return 2;
-            case $plugin->txt(self::OPTIONS[3]):
-                return 3;
-            case $plugin->txt(self::OPTIONS[4]):
-                return 4;
-            case $plugin->txt(self::OPTIONS[5]):
-                return 5;
             default:
                 return null;
         }
