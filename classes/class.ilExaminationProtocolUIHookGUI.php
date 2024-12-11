@@ -48,7 +48,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
     ];
 
     /** @var string[] */
-    private const ALLOWED_BASE_CLASSES = [
+    private const VISIBLE_BASE_CLASSES = [
         'ilobjtestgui',
         'ilrepositorygui',
         'ilrepositorysearchgui',
@@ -56,7 +56,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
     ];
 
     /** @var string[] */
-    private const ALLOWED_CMD_CLASSES = [
+    private const VISIBLE_CMD_CLASSES = [
         'ilobjtestgui',
         'iltestparticipantsgui',
         'ilobjtestsettingsgeneralgui',
@@ -82,13 +82,14 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
     ];
 
     /** @var string[] */
-    private const FORBIDDEN_CMDS = [
-        'outuserpassdetails',
+    private const INVISIBLE_CMDS = [
         'showquestion',
         'showsolution',
         'showanswerstatistic',
         'assessment',
-        'outcorrectsolution'
+        'outuserpassdetails',
+        'outcorrectsolution',
+        'outparticipantsresultsoverview'
     ];
 
     private Container $dic;
@@ -166,11 +167,10 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
     private function shouldModifyTabs(string $baseClass, string $cmdClass, string $cmd): bool
     {
-        // TODO check deprecation
         return $this->ctrl->getContextObjType() === 'tst'
-            && in_array($baseClass, self::ALLOWED_BASE_CLASSES, true)
-            && in_array($cmdClass, self::ALLOWED_CMD_CLASSES, true)
-            && !in_array($cmd, self::FORBIDDEN_CMDS, true);
+            && in_array($baseClass, self::VISIBLE_BASE_CLASSES, true)
+            && in_array($cmdClass, self::VISIBLE_CMD_CLASSES, true)
+            && !in_array($cmd, self::INVISIBLE_CMDS, true);
     }
 
     private function shouldActivateTab(): bool
@@ -185,7 +185,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
             && isset($lastCall, $secondLastCall)
             && $lastCall['cmdClass'] === 'ilRepositorySearchGUI'
             && $secondLastCall['cmdClass'] === 'ilExaminationProtocolParticipantsGUI'
-            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS, true);
+            && !in_array(strtolower($_REQUEST['cmdClass']), self::INVISIBLE_CMDS, true);
     }
 
     private function shouldActivateSubTab(string $cmdClass): bool
@@ -195,7 +195,7 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
 
         return (in_array($cmdClass, self::SUBTABS, true)
                 || (isset($lastCall) && $lastCall['cmdClass'] === 'ilExaminationProtocolParticipantsGUI'))
-            && !in_array(strtolower($_REQUEST['cmdClass']), self::FORBIDDEN_CMDS, true);
+            && !in_array(strtolower($_REQUEST['cmdClass']), self::INVISIBLE_CMDS, true);
     }
 
     private function addExaminationProtocolTab(): void
