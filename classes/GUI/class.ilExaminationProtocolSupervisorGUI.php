@@ -57,8 +57,6 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
      */
     protected function buildToolbar(): void
     {
-        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
-
         $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
         $textInput = new ilTextInputGUI($this->plugin->txt('supervisor_text_title'), 'designation');
         $this->toolbar->addInputItem($textInput, true);

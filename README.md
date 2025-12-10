@@ -25,26 +25,18 @@ Follow these steps to install the Examination Protocol plugin:
 
 1. Copy the plugin files from this repository to the following directory in your ILIAS installation:
    ```bash
-    ILIAS/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
+    ILIAS/public/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
    ```
 
 2. In the terminal, navigate to the `ExaminationProtocol` folder:
    ```bash
-   cd ILIAS/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
+   cd ILIAS/public/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
    ```
 
 3. Run the following command to install required dependencies:
    ```bash
    composer install --no-dev
    ```
-
-## Dependencies
-
-To use the Examination Protocol plugin, ensure you have the following dependencies:
-
-- **ILIAS**: Version 8 current release
-- **PHP**: Version 8
-- **Composer**: To manage PHP dependencies
 
 ## Configuration
 

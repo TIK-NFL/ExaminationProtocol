@@ -144,7 +144,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
         // TODO catch Exceptions
         $this->tpl->loadStandardTemplate();
         $this->tpl->setLocator();
-        $this->tpl->setTitleIcon('/templates/default/images/standard/icon_tst.svg');
+        $this->tpl->setTitleIcon('./assets/images/standard/icon_tst.svg');
         $this->tpl->setTitle($this->testObject->getTitle());
 
         $lgui = ilObjectListGUIFactory::_getListGUIByType($this->testObject->getType());

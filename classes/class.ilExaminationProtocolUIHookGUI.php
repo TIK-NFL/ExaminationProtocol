@@ -77,7 +77,9 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'ilpropertyformgui',
         'iltestscreengui',
         'ilobjtestsettingsmaingui',
-        'iltestpagegui'
+        'iltestpagegui',
+        'ILIAS\Test\Presentation\TestScreenGUI',
+        'ilrepositorygui'
 
     ];
 

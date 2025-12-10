@@ -53,8 +53,7 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
      * @throws ilCtrlException
      */
     protected function buildToolbar(): void
-    {
-        require_once 'Services/Form/classes/class.ilTextInputGUI.php';
+    {       
         $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
         $textInput = new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location');
         $this->toolbar->addInputItem($textInput, true);
