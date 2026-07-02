@@ -91,7 +91,9 @@ class ilExaminationProtocolUIHookGUI extends ilUIHookPluginGUI
         'assessment',
         'outuserpassdetails',
         'outcorrectsolution',
-        'outparticipantsresultsoverview'
+        'outparticipantsresultsoverview',
+        'post',
+        'createquestion'
     ];
 
     private Container $dic;
