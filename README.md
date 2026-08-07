@@ -1,59 +1,91 @@
 # Examination Protocol
 
 [![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
-![Version](https://img.shields.io/badge/version-v0.5.0-green.svg)
+![Version](https://img.shields.io/badge/version-v0.7.8-green.svg)
 
-Examination Protocol is a plugin that streamlines the process of managing and conducting examinations. This README provides an overview of the plugin's features, installation instructions, configuration options, dependencies, and how to contribute.
+`ExaminationProtocol` is an ILIAS UserInterfaceHook plugin for ILIAS 10. It adds an examination protocol area to ILIAS test objects and supports supervisors, locations, participants, protocol entries and HTML exports.
 
-## Table of Contents
+The plugin id is `texa`.
 
-- [Installation](#installation)
-- [Dependencies](#dependencies)
-- [Configuration](#configuration)
-- [Suggestions](#suggestions)
-- [License](#license)
+## Status
 
+This plugin is currently in beta. Productive use is at your own risk. Please report bugs, unexpected behaviour and suggestions through the usual ILIAS issue process, for example via [Mantis](https://mantis.ilias.de/).
 
-## BETA Disclaimer
-The plugin provided herein is currently in a BETA state of development. It is not recommended for use in production environments. Users are advised that any use of the plugin in a production setting is undertaken at their own risk. The developers and maintainers of the plugin will not be responsible for any consequences arising from the use of this plugin in production systems.
+## Requirements
 
-During this beta phase, user feedback is crucial to improve the plugin's functionality and stability. If you encounter any bugs, unexpected behaviors, or side effects while using the plugin, please let us know. You can submit your feedback by creating a [Mantis](https://mantis.ilias.de/) ticket.
+- ILIAS `10.00` to `10.999`
+- PHP as required by the target ILIAS installation
+- Composer, if dependencies or development tools need to be installed
 
 ## Installation
 
-Follow these steps to install the Examination Protocol plugin:
+Copy the plugin into the ILIAS plugin slot:
 
-1. Copy the plugin files from this repository to the following directory in your ILIAS installation:
-   ```bash
-    ILIAS/public/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
-   ```
+```bash
+ILIAS/public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/ExaminationProtocol/
+```
 
-2. In the terminal, navigate to the `ExaminationProtocol` folder:
-   ```bash
-   cd ILIAS/public/Customizing/global/plugins/UIComponent/UserInterfaceHook/ExaminationProtocol/
-   ```
+Then install or update the plugin in the ILIAS administration:
 
-3. Run the following command to install required dependencies:
-   ```bash
-   composer install --no-dev
-   ```
+1. Open `Administration > Plugins`.
+2. Run `Update` for the plugin slot if required.
+3. Install and activate `ExaminationProtocol`.
+4. Configure the plugin.
+
+For local development, install Composer dependencies from the plugin directory:
+
+```bash
+cd ILIAS/public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/ExaminationProtocol/
+composer install
+```
+
+For productive installations, development dependencies are not required.
 
 ## Configuration
 
-In the plugin configuration menu, you can configure the plugin's behavior:
+The plugin configuration provides global settings:
 
-- Show Examination Protocol: You can choose to display the examination protocol on all ILIAS Test Objects.
-- Hide Examination Protocol: You can choose to hide the examination protocol on all ILIAS Test Objects.
+- Operation mode
+  - `off`: the plugin tab is not shown.
+  - `all`: the plugin tab is shown on writable ILIAS test objects.
+  - `manual`: reserved for later use.
+- Default export mode
+  - table with participants
+  - list with participants
+  - table without participants
+  - list without participants
 
-A manual configuration option is also in development.
+Access to the protocol tab requires write permission on the corresponding ILIAS test object.
 
-## Suggestions
+## Usage
 
-I'm still in the learning how the gears in ILIAS turn and connect to each other.
-Therefore, constructive suggestions for improvement are always welcome.
+After activation and configuration, open an ILIAS test object. The plugin adds an `Examination Protocol` tab. The tab contains subtabs for:
+
+- protocol entries
+- general protocol settings
+- supervisors
+- locations
+- participants
+- export
+
+Exports are generated as HTML files and stored through the ILIAS Resource Storage Service.
+
+## Development
+
+The plugin follows the classic ILIAS plugin structure:
+
+- `plugin.php`: plugin metadata
+- `classes/class.ilExaminationProtocolPlugin.php`: plugin bootstrap and public plugin API
+- `classes/class.ilExaminationProtocolUIHookGUI.php`: tab integration into test objects
+- `classes/class.ilExaminationProtocolConfigGUI.php`: global plugin configuration
+- `classes/GUI/`: object-specific controllers and tables
+- `classes/General/`: database connector, settings, exporter and helper classes
+- `sql/dbupdate.php`: database schema and migrations
+- `templates/default/`: table rows and export templates
+- `lang/`: German and English language files
+
+More details are documented in [design.md](design.md).
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
-
-For more information about the GPLv3 license, you can visit the [GNU website](https://www.gnu.org/licenses/gpl-3.0.en.html).
+This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
