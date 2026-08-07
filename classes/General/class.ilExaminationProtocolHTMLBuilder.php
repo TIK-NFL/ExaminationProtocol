@@ -41,6 +41,7 @@ class ilExaminationProtocolHTMLBuilder
     private array $protocol_settings;
     private array $supervisors;
     private array $locations;
+    private array $location_mapping;
     private array $protocol;
     private array $participants;
     private ilTemplate $tpl;
