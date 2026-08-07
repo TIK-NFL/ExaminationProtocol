@@ -20,28 +20,36 @@ declare(strict_types=1);
 
 namespace ILIAS\Plugin\ExaminationProtocol;
 
-use Exception;
 use ilDate;
 use ilDateTime;
 use ilExaminationProtocolPlugin;
 use ilSystemStyleException;
 use ilTemplate;
 use ilTemplateException;
+use RuntimeException;
 
 /**
- * TODO Refactor out the HTML
- *
  * @author Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
  */
 class ilExaminationProtocolHTMLBuilder
 {
     private const CSS = '/templates/default/export/css/export.css';
-    private ?ilExaminationProtocolPlugin $plugin;
+    public const MODE_TABLE_WITH_PARTICIPANTS = 0;
+    public const MODE_LIST_WITH_PARTICIPANTS = 1;
+    public const MODE_TABLE_EVENTS_ONLY = 2;
+    public const MODE_LIST_EVENTS_ONLY = 3;
+
+    private ilExaminationProtocolPlugin $plugin;
     private ilExaminationProtocolDBConnector $db_connector;
     private array $protocol_settings;
+    private string $page_title;
     private array $supervisors;
     private array $locations;
     private array $location_mapping;
+    private array $supervisor_mapping;
+    private array $participant_user_mapping;
+    private array $student_string_cache = [];
+    private array $login_cache = [];
     private array $protocol;
     private array $participants;
     private ilTemplate $tpl;
@@ -51,31 +59,27 @@ class ilExaminationProtocolHTMLBuilder
     {
         global $DIC;
         $this->ilUser = $DIC['ilUser'];
-        $this->plugin = ilExaminationProtocolPlugin::getInstance();
+        $plugin = ilExaminationProtocolPlugin::getInstance();
+        if ($plugin === null) {
+            throw new RuntimeException('ExaminationProtocol plugin is not initialized.');
+        }
+        $this->plugin = $plugin;
         $this->db_connector = new ilExaminationProtocolDBConnector();
         $protocol_id = intval($this->db_connector->getProtocolIDByTestID($test_id));
         $this->protocol_settings = $this->db_connector->getSettingsByTestID($test_id);
+        $this->page_title = $this->db_connector->getTestTitleById($test_id)
+            . ' [obj_id: ' . $this->protocol_settings['test_id'] . ']';
         $this->protocol = $this->db_connector->getAllProtocolEntriesByProtocolID($protocol_id);
         $this->supervisors = $this->db_connector->getAllSupervisorsByProtocolID($protocol_id);
         $this->locations = $this->db_connector->getAllLocationsByProtocolID($protocol_id);
         $this->location_mapping = $this->buildLocationMapping();
+        $this->supervisor_mapping = array_column($this->supervisors, 'designation', 'supervisor_id');
         $this->participants = $this->db_connector->getAllParticipantsByProtocolID($protocol_id);
+        $this->participant_user_mapping = array_column($this->participants, 'usr_id', 'participant_id');
     }
 
-    /**
-     * @throws ilTemplateException
-     * @throws ilSystemStyleException
-     */
-    private function buildFooter()
+    private function setBlock(ilTemplate $tpl, string $key, string $value): void
     {
-        $footer_tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.footer_block.html',
-            true, true);
-        $this->setBlock($this->tpl, 'FOOTER_BLOCK', $footer_tpl->get());
-    }
-
-    private function setBlock(ilTemplate $tpl, string $key, string $value)
-    {
-        //TODO catch exception
         $tpl->setCurrentBlock($key);
         $tpl->setVariable($key, $value);
         $tpl->parseCurrentBlock();
@@ -86,7 +90,6 @@ class ilExaminationProtocolHTMLBuilder
      */
     public function buildPage(int $table_mode): string
     {
-        // TODO Catch exceptions
         $this->tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.construct.html',
             true, true);
         $this->buildHeader();
@@ -99,13 +102,11 @@ class ilExaminationProtocolHTMLBuilder
     /**
      * @throws ilTemplateException
      */
-    private function buildHeader()
+    private function buildHeader(): void
     {
         $css = file_get_contents($this->plugin->getDirectory() . self::CSS);
         $this->setBlock($this->tpl, 'CSS_BLOCK', $css);
-        $test_title = $this->db_connector->getTestTitleById(intval($this->protocol_settings['test_id']));
-        $page_title = $test_title . " [obj_id: " . $this->protocol_settings['test_id'] . "]";
-        $this->setBlock($this->tpl, 'TITLE', $page_title);
+        $this->setBlock($this->tpl, 'TITLE', $this->page_title);
     }
 
     /**
@@ -113,7 +114,7 @@ class ilExaminationProtocolHTMLBuilder
      * @throws ilTemplateException
      * @throws \ilDateTimeException
      */
-    private function buildInfo()
+    private function buildInfo(): void
     {
         $info_tpl = new ilTemplate($this->plugin->getDirectory() . '/templates/default/export/tpl.info_block.html',
             true, true);
@@ -121,7 +122,7 @@ class ilExaminationProtocolHTMLBuilder
         $no_entry = $this->plugin->txt('no_entry');
 
         $blocks = [
-            'EXAM_TITLE' => $this->getPageTitle(),
+            'EXAM_TITLE' => $this->page_title,
             'EXAM_RESPONSIBLE_TEXT' => $this->getPropertyValue('exam_responsible_persons',
                 'settings_general_text_responsible_persons', $no_entry),
             'HEADLINE_INFO' => $this->plugin->txt('html_info_headline'),
@@ -154,12 +155,6 @@ class ilExaminationProtocolHTMLBuilder
         }
 
         $this->setBlock($this->tpl, 'INFO_BLOCK', $info_tpl->get());
-    }
-
-    private function getPageTitle(): string
-    {
-        $test_title = $this->db_connector->getTestTitleById(intval($this->protocol_settings['test_id']));
-        return $test_title . " [obj_id: " . $this->protocol_settings['test_id'] . "]";
     }
 
     private function getPropertyValue(string $property, string $prefix, string $default): string
@@ -224,41 +219,29 @@ class ilExaminationProtocolHTMLBuilder
 
     private function getLocationsList(): string
     {
-        //if ($this->protocol_settings['location_mode'] == 0) {
         $locations_list = implode(", ", array_column($this->locations, 'designation'));
         return $locations_list ?: $this->plugin->txt('no_entry');
-        //}
         //return '';
     }
 
     private function buildLocationMapping(): array
     {
-        $locationMap = [];
-        foreach ($this->locations as $location) {
-            $locationMap[$location['location_id']] = $location['designation'];
-        }
-        return $locationMap;
+        return array_column($this->locations, 'designation', 'location_id');
     }
 
     private function getDesignationForLocationID(int $location_id): string
     {
-        if ($location_id == 0){
-            return $this->plugin->txt('participant_no_location');
-        } else {
-            return $this->location_mapping[$location_id];
-        }
+        return $this->location_mapping[$location_id]
+            ?? $this->plugin->txt('participant_no_location');
     }
 
     /**
      * @throws ilSystemStyleException
      * @throws ilTemplateException
      */
-    private function buildEvents(int $table_mode)
+    private function buildEvents(int $table_mode): void
     {
-        $mode = false;
-        if ($table_mode == 0 || $table_mode == 2) {
-            $mode = true;
-        }
+        $mode = in_array($table_mode, [self::MODE_TABLE_WITH_PARTICIPANTS, self::MODE_TABLE_EVENTS_ONLY], true);
         $event_options = ilExaminationProtocolEventEnumeration::getAllOptionsInLanguage();
         $event_tpl = $this->initializeTemplate($mode);
         $this->setBlock($event_tpl, 'HEADLINE_EVENTS', $this->plugin->txt('html_event_headline'));
@@ -336,54 +319,59 @@ class ilExaminationProtocolHTMLBuilder
 
     private function formatDateTime(string $datetime): ilDateTime
     {
-        // TODO Catch Exception
         return new ilDateTime($datetime, IL_CAL_DATETIME, 'UTC');
     }
 
     private function buildStudentIDs(int $entry_id): string
     {
-        $student_ids = '';
-        $participants = $this->db_connector->getAllProtocolParticipants($entry_id);
-        foreach ($participants as $participant) {
-            $usr_id = $this->db_connector->getUserIDbyParticipantID(intval($participant['participant_id']));
-            if (isset($usr_id)) {
-                $student_ids .= $this->buildStudentString($usr_id) . "</br>";
+        $student_ids = [];
+        foreach ($this->db_connector->getAllProtocolParticipants($entry_id) as $participant) {
+            $participant_id = (int) $participant['participant_id'];
+            $user_id = $this->participant_user_mapping[$participant_id] ?? null;
+            if ($user_id !== null) {
+                $student_ids[] = $this->buildStudentString((int) $user_id);
             }
         }
-        return $student_ids;
+        return implode('<br>', $student_ids);
     }
 
     private function buildStudentString(int $usr_id): string
     {
+        if (array_key_exists($usr_id, $this->student_string_cache)) {
+            return $this->student_string_cache[$usr_id];
+        }
         $matriculation = $this->db_connector->getMatriculationByUserID($usr_id);
-        $res = $this->db_connector->getUsernameByUserID($usr_id);
-        return $res['lastname'] . ", " . $res['firstname'] . " ($matriculation, [" . $res['login'] . "])";
+        $user = $this->db_connector->getUsernameByUserID($usr_id);
+        if ($user === null) {
+            return $this->student_string_cache[$usr_id] = '';
+        }
+        return $this->student_string_cache[$usr_id] =
+            $user['lastname'] . ', ' . $user['firstname']
+            . ' (' . $matriculation . ', [' . $user['login'] . '])';
     }
 
     private function getLocation(int $location_id): string
     {
-        if ($this->protocol_settings['location_mode'] == '0' && $location_id != 0) {
-            return $this->db_connector->getLocationDesignationByLocationID($location_id);
-        } else {
-            return $this->plugin->txt('entry_dropdown_location_no_location');
+        if ((int) $this->protocol_settings['location_mode'] === 0 && $location_id !== 0) {
+            return $this->location_mapping[$location_id]
+                ?? $this->plugin->txt('entry_dropdown_location_no_location');
         }
+        return $this->plugin->txt('entry_dropdown_location_no_location');
     }
 
     private function getSupervisor(int $supervisor_id): string
     {
-        if ($supervisor_id != 0) {
-            return $this->db_connector->getSupervisorBySupervisorID($supervisor_id);
-        } else {
-            return $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
-        }
+        return $this->supervisor_mapping[$supervisor_id]
+            ?? $this->plugin->txt('entry_dropdown_supervisor_no_supervisor');
     }
 
     private function getUserLogin(int $user_id): string
     {
-        return $this->db_connector->getLoginByUserID($user_id);
+        return $this->login_cache[$user_id]
+            ??= $this->db_connector->getLoginByUserID($user_id);
     }
 
-    private function setRowBlocks(ilTemplate $row_tpl, array $row_data)
+    private function setRowBlocks(ilTemplate $row_tpl, array $row_data): void
     {
         $this->setBlock($row_tpl, 'START_VALUE',
             $row_data['start_datetime']->get(IL_CAL_FKT_DATE, 'Y.m.d H:i', $this->ilUser->getTimezone()));
@@ -406,9 +394,9 @@ class ilExaminationProtocolHTMLBuilder
      * @throws ilSystemStyleException
      * @throws ilTemplateException
      */
-    private function buildParticipants(int $table_mode)
+    private function buildParticipants(int $table_mode): void
     {
-        if ($table_mode == 2 || $table_mode == 3) {
+        if (in_array($table_mode, [self::MODE_TABLE_EVENTS_ONLY, self::MODE_LIST_EVENTS_ONLY], true)) {
             return;
         }
 
@@ -445,9 +433,9 @@ class ilExaminationProtocolHTMLBuilder
                 $this->getDesignationForLocationID(intval($first['location_id'])));
             if ($second) {
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STUDENT_VALUE',
-                    $this->buildStudentString(intval($second['usr_id'])));
+                    $second['name']);
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_STATUS_VALUE',
-                    ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($first['participant_status'])));
+                    ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(intval($second['participant_status'])));
                 $this->setBlock($participant_row_tpl, 'PARTICIPANT_TWO_LOCATION_VALUE',
                     $this->getDesignationForLocationID(intval($second['location_id'])));
             }
