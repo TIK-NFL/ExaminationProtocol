@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -18,6 +19,7 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Data\Order;
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 
 /**
@@ -27,33 +29,63 @@ use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseControlle
  */
 class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseController
 {
-    /**
-     * @throws ilCtrlException
-     */
+    private const TABLE_ID = 'texa_location';
+    private const TABLE_ROW_IDS = 'location_ids';
+
+
     public function __construct()
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::LOCATION_TAB_ID);
-        $this->table = new ilExaminationProtocolLocationTableGUI($this, self::CMD_SHOW, '', $this->protocolHasEntries);
+        $this->initTableActionParameters(self::TABLE_ID, self::TABLE_ROW_IDS);
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    public function executeCommand(): void
+    {
+        if ($this->handleTableAction()) {
+            return;
+        }
+        parent::executeCommand();
+    }
+
     protected function buildGUI(): void
     {
         $this->buildToolbar();
-        $locations = $this->dbConnector->getAllLocationsByProtocolID($this->protocolID);
-        $this->table->setData($locations);
-        $this->tpl->setContent($this->table->getHTML());
+        $this->tpl->setContent($this->buildTable());
         $this->tpl->printToStdout();
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    protected function buildTable(): string
+    {
+        $table = $this->uiFactory->table()->data(
+            new ilExaminationProtocolLocationTableData(
+                $this->dbConnector->getAllLocationsByProtocolID($this->protocolID)
+            ),
+            $this->plugin->txt('location_table_title'),
+            [
+                'designation' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('location_table_column_location')
+                ),
+            ]
+        )
+            ->withId(self::TABLE_ID)
+            ->withOrder(new Order('designation', Order::ASC))
+            ->withRequest($this->request);
+
+        if (!$this->protocolHasEntries) {
+            $table = $table->withActions([
+                self::CMD_DELETE => $this->getMultiTableAction(
+                    $this->lng->txt('delete'),
+                    self::CMD_DELETE
+                ),
+            ]);
+        }
+
+        return $this->renderer->render($table);
+    }
+
     protected function buildToolbar(): void
-    {       
+    {
         $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
         $textInput = new ilTextInputGUI($this->plugin->txt('location_text_title'), 'location');
         $this->toolbar->addInputItem($textInput, true);
@@ -64,22 +96,31 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
         }
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    private function handleTableAction(): bool
+    {
+        $action = $this->getTableAction();
+        if ($action === null) {
+            return false;
+        }
+        if ($action !== self::CMD_DELETE || $this->protocolHasEntries) {
+            return false;
+        }
+
+        foreach ($this->getTableRowIds() as $location_id) {
+            $this->dbConnector->deleteLocation((string) $location_id);
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+        return true;
+    }
+
     protected function deleteContent(): void
     {
-        if (!is_null($_POST['locations'])) {
-            foreach ($_POST['locations'] as $location) {
-                $this->dbConnector->deleteLocation($location);
-            }
+        foreach ($_POST['locations'] ?? [] as $location_id) {
+            $this->dbConnector->deleteLocation((string) $location_id);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    /**
-     * @throws ilCtrlException
-     */
     protected function saveContent(): void
     {
         $location = $_POST['location'] ?? '';
@@ -98,11 +139,9 @@ class ilExaminationProtocolLocationGUI extends ilExaminationProtocolTableBaseCon
 
     protected function applyFilter(): void
     {
-
     }
 
     protected function resetFilter(): void
     {
-
     }
 }

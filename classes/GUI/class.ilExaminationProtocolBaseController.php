@@ -41,6 +41,7 @@ use ilObjTest;
 use ilTabsGUI;
 use ilToolbarGUI;
 use ilUIPluginRouterGUI;
+use ilUIService;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -68,7 +69,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
     protected Container $dic;
     protected ilLanguage $lng;
     protected ilCtrl $ctrl;
-    protected \ILIAS\HTTP\Services $http;
+    protected \ILIAS\HTTP\GlobalHttpState $http;
     protected ServerRequestInterface $request;
     protected ilGlobalTemplateInterface $tpl;
     protected ilTabsGUI $tabs;
@@ -76,6 +77,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
     protected \ILIAS\UI\Factory $uiFactory;
     protected Factory $fieldFactory;
     protected Renderer $renderer;
+    protected ilUIService $uiService;
     protected ?ilObjTest $testObject = null;
     protected Services $irss;
 
@@ -109,6 +111,7 @@ abstract class ilExaminationProtocolBaseController extends ilObject2GUI
         $this->uiFactory = $DIC->ui()->factory();
         $this->fieldFactory = $this->uiFactory->input()->field();
         $this->renderer = $DIC->ui()->renderer();
+        $this->uiService = $DIC->uiService();
         $this->tabs = $DIC->tabs();
         $this->toolbar = $DIC['ilToolbar'];
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -18,6 +19,7 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Data\Order;
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 
 /**
@@ -27,34 +29,61 @@ use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseControlle
  */
 class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseController
 {
-    /**
-     * @throws ilDatabaseException
-     * @throws ilObjectNotFoundException
-     * @throws ilCtrlException
-     * @throws ilException
-     */
+    private const TABLE_ID = 'texa_supervisor';
+    private const TABLE_ROW_IDS = 'supervisor_ids';
+
+
     public function __construct()
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::SUPERVISOR_TAB_ID);
-        $this->table = new ilExaminationProtocolSupervisorTableGUI($this, self::CMD_SHOW, '', $this->protocolHasEntries);
+        $this->initTableActionParameters(self::TABLE_ID, self::TABLE_ROW_IDS);
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    public function executeCommand(): void
+    {
+        if ($this->handleTableAction()) {
+            return;
+        }
+        parent::executeCommand();
+    }
+
     protected function buildGUI(): void
     {
         $this->buildToolbar();
-        $supervisors = $this->dbConnector->getAllSupervisorsByProtocolID((int)$this->protocolID);
-        $this->table->setData($supervisors);
-        $this->tpl->setContent($this->table->getHTML());
+        $this->tpl->setContent($this->buildTable());
         $this->tpl->printToStdout();
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    protected function buildTable(): string
+    {
+        $table = $this->uiFactory->table()->data(
+            new ilExaminationProtocolSupervisorTableData(
+                $this->dbConnector->getAllSupervisorsByProtocolID((int) $this->protocolID)
+            ),
+            $this->plugin->txt('supervisor_table_title'),
+            [
+                'designation' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('supervisor_table_column_name')
+                ),
+            ]
+        )
+            ->withId(self::TABLE_ID)
+            ->withOrder(new Order('designation', Order::ASC))
+            ->withRequest($this->request);
+
+        if (!$this->protocolHasEntries) {
+            $table = $table->withActions([
+                self::CMD_DELETE => $this->getMultiTableAction(
+                    $this->lng->txt('delete'),
+                    self::CMD_DELETE
+                ),
+            ]);
+        }
+
+        return $this->renderer->render($table);
+    }
+
     protected function buildToolbar(): void
     {
         $this->toolbar->setFormAction($this->ctrl->getFormAction($this, self::CMD_SAVE));
@@ -69,28 +98,37 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
         }
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    private function handleTableAction(): bool
+    {
+        $action = $this->getTableAction();
+        if ($action === null) {
+            return false;
+        }
+        if ($action !== self::CMD_DELETE || $this->protocolHasEntries) {
+            return false;
+        }
+
+        foreach ($this->getTableRowIds() as $supervisor_id) {
+            $this->dbConnector->deleteSupervisor((string) $supervisor_id);
+        }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+        return true;
+    }
+
     protected function deleteContent(): void
     {
-        if (!empty($_POST['supervisors'])) {
-            foreach ($_POST['supervisors'] as $supervisor) {
-                $this->dbConnector->deleteSupervisor($supervisor);
-            }
+        foreach ($_POST['supervisors'] ?? [] as $supervisor_id) {
+            $this->dbConnector->deleteSupervisor((string) $supervisor_id);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    /**
-     * @throws ilCtrlException
-     */
     protected function saveContent(): void
     {
-        $designation = $_POST['designation'];
-        $supervisors = $this->dbConnector->getAllSupervisorsByProtocolID((int)$this->protocolID);
+        $designation = $_POST['designation'] ?? '';
+        $supervisors = $this->dbConnector->getAllSupervisorsByProtocolID((int) $this->protocolID);
 
-        if (!in_array($designation, $supervisors, true)) {
+        if ($designation !== '' && !in_array($designation, array_column($supervisors, 'designation'), true)) {
             $values = [
                 ['integer', $this->protocolID],
                 ['text', $designation],
@@ -103,11 +141,9 @@ class ilExaminationProtocolSupervisorGUI extends ilExaminationProtocolTableBaseC
 
     protected function applyFilter(): void
     {
-
     }
 
     protected function resetFilter(): void
     {
-
     }
 }

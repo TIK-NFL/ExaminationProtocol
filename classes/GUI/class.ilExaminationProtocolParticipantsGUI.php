@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -18,8 +19,11 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Data\Order;
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnumeration;
+use ILIAS\UI\Component\Input\Container\Filter\Standard as FilterComponent;
+use ILIAS\UI\Component\Table\Data as DataTable;
 
 /**
  * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -28,17 +32,24 @@ use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnume
  */
 class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBaseController
 {
+    private const TABLE_ID = 'texa_participant';
+    private const TABLE_ROW_IDS = 'participant_ids';
+    private const ACTION_STATUS_PREFIX = 'status_';
+    private const ACTION_LOCATION_PREFIX = 'location_';
 
     public function __construct()
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::PARTICIPANT_TAB_ID);
-
+        $this->initTableActionParameters(self::TABLE_ID, self::TABLE_ROW_IDS);
     }
 
     public function executeCommand(): void
     {
-        $cmd = $this->ctrl->getCmd();
+        if ($this->handleTableAction()) {
+            return;
+        }
+
         parent::executeCommand();
         switch ($this->ctrl->getCmd()) {
             case '':
@@ -52,161 +63,160 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
             case self::CMD_ADD_PARTICIPANTS:
                 $this->handleUserSearchCommands();
                 break;
-            case 'post':
-                break;
             case 'addUser':
             case 'showSearchSelected':
             case 'handleMultiCommand':
                 $this->addUser();
                 break;
-            case 'save_status':
-                $this->saveContent();
-                break;
-            case 'save_location':
-                $this->saveLocation();
-                break;
         }
     }
 
-    /**
-     * @throws ilCtrlException
-     * @throws ilException
-     */
     protected function buildGUI(): void
     {
         $this->buildToolbar();
-        $this->buildTable();
-        $this->loadData();
-        $this->tpl->setContent($this->table->getHTML());
+        [$filter, $table] = $this->buildTableComponents();
+        $this->tpl->setContent($this->renderer->render([$filter, $table]));
         $this->tpl->printToStdout();
     }
 
-    /**
-     * @throws ilCtrlException
-     */
     protected function buildToolbar(): void
     {
-        $tolbarFunctions = [
+        $toolbar_functions = [
             'auto_complete_name' => $this->lng->txt('user'),
-            'submit_name' => $this->lng->txt('add')
+            'submit_name' => $this->lng->txt('add'),
         ];
-        // try to prevent posible / reported errors
-        if ($this->testObject->getRefId() != 0){
-            $tolbarFunctions['add_from_container'] =  $this->testObject->getRefId();
+        if ($this->testObject->getRefId() !== 0) {
+            $toolbar_functions['add_from_container'] = $this->testObject->getRefId();
         }
         ilRepositorySearchGUI::fillAutoCompleteToolbar(
             $this,
             $this->toolbar,
-            $tolbarFunctions,
+            $toolbar_functions,
             true
         );
 
-        $btn = $this->uiFactory->button()->standard(
+        $this->toolbar->addComponent($this->uiFactory->button()->standard(
             $this->plugin->txt('participant_btn_add_participants_title'),
             $this->ctrl->getLinkTargetByClass('ilRepositorySearchGUI')
-        );
-        $this->toolbar->addComponent($btn);
+        ));
     }
 
-    protected function buildTable(): void
+    /** @return array{0: FilterComponent, 1: DataTable} */
+    private function buildTableComponents(): array
     {
-        $disabled = $this->protocolHasEntries;
+        $filter = $this->buildParticipantFilter(self::TABLE_ID . '_filter');
+        $table = $this->uiFactory->table()->data(
+            new ilExaminationProtocolParticipantsTableData($this->getParticipantRecords()),
+            $this->plugin->txt('participant_table_title'),
+            [
+                'name' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('participant_table_column_name')
+                ),
+                'login' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('participant_table_column_login')
+                ),
+                'matriculation' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('participant_table_column_mrt')
+                ),
+                'email' => $this->uiFactory->table()->column()->eMail(
+                    $this->plugin->txt('participant_table_column_email')
+                ),
+                'location' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('location_table_column_location')
+                ),
+                'status' => $this->uiFactory->table()->column()->text(
+                    $this->plugin->txt('participant_table_column_status')
+                ),
+            ]
+        )
+            ->withId(self::TABLE_ID)
+            ->withActions($this->getParticipantActions())
+            ->withFilter($this->uiService->filter()->getData($filter))
+            ->withOrder(new Order('matriculation', Order::ASC))
+            ->withRequest($this->request);
 
-        $this->table = new ilExaminationProtocolParticipantsTableGUI($this, self::CMD_SHOW, '', $disabled, $this->location_mapping);
-        $this->table->setFilterCommand(self::CMD_APPLY_FILTER);
-        $this->table->setResetCommand(self::CMD_RESET_FILTER);
+        return [$filter, $table];
     }
 
-    protected function loadData(): void
+    /** @return array<string, ILIAS\UI\Component\Table\Action\Action> */
+    private function getParticipantActions(): array
     {
-        [$participantLogin, $participantName, $participantMatriculation, $participantStatus, $participantLocation]
-            = $this->loadParticipantFilters();
-
-        $data = $this->dbConnector->getAllParticipantsByUserIDandFilter(
-            $this->protocolID,
-            $participantLogin,
-            $participantName,
-            $participantMatriculation,
-            $participantStatus,
-            $participantLocation
-        );
-
-        foreach ($data as $index => $entry) {
-            $data[$index]['status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
-                intval($entry['participant_status'])
+        $actions = [];
+        if (!$this->protocolHasEntries) {
+            $actions[self::CMD_DELETE] = $this->getMultiTableAction($this->lng->txt('delete'), self::CMD_DELETE);
+        }
+        foreach (ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage() as $id => $label) {
+            $action = self::ACTION_STATUS_PREFIX . $id;
+            $actions[$action] = $this->getMultiTableAction(
+                $this->plugin->txt('participant_execute_status') . ': ' . $label,
+                $action
             );
-            if (is_null($entry['designation'])){
-                $data[$index]['location'] = $this->plugin->txt('participant_no_location');
-            } else {
-                $data[$index]['location'] = $entry['designation'];
-            }
         }
-
-        $this->table->setData($data);
+        foreach ($this->location_mapping as $id => $label) {
+            $action = self::ACTION_LOCATION_PREFIX . $id;
+            $actions[$action] = $this->getMultiTableAction(
+                $this->plugin->txt('participant_execute_location') . ': ' . $label,
+                $action
+            );
+        }
+        return $actions;
     }
 
-    private function loadParticipantFilters(): array
+    /** @return array<int, array<string, mixed>> */
+    private function getParticipantRecords(): array
     {
-        if (isset($_SESSION['form_texa_participant_login'])) {
-            $participantLogin = unserialize($_SESSION['form_texa_participant_login']);
-            if (!$participantLogin){
-                $participantLogin = '';
-            }
-        } else {
-            $participantLogin = '';
+        $records = $this->dbConnector->getAllParticipantsByUserIDandFilter(
+            $this->protocolID,
+            '',
+            '',
+            '',
+            null,
+            null
+        );
+        foreach ($records as &$record) {
+            $record['status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
+                (int) $record['participant_status']
+            );
+            $record['location'] = $record['designation'] ?? $this->plugin->txt('participant_no_location');
         }
-
-        if (isset($_SESSION['form_texa_participant_name'])) {
-            $participantName = unserialize($_SESSION['form_texa_participant_name']);
-            if (!$participantName){
-                $participantName = '';
-            }
-        } else {
-            $participantName = '';
-        }
-
-        if (isset($_SESSION['form_texa_participant_matriculation'])) {
-            $participantMatriculation = unserialize($_SESSION['form_texa_participant_matriculation']);
-            if (!$participantMatriculation){
-                $participantMatriculation = '';
-            }
-        } else {
-            $participantMatriculation = '';
-        }
-
-        if (isset($_SESSION['form_texa_participant_location'])) {
-            $participantLocation = unserialize($_SESSION['form_texa_participant_location']);
-            if ($participantLocation == '-1' ){
-                $participantLocation = null;
-            }else {
-                $participantLocation = intval($participantLocation);
-            }
-        } else {
-            $participantLocation = null;
-        }
-
-        if (isset($_SESSION['form_texa_participant_status'])) {
-            $participantStatus = unserialize($_SESSION['form_texa_participant_status']);
-            if ($participantStatus == '-1'){
-                $participantStatus = null;
-            } else {
-                $participantStatus = intval($participantStatus);
-            }
-        } else {
-            $participantStatus = null;
-        }
-
-        return [$participantLogin, $participantName, $participantMatriculation, $participantStatus, $participantLocation];
+        unset($record);
+        return $records;
     }
 
-    /**
-     * @throws ilCtrlException
-     */
+    private function handleTableAction(): bool
+    {
+        $action = $this->getTableAction();
+        if ($action === null) {
+            return false;
+        }
+        $ids = array_map('intval', $this->getTableRowIds());
+
+        if ($action === self::CMD_DELETE && !$this->protocolHasEntries) {
+            foreach ($ids as $participant_id) {
+                $this->dbConnector->deleteParticipant((string) $participant_id);
+            }
+        } elseif (str_starts_with($action, self::ACTION_STATUS_PREFIX)) {
+            $status = (int) substr($action, strlen(self::ACTION_STATUS_PREFIX));
+            foreach ($ids as $participant_id) {
+                $this->dbConnector->updateParticipantStatus($status, $participant_id);
+            }
+        } elseif (str_starts_with($action, self::ACTION_LOCATION_PREFIX)) {
+            $location_id = (int) substr($action, strlen(self::ACTION_LOCATION_PREFIX));
+            foreach ($ids as $participant_id) {
+                $this->dbConnector->updateParticipantLocation($location_id, $participant_id);
+            }
+        } else {
+            return false;
+        }
+
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+        return true;
+    }
+
     protected function handleUserSearchCommands(): void
     {
         $rep_search = new ilRepositorySearchGUI();
-
-        $ref_id = intval($this->request->getQueryParams()['ref_id']);
+        $ref_id = (int) ($this->request->getQueryParams()['ref_id'] ?? 0);
         $rep_search->addUserAccessFilterCallable(function ($user_id) use ($ref_id) {
             return $GLOBALS['DIC']->access()->filterUserIdsByRbacOrPositionOfCurrentUser(
                 'render',
@@ -222,138 +232,64 @@ class ilExaminationProtocolParticipantsGUI extends ilExaminationProtocolTableBas
         $this->tpl->printToStdout();
     }
 
-    /**
-     * @throws ilCtrlException
-     * @throws JsonException
-     */
     protected function deleteContent(): void
     {
-        if (!is_null($_POST['participants'])) {
-            foreach ($_POST['participants'] as $participant_id) {
-                $this->dbConnector->deleteParticipant($participant_id);
-            }
+        foreach ($_POST['participants'] ?? [] as $participant_id) {
+            $this->dbConnector->deleteParticipant((string) $participant_id);
         }
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+    }
+
+    protected function saveContent(): void
+    {
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
     protected function saveUser(int $user_id, int $location_id): void
     {
-
         if (!$this->dbConnector->isUserInProtocol($this->protocolID, $user_id)) {
-            $values = [
+            $this->dbConnector->insertParticipant([
                 ['integer', $this->protocolID],
                 ['integer', $user_id],
                 ['integer', 0],
                 ['integer', $location_id],
-            ];
-            $this->dbConnector->insertParticipant($values);
+            ]);
         }
     }
 
-    /**
-     * @throws ilCtrlException
-     */
-    protected function saveContent(): void
-    {
-        if (!is_null($_POST['participants'])) {
-            foreach ($_POST['participants'] as $participant_id) {
-                if (intval($_POST['participant_status_2']) >= intval($_POST['participant_status'])) {
-                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status_2']), intval($participant_id));
-                } else {
-                    $this->dbConnector->updateParticipantStatus(intval($_POST['participant_status']), intval($participant_id));
-                }
-            }
-        }
-        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
-    }
-
-    protected function saveLocation(): void
-    {
-        if (!is_null($_POST['participants'])) {
-            foreach ($_POST['participants'] as $participant_id) {
-                if (intval($_POST['participant_location_2']) >= intval($_POST['participant_location'])) {
-                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location_2']), intval($participant_id));
-                } else {
-                    $this->dbConnector->updateParticipantLocation(intval($_POST['participant_location']), intval($participant_id));
-                }
-            }
-        }
-        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
-    }
-
-    /**
-     * @throws ilCtrlException
-     * @throws JsonException
-     */
     public function addUser(array $user_ids = []): void
     {
-        //TODO Fix this "if" mess
-        $parsed_Body = $this->request->getParsedBody();
-        if (empty($user_ids)) {
-            $query_Params = $this->request->getQueryParams();
-
-            if (!empty($query_Params['selected_id'])) {
-                $user_ids[] = $query_Params['selected_id'];
-            } elseif (!empty($query_Params['user'])) {
-                $user_ids = $query_Params['user'];
-            } else {
-                if (!empty($parsed_Body['selected_id'])) {
-                    $user_ids[] = $parsed_Body['selected_id'];
-
-                } elseif (!empty($parsed_Body['user'])) {
-                    $user_ids = $parsed_Body['user'];
-                }
-
+        $parsed_body = $this->request->getParsedBody();
+        if ($user_ids === []) {
+            $query_params = $this->request->getQueryParams();
+            if (!empty($query_params['selected_id'])) {
+                $user_ids[] = $query_params['selected_id'];
+            } elseif (!empty($query_params['user'])) {
+                $user_ids = $query_params['user'];
+            } elseif (!empty($parsed_body['selected_id'])) {
+                $user_ids[] = $parsed_body['selected_id'];
+            } elseif (!empty($parsed_body['user'])) {
+                $user_ids = $parsed_body['user'];
             }
         }
+
         $location_id = 0;
-        if (isset($parsed_Body['selectedCommand_2'])){
-            if ($parsed_Body['selectedCommand_2'] >= $parsed_Body['selectedCommand']) {
-                $location_id = intval($parsed_Body['selectedCommand_2']);
-            } else {
-                $location_id = intval($parsed_Body['selectedCommand']);
-            }
+        if (isset($parsed_body['selectedCommand_2'])) {
+            $location_id = (int) max($parsed_body['selectedCommand_2'], $parsed_body['selectedCommand']);
         }
         foreach ($user_ids as $user_id) {
-            $this->saveUser(intval($user_id), $location_id);
+            $this->saveUser((int) $user_id, $location_id);
         }
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    /**
-     * @throws ilException
-     * @throws ilCtrlException
-     */
     protected function applyFilter(): void
     {
-        $this->buildToolbar();
-        $this->buildTable();
-        $this->table->writeFilterToSession();
-        $this->table->resetOffset();
-        $this->loadData();
-        $this->tpl->setContent($this->table->getHTML());
-        $this->tpl->printToStdout();
+        $this->buildGUI();
     }
 
-    /**
-     * @throws ilException
-     * @throws ilCtrlException
-     */
     protected function resetFilter(): void
     {
-        $this->buildToolbar();
-        $this->buildTable();
-        $this->table->resetOffset();
-        $this->table->resetFilter();
-
-        $_SESSION['form_texa_participant_login'] = '';
-        $_SESSION['form_texa_participant_name'] = '';
-        $_SESSION['form_texa_participant_matriculation'] = '';
-        $_SESSION['form_texa_participant_status'] = null;
-        $_SESSION['form_texa_participant_location'] = null;
-
-        $this->loadData();
-        $this->tpl->setContent($this->table->getHTML());
-        $this->tpl->printToStdout();
+        $this->buildGUI();
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -18,6 +19,7 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Data\Order;
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnumeration;
 
@@ -28,90 +30,159 @@ use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolParticipantStatusEnume
  */
 class ilExaminationProtocolParticipantsEditGUI extends ilExaminationProtocolTableBaseController
 {
+    private const TABLE_ID = 'texa_participant_edit';
+    private const TABLE_ROW_IDS = 'participant_ids';
+    private const ACTION_STATUS_PREFIX = 'status_';
+    private const ACTION_LOCATION_PREFIX = 'location_';
+
     public function __construct()
     {
         parent::__construct();
         $this->tabs->activateSubTab(self::PARTICIPANT_TAB_ID);
-
+        $this->initTableActionParameters(self::TABLE_ID, self::TABLE_ROW_IDS);
     }
 
-    /**
-     * @throws ilCtrlException
-     * @throws ilException
-     */
+    public function executeCommand(): void
+    {
+        if ($this->handleTableAction()) {
+            return;
+        }
+        parent::executeCommand();
+    }
+
     protected function buildGUI(): void
     {
         $this->buildNotification();
         $this->buildToolbar();
-        $this->buildTable();
-        $this->loadData();
-        $this->tpl->setContent($this->table->getHTML());
+        $this->tpl->setContent($this->renderer->render($this->buildTable()));
         $this->tpl->printToStdout();
     }
 
     protected function buildNotification(): void
     {
-        $queryParams = $this->request->getQueryParams();
-        if (isset($queryParams['texa_notification'])){
-            switch ($queryParams['texa_notification']) {
-                case 'saved':
-                    $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved'));
-                    break;
-            }
-        } else {
-            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('not_saved'));
+        if (($this->request->getQueryParams()['texa_notification'] ?? null) === 'saved') {
+            $this->tpl->setOnScreenMessage('info', $this->plugin->txt('saved'));
         }
     }
 
-    protected function buildToolbar()
+    protected function buildToolbar(): void
     {
-        $btn = $this->uiFactory->button()->standard(
+        $this->toolbar->addComponent($this->uiFactory->button()->standard(
             $this->lng->txt('back'),
             $this->ctrl->getLinkTargetByClass(ilExaminationProtocolParticipantsGUI::class, self::CMD_SHOW)
-        );
-        $this->toolbar->addComponent($btn);
+        ));
     }
 
-    protected function buildTable(): void
+    private function buildTable(): ILIAS\UI\Component\Table\Data
     {
-        $this->table = new ilExaminationProtocolParticipantsEditTableGUI($this, self::CMD_EDIT, '', $this->locations);
+        $column_factory = $this->uiFactory->table()->column();
+        return $this->uiFactory->table()->data(
+            new ilExaminationProtocolParticipantsTableData($this->getParticipantRecords()),
+            $this->plugin->txt('participant_table_title'),
+            [
+                'name' => $column_factory->text($this->plugin->txt('participant_table_column_name')),
+                'login' => $column_factory->text($this->plugin->txt('participant_table_column_login')),
+                'matriculation' => $column_factory->text($this->plugin->txt('participant_table_column_mrt')),
+                'email' => $column_factory->eMail($this->plugin->txt('participant_table_column_email')),
+                'location' => $column_factory->text($this->plugin->txt('location_table_column_location')),
+                'status' => $column_factory->text($this->plugin->txt('participant_table_column_status')),
+            ]
+        )
+            ->withId(self::TABLE_ID)
+            ->withActions($this->getParticipantEditActions())
+            ->withOrder(new Order('matriculation', Order::ASC))
+            ->withRequest($this->request);
     }
 
-    protected function loadData(): void
+    /** @return array<string, ILIAS\UI\Component\Table\Action\Action> */
+    private function getParticipantEditActions(): array
     {
-        $participant_ids = json_decode($_SESSION['examination_protocol']['edit_participant_ids']);
-        $participant_ids = implode(', ', $participant_ids);
-        $data = $this->dbConnector->getParticipantDataByParticipantIds($this->protocolID, $participant_ids);
-
-        foreach ($data as $index => $entry) {
-            $data[$index]['participant_status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
-                intval($entry['participant_status'])
+        $actions = [];
+        foreach (ilExaminationProtocolParticipantStatusEnumeration::getAllOptionsInLanguage() as $id => $label) {
+            $action = self::ACTION_STATUS_PREFIX . $id;
+            $actions[$action] = $this->getSingleTableAction(
+                $this->plugin->txt('participant_execute_status') . ': ' . $label,
+                $action
             );
-            if (is_null($entry['designation'])){
-                $data[$index]['location_designation'] = $this->plugin->txt('participant_no_location');
-            } else {
-                $data[$index]['location_designation'] = $entry['designation'];
-            }
+        }
+        foreach ($this->location_mapping as $id => $label) {
+            $action = self::ACTION_LOCATION_PREFIX . $id;
+            $actions[$action] = $this->getSingleTableAction(
+                $this->plugin->txt('participant_execute_location') . ': ' . $label,
+                $action
+            );
+        }
+        return $actions;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function getParticipantRecords(): array
+    {
+        $records = $this->dbConnector->getParticipantDataByParticipantIds(
+            $this->protocolID,
+            $this->getParticipantIds()
+        );
+        foreach ($records as &$record) {
+            $record['status'] = ilExaminationProtocolParticipantStatusEnumeration::getLanguageStringForKey(
+                (int) $record['participant_status']
+            );
+            $record['location'] = $record['designation'] ?? $this->plugin->txt('participant_no_location');
+        }
+        unset($record);
+        return $records;
+    }
+
+    /** @return array<int, int> */
+    private function getParticipantIds(): array
+    {
+        $value = $_SESSION['examination_protocol']['edit_participant_ids'] ?? '[]';
+        $ids = is_array($value) ? $value : json_decode((string) $value, true);
+        if (!is_array($ids)) {
+            return [];
+        }
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    private function handleTableAction(): bool
+    {
+        $action = $this->getTableAction();
+        if ($action === null) {
+            return false;
+        }
+        $participant_id = (int) ($this->getTableRowIds()[0] ?? 0);
+        if ($participant_id <= 0) {
+            return false;
         }
 
-        $this->table->setData($data);
+        if (str_starts_with($action, self::ACTION_STATUS_PREFIX)) {
+            $status = (int) substr($action, strlen(self::ACTION_STATUS_PREFIX));
+            $this->dbConnector->updateParticipantStatus($status, $participant_id);
+        } elseif (str_starts_with($action, self::ACTION_LOCATION_PREFIX)) {
+            $location_id = (int) substr($action, strlen(self::ACTION_LOCATION_PREFIX));
+            $this->dbConnector->updateParticipantLocation($location_id, $participant_id);
+        } else {
+            return false;
+        }
+
+        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'saved');
+        $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+        return true;
     }
 
-    /**
-     * @throws ilCtrlException
-     */
     protected function saveContent(): void
     {
-        foreach ($_POST['participant_ids'] as $index => $participant_id) {
-            $this->dbConnector->updateParticipantStatusLocation(intval($_POST['statuses'][$index][0]), intval($_POST['locations'][$index][0]), intval($participant_id));
-        }
-        $this->ctrl->setParameterByClass(self::class, 'texa_notification', 'saved');
         $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
     }
 
-    protected function deleteContent() {}
+    protected function deleteContent(): void
+    {
+    }
 
-    protected function applyFilter() {}
+    protected function applyFilter(): void
+    {
+    }
 
-    protected function resetFilter() {}
+    protected function resetFilter(): void
+    {
+    }
 }

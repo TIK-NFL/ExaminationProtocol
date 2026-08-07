@@ -18,9 +18,9 @@ declare(strict_types=1);
  ********************************************************************
  */
 
+use ILIAS\Data\Order;
 use ILIAS\Plugin\ExaminationProtocol\GUI\ilExaminationProtocolTableBaseController;
 use ILIAS\Plugin\ExaminationProtocol\ilExaminationProtocolExporter;
-use ILIAS\UI\Component\Legacy\Legacy;
 
 /**
  * @author            Ulf Bischoff <ulf.bischoff@tik.uni-stuttgart.de>
@@ -30,6 +30,8 @@ use ILIAS\UI\Component\Legacy\Legacy;
 class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseController
 {
     private const TEXA_EXPORT_MODE = 'TEXA_EXPORT_MODE';
+    private const TABLE_ID = 'texa_export';
+    private const TABLE_ROW_IDS = 'version_number';
     protected string $html;
     private ilExaminationProtocolExporter $exporter;
 
@@ -38,10 +40,14 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
         parent::__construct();
         $this->tabs->activateSubTab(self::EXPORT_TAB_ID);
         $this->exporter = new ilExaminationProtocolExporter($this->testObject->test_id);
+        $this->initTableActionParameters(self::TABLE_ID, self::TABLE_ROW_IDS);
     }
 
     public function executeCommand(): void
     {
+        if ($this->handleTableAction()) {
+            return;
+        }
         parent::executeCommand();
         switch ($this->ctrl->getCmd()) {
             case self::CMD_CREATE_EXPORT:
@@ -60,9 +66,7 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     {
         $this->buildToolbar();
         $this->buildNotification();
-        $export_table = $this->buildTable();
-        $page = [$export_table];
-        $this->tpl->setContent($this->renderer->render($page));
+        $this->tpl->setContent($this->buildTable());
         $this->tpl->printToStdout();
     }
 
@@ -96,54 +100,79 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     /**
      * @throws ilCtrlException
      */
-    protected function buildTable(): Legacy
+    protected function buildTable(): string
     {
-        $export_table = new ilExaminationProtocolExportTableGUI($this, self::CMD_SHOW);
-        $this->loadDataIntoTable($export_table);
-        return $this->uiFactory->legacy($export_table->getHTML());
+        $columns = [
+            'file' => $this->uiFactory->table()->column()->text($this->plugin->txt('file')),
+            'size' => $this->uiFactory->table()->column()->text($this->plugin->txt('size')),
+            'date' => $this->uiFactory->table()->column()->date($this->plugin->txt('date'), $this->ilUser->getDateTimeFormat()),
+        ];
+        $actions = [
+            self::CMD_DOWNLOAD_EXPORT => $this->getSingleTableAction(
+                $this->plugin->txt('download'),
+                self::CMD_DOWNLOAD_EXPORT
+            ),
+            self::CMD_DELETE => $this->getMultiTableAction(
+                $this->lng->txt('delete'),
+                self::CMD_DELETE
+            ),
+        ];
+
+        $table = $this->uiFactory->table()->data(
+            new ilExaminationProtocolExportTableData($this->getTableRecords()),
+            $this->plugin->txt('sub_tab_export'),
+            $columns
+        )
+            ->withId(self::TABLE_ID)
+            ->withActions($actions)
+            ->withOrder(new Order('date', Order::DESC))
+            ->withRequest($this->request);
+
+        return $this->renderer->render($table);
     }
 
-    /**
-     * @throws ilCtrlException
-     * @throws Exception
-     */
-    private function loadDataIntoTable($export_table): void
+
+    /** @return array<int, array<string, mixed>> */
+    private function getTableRecords(): array
     {
         if (!$this->exporter->hasRevision()) {
-            return;
+            return [];
         }
         $data = [];
-        $resource = $this->exporter->getResource();
-        foreach ($resource->getAllRevisions() as $revision) {
-            $row = $this->prepareTableRow($revision);
-            $data[] = $row;
+        foreach ($this->exporter->getResource()->getAllRevisions() as $revision) {
+            $data[] = $this->prepareTableRow($revision);
         }
-        $export_table->setData($data);
+        return $data;
     }
 
-    /**
-     * Prepares a table row for the export table
-     *
-     * @param $revision
-     * @return array
-     * @throws ilCtrlException
-     */
     private function prepareTableRow($revision): array
     {
-        $this->ctrl->setParameterByClass(self::class, 'revision', $revision->getVersionNumber());
-        $download_url = $this->ctrl->getLinkTargetByClass(self::class, self::CMD_DOWNLOAD_EXPORT);
-        $download_btn = $this->uiFactory->button()->shy($this->plugin->txt('download'), $download_url);
-        $download_btn_render = $this->renderer->render($download_btn);
-
-        $processed_date = strval($revision->getInformation()->getCreationDate()->getTimestamp());
         return [
             'version_number' => (string) $revision->getVersionNumber(),
             'file' => $revision->getTitle(),
             'size' => ($revision->getInformation()->getSize() / 1000) . " kB",
-            'date' => $processed_date,
-            'resource_id' => $revision->getIdentification(),
-            'action' => $download_btn_render,
+            'date' => $revision->getInformation()->getCreationDate(),
         ];
+    }
+
+    private function handleTableAction(): bool
+    {
+        $action = $this->getTableAction();
+        if ($action === null) {
+            return false;
+        }
+        $ids = $this->getTableRowIds();
+
+        if ($action === self::CMD_DOWNLOAD_EXPORT && isset($ids[0])) {
+            $this->downloadExport((int) $ids[0]);
+            return true;
+        }
+        if ($action === self::CMD_DELETE) {
+            $this->exporter->deleteProtocolRevisions(array_map('intval', $ids));
+            $this->ctrl->redirectByClass(self::class, self::CMD_SHOW);
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -175,10 +204,9 @@ class ilExaminationProtocolExportGUI extends ilExaminationProtocolTableBaseContr
     /**
      * @throws Exception
      */
-    public function downloadExport(): void
+    public function downloadExport(?int $revision_number = null): void
     {
-        $query_parameters = $this->request->getQueryParams();
-        $revision_number = intval($query_parameters['revision']);
+        $revision_number ??= (int) ($this->request->getQueryParams()['revision'] ?? 0);
         $revision = $this->exporter->getResource()->getSpecificRevision($revision_number);
 
         $download_consumer = $this->irss->consume()->download($revision->getIdentification());

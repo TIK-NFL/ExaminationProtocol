@@ -293,7 +293,7 @@ class ilExaminationProtocolDBConnector
     ) : array {
         $query = $this->ilDB->queryF(
             "
-            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id, l.designation, t.participant_id, t.participant_status
+            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id, l.designation, t.location_id, t.participant_id, t.participant_status
             FROM tst_uihk_texa_partic AS t
             LEFT JOIN usr_data AS u ON t.usr_id = u.usr_id
             LEFT JOIN tst_uihk_texa_location AS  l ON t.location_id = l.location_id AND l.protocol_id = %s
@@ -311,18 +311,31 @@ class ilExaminationProtocolDBConnector
         return $this->ilDB->fetchAll($query);
     }
 
-    public function getParticipantDataByParticipantIds(int $protocol_id, string $participant_ids) : array
+    /**  array<int, int> $participant_ids */
+    public function getParticipantDataByParticipantIds(int $protocol_id, array $participant_ids): array
     {
+        $participant_ids = array_values(array_unique(array_map('intval', $participant_ids)));
+        if ($participant_ids === []) {
+            return [];
+        }
+
+        $id_placeholders = implode(', ', array_fill(0, count($participant_ids), '%s'));
+        $types = array_merge(['integer', 'integer'], array_fill(0, count($participant_ids), 'integer'));
+        $values = array_merge([$protocol_id, $protocol_id], $participant_ids);
         $query = $this->ilDB->queryF(
             "
-            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name, u.login, u.matriculation, u.email, u.usr_id, l.designation, t.participant_id, t.participant_status
+            SELECT CONCAT(u.lastname, ', ', u.firstname) AS name,
+                   u.login, u.matriculation, u.email, u.usr_id,
+                   l.designation, t.location_id, t.participant_id, t.participant_status
             FROM tst_uihk_texa_partic AS t
             LEFT JOIN usr_data AS u ON t.usr_id = u.usr_id
-            LEFT JOIN tst_uihk_texa_location AS  l ON t.location_id = l.location_id AND l.protocol_id = %s
-            WHERE t.participant_id IN ( " . $participant_ids . " )
+            LEFT JOIN tst_uihk_texa_location AS l
+                ON t.location_id = l.location_id AND l.protocol_id = %s
+            WHERE t.protocol_id = %s
+              AND t.participant_id IN ($id_placeholders)
             ",
-            ['int'],
-            [$protocol_id]
+            $types,
+            $values
         );
         return $this->ilDB->fetchAll($query);
     }

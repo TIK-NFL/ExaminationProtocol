@@ -10,7 +10,7 @@ declare(strict_types=1);
  * You should have received a copy of said license along with the
  * source code, too.
  *
- * If this is not the case or you just want to try IL IAS, you'll find
+ * If this is not the case or you just want to try ILIAS, you'll find
  * us at:
  * https://www.ilias.de
  * https://github.com/ILIAS-eLearning
